@@ -121,8 +121,8 @@ let MARKS=[
   wants:["Enough different values of the independent variable to show the pattern. The number and range must suit your aim: to find a quantitative relationship you need more values than to show a trend.","Mistakes in headings or units are not penalised for this mark, and it is for raw data, not means or calculated values.","Repeats: repeat the whole experiment, not just the same reading several times in a row."],
   ask:["Did I use enough different values to show the pattern?","Are my repeats real repeats?"]},
  {id:'m3c',code:'3c',marks:1,sec:'Data',title:'Raw data in a table with headings and units',sect:'table',
-  wants:["A column for each set of measurements, including each repeat and the average.","Every column heading has a quantity and a unit, usually in brackets, with units kept out of the cells.","Only raw data: the readings straight from your instruments."],
-  ask:["Does every column, including the repeats and the average, have a unit?","Is everything in the table a raw reading or a value you calculated from one?"]},
+  wants:["The independent variable in the first column, then your repeats side by side with ONE heading over them (the quantity and its unit), the numbers 1, 2, 3 and then the average underneath.","Every heading has a quantity and a unit, usually in brackets, with units kept out of the cells.","Only raw data: the readings straight from your instruments."],
+  ask:["Does each heading have a quantity and a unit, and does the heading over the repeats cover the average too?","Is everything in the table a raw reading or a value you calculated from one?"]},
  {id:'m3d',code:'3d',marks:1,sec:'Data',title:'Values correctly calculated from the raw data',sect:'table',
   wants:["Averages and any other calculated values are correct.","Show how you calculated an average at least once (an example calculation)."],
   ask:["Have you shown one worked example for each calculated column?"]},
@@ -242,7 +242,7 @@ let SECTIONS=[
  ]},
 {id:'table',name:'Tables and data',icon:'📋',marks:'3 marks (3b, 3c, 3d)',blurb:'Record raw data with repeats, give every column a heading with a unit, and calculate averages correctly.',
  steps:[
- {t:'mcq',q:"Which is the best heading for a column of extension readings?",opts:["Extension","Extension (mm)","Extension of the spring is 25 mm","x"],ans:1,why:"A quantity and a unit in brackets, with the unit kept out of the cells. Every column needs this, including the repeats and the average."},
+ {t:'mcq',q:"Which is the best heading for a column of extension readings?",opts:["Extension","Extension (mm)","Extension of the spring is 25 mm","x"],ans:1,why:"A quantity and a unit in brackets, with the unit kept out of the cells. Put it once in the heading over the repeats, which also covers the average, and give the independent variable its own heading in the same way."},
  {t:'mcq',q:"A student times a trolley with a stopwatch, then calculates speed. Which can go in the raw data table?",opts:["The speeds only","The times only","Neither: raw data is never allowed","Both, but not the stopwatch times"],ans:1,why:"You can only take in RAW data: the readings straight from your instruments. The speeds are calculated, so they show how you used the data, but the times are the raw data."},
  {t:'mcq',q:"What is the best way to get repeated readings?",opts:["Take the same reading three times in a row","Repeat the whole experiment three times, resetting everything each time","Take one reading and multiply by three","Only repeat the readings that look wrong"],ans:1,why:"Repeating the full experiment catches problems that taking the same reading three times in a row would hide."},
  {t:'table',q:"Practise building a results table. The raw readings are filled in: give each column a proper heading and work out the average (and any other calculated column).",practice:true}

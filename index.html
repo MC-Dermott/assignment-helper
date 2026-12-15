@@ -146,6 +146,8 @@ details.cr ul{margin:8px 0 2px}.cr .yr{color:var(--mute);font-size:.8rem;white-s
 #gltip[hidden]{display:none}#gltip b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#1b6b57;margin-bottom:3px}
 #gltip p{margin:3px 0}#gltip .ex{color:#46596a}#gltip .exl{font-weight:700}
 
+.dt th.span{text-align:center}.dt th.sub{font-weight:600;color:var(--mute,#555);text-align:center;font-size:.9em}
+
 
 </style>
 </head>
@@ -312,8 +314,8 @@ let MARKS=[
   wants:["Enough different values of the independent variable to show the pattern. The number and range must suit your aim: to find a quantitative relationship you need more values than to show a trend.","Mistakes in headings or units are not penalised for this mark, and it is for raw data, not means or calculated values.","Repeats: repeat the whole experiment, not just the same reading several times in a row."],
   ask:["Did I use enough different values to show the pattern?","Are my repeats real repeats?"]},
  {id:'m3c',code:'3c',marks:1,sec:'Data',title:'Raw data in a table with headings and units',sect:'table',
-  wants:["A column for each set of measurements, including each repeat and the average.","Every column heading has a quantity and a unit, usually in brackets, with units kept out of the cells.","Only raw data: the readings straight from your instruments."],
-  ask:["Does every column, including the repeats and the average, have a unit?","Is everything in the table a raw reading or a value you calculated from one?"]},
+  wants:["The independent variable in the first column, then your repeats side by side with ONE heading over them (the quantity and its unit), the numbers 1, 2, 3 and then the average underneath.","Every heading has a quantity and a unit, usually in brackets, with units kept out of the cells.","Only raw data: the readings straight from your instruments."],
+  ask:["Does each heading have a quantity and a unit, and does the heading over the repeats cover the average too?","Is everything in the table a raw reading or a value you calculated from one?"]},
  {id:'m3d',code:'3d',marks:1,sec:'Data',title:'Values correctly calculated from the raw data',sect:'table',
   wants:["Averages and any other calculated values are correct.","Show how you calculated an average at least once (an example calculation)."],
   ask:["Have you shown one worked example for each calculated column?"]},
@@ -433,7 +435,7 @@ let SECTIONS=[
  ]},
 {id:'table',name:'Tables and data',icon:'📋',marks:'3 marks (3b, 3c, 3d)',blurb:'Record raw data with repeats, give every column a heading with a unit, and calculate averages correctly.',
  steps:[
- {t:'mcq',q:"Which is the best heading for a column of extension readings?",opts:["Extension","Extension (mm)","Extension of the spring is 25 mm","x"],ans:1,why:"A quantity and a unit in brackets, with the unit kept out of the cells. Every column needs this, including the repeats and the average."},
+ {t:'mcq',q:"Which is the best heading for a column of extension readings?",opts:["Extension","Extension (mm)","Extension of the spring is 25 mm","x"],ans:1,why:"A quantity and a unit in brackets, with the unit kept out of the cells. Put it once in the heading over the repeats, which also covers the average, and give the independent variable its own heading in the same way."},
  {t:'mcq',q:"A student times a trolley with a stopwatch, then calculates speed. Which can go in the raw data table?",opts:["The speeds only","The times only","Neither: raw data is never allowed","Both, but not the stopwatch times"],ans:1,why:"You can only take in RAW data: the readings straight from your instruments. The speeds are calculated, so they show how you used the data, but the times are the raw data."},
  {t:'mcq',q:"What is the best way to get repeated readings?",opts:["Take the same reading three times in a row","Repeat the whole experiment three times, resetting everything each time","Take one reading and multiply by three","Only repeat the readings that look wrong"],ans:1,why:"Repeating the full experiment catches problems that taking the same reading three times in a row would hide."},
  {t:'table',q:"Practise building a results table. The raw readings are filled in: give each column a proper heading and work out the average (and any other calculated column).",practice:true}
@@ -550,15 +552,22 @@ function tableBuilder(sc,rows,onResult,opts){
  const cols=[{k:'iv',kind:'iv'},{k:'r1',kind:'rep',i:0},{k:'r2',kind:'rep',i:1},{k:'r3',kind:'rep',i:2},{k:'mean',kind:'mean'}];
  if(U)cols.push({k:'unc',kind:'unc'});
  if(sc.deriv)cols.push({k:'der',kind:'der'});
- const hint={iv:sc.iv.head+' ('+sc.iv.unit+')',rep:'e.g. '+sc.dv.head+' reading (…)',mean:'e.g. mean … (…)',unc:'e.g. random uncertainty in mean … (…)',der:sc.deriv?sc.deriv.hint:''};
- const heads=cols.map(c=>h('input',{type:'text',class:'hd','aria-label':'Heading for column '+(cols.indexOf(c)+1),placeholder:hint[c.kind]}));
+ /* layout used in class: the independent variable, then ONE heading (with its unit) over the repeat columns and the average, with 1 2 3 average underneath */
+ const hint={iv:'quantity (unit)',dv:'quantity (unit): one heading over the three repeats and the average',unc:'e.g. random uncertainty in mean … (…)',der:sc.deriv?sc.deriv.hint:''};
+ const hdr=[{kind:'iv',name:'the independent variable column'},{kind:'dv',name:'the heading over the repeats and average'}];
+ if(U)hdr.push({kind:'unc',name:'the random uncertainty column'});
+ if(sc.deriv)hdr.push({kind:'der',name:'the '+sc.deriv.head+' column'});
+ hdr.forEach(x=>x.in=h('input',{type:'text',class:'hd','aria-label':'Heading for '+x.name,placeholder:hint[x.kind]}));
+ const hin=k=>hdr.find(x=>x.kind===k);
  const trueMean=rows.map(r=>meanOf(r.reps));
  const meanIn=rows.map(()=>h('input',{type:'text',inputmode:'decimal',class:'cell','aria-label':'Mean'}));
  const derIn=rows.map(()=>h('input',{type:'text',inputmode:'decimal',class:'cell','aria-label':'Derived value'}));
  const uncIn=rows.map(()=>h('input',{type:'text',inputmode:'decimal',class:'cell','aria-label':'Random uncertainty'}));
  const trueUnc=rows.map(r=>(Math.max(...r.reps)-Math.min(...r.reps))/r.reps.length);
  const table=h('table',{class:'dt edit'},
-  h('thead',null,h('tr',null,heads.map(x=>h('th',null,x)))),
+  h('thead',null,
+   h('tr',null,h('th',{rowspan:2},hin('iv').in),h('th',{colspan:4,class:'span'},hin('dv').in),U?h('th',{rowspan:2},hin('unc').in):null,sc.deriv?h('th',{rowspan:2},hin('der').in):null),
+   h('tr',null,['1','2','3','average'].map(x=>h('th',{class:'sub'},x)))),
   h('tbody',null,rows.map((r,i)=>h('tr',null,cols.map(c=>{
     if(c.kind==='iv')return h('td',null,ivTxt(sc,r.x));
     if(c.kind==='rep')return h('td',null,r.reps[c.i].toFixed(sc.dv.dp));
@@ -573,20 +582,19 @@ function tableBuilder(sc,rows,onResult,opts){
  const fb=h('div',{class:'fbbox'});
  const res={head:false,mean:false,der:true,calc:false,unc:!U,read:!U,calcU:!U};
  const chk=h('button',{class:'btn',onclick:()=>{
-  const out=[];const hv=heads.map(x=>x.value.trim());
+  const out=[];
   let hOk=true;
-  cols.forEach((c,i)=>{let ok=false,why='';const t=hv[i],l=t.toLowerCase();
+  hdr.forEach(x=>{let ok=false,why='';const t=x.in.value.trim(),l=t.toLowerCase(),k=x.kind;
    if(!t)why='is empty';
-   else if(!unitRe(t,c.kind==='der'?sc.deriv.unit:(c.kind==='iv'?sc.iv.unit:sc.dv.unit)))why='needs a unit in brackets, like (…)';
-   else if(c.kind==='iv'&&!(l.includes(headWord(sc,'iv'))||l.includes(sc.iv.sym.toLowerCase())))why='does not say which quantity it is';
-   else if((c.kind==='rep'||c.kind==='mean'||c.kind==='unc')&&!(l.includes(headWord(sc,'dv'))||l.includes(sc.dv.sym.toLowerCase())))why='does not say which quantity it is';
-   else if(c.kind==='mean'&&!/mean|average|avg/.test(l))why="should say it is the mean (average)";
-   else if(c.kind==='unc'&&!/uncertaint|±|\+\/-/.test(l))why='should say that it is an uncertainty';
-   else if(c.kind==='der'&&!sc.deriv.hdRe.test(t))why=sc.deriv.hdWhy||'should show it is the converted quantity';
+   else if(!unitRe(t,k==='der'?sc.deriv.unit:(k==='iv'?sc.iv.unit:sc.dv.unit)))why='needs a unit in brackets, like (…)';
+   else if(k==='iv'&&!(l.includes(headWord(sc,'iv'))||l.includes(sc.iv.sym.toLowerCase())))why='does not say which quantity it is';
+   else if((k==='dv'||k==='unc')&&!(l.includes(headWord(sc,'dv'))||l.includes(sc.dv.sym.toLowerCase())))why='does not say which quantity it is';
+   else if(k==='unc'&&!/uncertaint|±|\+\/-/.test(l))why='should say that it is an uncertainty';
+   else if(k==='der'&&!sc.deriv.hdRe.test(t))why=sc.deriv.hdWhy||'should show it is the converted quantity';
    else ok=true;
-   if(!ok){hOk=false;out.push({ok:false,m:'Column '+(i+1)+' heading '+why+'.'})}
-   heads[i].className='hd '+(ok?'good':'bad')});
-  if(hOk)out.push({ok:true,m:'Every column has a heading with a quantity and a unit.'});
+   if(!ok){hOk=false;out.push({ok:false,m:'The heading for '+x.name+' '+why+'.'})}
+   x.in.className='hd '+(ok?'good':'bad')});
+  if(hOk)out.push({ok:true,m:'Every heading has a quantity and a unit, and one heading covers the repeats and the average.'});
   res.head=hOk;
   let mOk=true,dOk=true,n=0;
   rows.forEach((r,i)=>{const v=parseFloat(meanIn[i].value.replace(',','.'));const tm=trueMean[i];const tol=Math.max(.012*tm,.5*Math.pow(10,-sc.dv.dp));
@@ -605,8 +613,8 @@ function tableBuilder(sc,rows,onResult,opts){
   fb.innerHTML='';fb.append(h('ul',{class:'fl'},out.map(o=>h('li',{class:o.ok?'ok':'no'},(o.ok?'✓ ':'✗ ')+o.m))));
   onResult&&onResult(res,res.head&&res.mean&&res.der&&res.calc&&res.unc&&res.read&&res.calcU);
  }},'Check my table');
- root.append(crBox(CR.filter(x=>x.at==='head'||x.at==='mean'),'Examiner tips for tables'),h('p',{class:'mute'},'Type a heading (with a unit) over every column. The raw readings are already in. Work out the mean of each row and type it in.'+(U?' Then work out the random uncertainty of each mean.':'')),
-  h('div',{class:'tscroll'},table),calc,calcU,readBox,h('div',{class:'row'},chk),fb);
+ root.append(...[crBox(CR.filter(x=>x.at==='head'||x.at==='mean'),'Examiner tips for tables'),h('p',{class:'mute'},'Set the table out like this: the independent variable in the first column, then ONE heading with its unit over the three repeats and the average (the numbers 1, 2, 3 and average go underneath). The raw readings are already in. Work out the mean of each row and type it in.'+(U?' Then work out the random uncertainty of each mean.':'')),
+  h('div',{class:'tscroll'},table),calc,calcU,readBox,h('div',{class:'row'},chk),fb].filter(Boolean));
  return {el:root,means:()=>rows.map((r,i)=>({x:r.x,mean:meanOf(r.reps)})),res};
 }
 
@@ -1121,8 +1129,8 @@ const H_MARKS=[
   wants:["Enough values of the independent variable, spread across a useful range, with your measurements repeated, to show the pattern and allow a mean and a random uncertainty.","The number and range of values must be right for your aim. Five values is often appropriate, but it depends on the aim.","Raw data only: the readings exactly as they appear on the instruments, not means or calculated values. Mistakes in headings or units are not penalised for this mark."],
   ask:["Do I have enough values to show the pattern?","Is every value repeated?","Is everything in my table a raw reading (no calculations)?"]},
  {id:'h3c',code:'3c',sec:'Data collection and handling',title:'Data in a correctly produced table',marks:1,sect:'table',
-  wants:["Your data are in a table, every column has a clear heading, and units are in the headings or after every entry.","Means are calculated correctly and tabulated, and any derived values needed for the graph (such as 1/λ or I²) are calculated correctly.","In the research stage your raw-data table must not have blank or ready-made columns for means or derived values."],
-  ask:["Did I check every mean?","Does 'mean' say mean of what, with a unit?","Is each column to the same number of decimal places (2.00 and 3.45, not 2 and 3.45)?"]},
+  wants:["Your data are in a table, laid out clearly: the independent variable first, then ONE heading with its unit over the repeats and the average (1, 2, 3, average underneath).","Means are calculated correctly and tabulated, and any derived values needed for the graph (such as 1/λ or I²) are calculated correctly.","In the research stage your raw-data table must not have blank or ready-made columns for means or derived values."],
+  ask:["Did I check every mean?","Does the heading over my repeats and average say which quantity, with a unit?","Is each column to the same number of decimal places (2.00 and 3.45, not 2 and 3.45)?"]},
  {id:'h3d',code:'3d',sec:'Data collection and handling',title:'Data from a second source',marks:1,sect:'source',
   wants:["Data relevant to your experiment from an internet or literature source, or data relevant to your aim from a second experiment.","Data from a second experiment must meet the 3b standard (enough repeated raw data) to earn this mark."],
   ask:["Does the source have real data I can compare?","Could I find the value from it, if my aim is a value?","Not just a graph picture with no data?"]},
@@ -1245,7 +1253,7 @@ const H_SECTIONS=[
  ]},
 {id:'table',name:'Tables and raw data',icon:'📋',marks:'2 marks (3b, 3c)',blurb:'Record raw data with repeats, give every column a heading with a unit, and calculate means and derived values correctly.',
  steps:[
- {t:'mcq',q:"Which is the best heading for the column holding the mean of three repeated voltage readings?",opts:["Mean","Mean voltage (V)","Average = 2.34","V"],ans:1,why:"It says it is a mean, which quantity, and the unit in brackets. 'Mean' on its own is a very common error: mean of what?"},
+ {t:'mcq',q:"Three repeated voltage readings and their average are in a table. Which is the best heading to put over them?",opts:["Voltage","Voltage (V)","Average = 2.34","V"],ans:1,why:"One heading with the quantity and the unit in brackets covers the repeats and the average, which sit under it as 1, 2, 3 and average. 'Average' on its own is a very common error: average of what?"},
  {t:'mcq',q:"A digital voltmeter displays 2.00 V, 3.45 V and 2.10 V. How should these raw readings appear in your table?",opts:["2, 3.45, 2.1","2.00, 3.45, 2.10","2.0, 3.5, 2.1","2.000, 3.450, 2.100"],ans:1,why:"Every value is given to the same precision, the one shown on the instrument. Dropping the zeros (2 and 2.1) or adding extra digits suggests a different precision."},
  {t:'mcq',q:"Which of these can you take into the report stage as part of your raw data?",opts:["The readings from the voltmeter, such as 2.34 V","The mean of three readings","The reciprocal of each wavelength","A table with empty columns and headings ready to fill in"],ans:0,why:"Only raw data: the readings exactly as shown by the instruments. Means, derived values and prepared headings or columns must not be taken in: you produce those in the report stage."},
  {t:'table',q:"Build a results table: give every column a heading with a unit, work out the means and the converted values.",unc:false}
@@ -1480,7 +1488,7 @@ const S3_MARKS=[
  {id:'s2',code:'2',marks:1,sec:'Title and aim',title:'An aim that says what you are finding out',sect:'aim',wants:["A clear statement of what you are trying to find out. Use 'determine' (to find out a relationship or a value) or 'verify' (to check a law).","It should be about how two quantities are related."],ask:["What did I change and what did I measure?","Could my aim be answered with 'yes' or 'no'? If so, rewrite it."]},
  {id:'s3',code:'3',marks:1,sec:'Method',title:'A short description of the experiment, with the variables',sect:'procedure',wants:["3 to 4 sentences so a reader can picture what you did.","The key equipment, what you changed (independent variable), what you measured (dependent variable) and what you kept the same (control variable)."],ask:["Did I name the independent, dependent and control variables?","Did I say what equipment I used and how?"]},
  {id:'s4',code:'4',marks:1,sec:'Results',title:'Enough raw data, repeated',sect:'table',wants:["Enough different values to show the pattern.","Every measurement repeated, by repeating the whole experiment (not the same reading three times in a row)."],ask:["Do I have enough different values to see a pattern?","Did I repeat each measurement?"]},
- {id:'s5',code:'5',marks:1,sec:'Results',title:'A table with a heading and unit on every column',sect:'table',wants:["A column for each set of measurements, including each repeat and the average.","Every heading has a quantity and a unit in brackets, and the unit is not repeated in the cells."],ask:["Does every column, including the average, have a unit?","Is the table made only of readings and the averages I worked out?"]},
+ {id:'s5',code:'5',marks:1,sec:'Results',title:'A table with a heading and unit on every column',sect:'table',wants:["The independent variable first, then your repeats side by side with ONE heading (quantity and unit) over them and the numbers 1, 2, 3 and average underneath.","Every heading has a quantity and a unit in brackets, and the unit is not repeated in the cells."],ask:["Does each heading have a quantity and a unit, with one heading over the repeats and the average?","Is the table made only of readings and the averages I worked out?"]},
  {id:'s6',code:'6',marks:1,sec:'Results',title:'Averages calculated correctly',sect:'table',wants:["Each average is the total of the repeats divided by how many there are.","Show one example of how you worked out an average."],ask:["Have I checked each average?","Have I shown one worked example?"]},
  {id:'s7',code:'7',marks:1,sec:'Graph',title:'Suitable axes, scales and labels',sect:'graph',wants:["The independent variable on the x-axis and the dependent variable on the y-axis.","Scales that use most of the paper with even steps, and each axis labelled with the quantity and its unit."],ask:["Do my points fill most of the graph?","Does each axis have a quantity and a unit?"]},
  {id:'s8',code:'8',marks:1,sec:'Graph',title:'Points plotted accurately, with a line of best fit',sect:'graph',wants:["Points plotted accurately as small crosses (not joined dot to dot).","A line of best fit: a ruler line if the points look straight, a smooth curve if they curve. About as many points above the line as below."],ask:["Is every point exactly where it should be?","Does my line follow the pattern of the points?"]},
@@ -1523,7 +1531,7 @@ const S3_LOOKS={
             ["What is a control variable?","Something you keep the same so it cannot change your results",["The thing you change","The thing you measure","The answer"],"If a control variable changed, you would not know what caused the change in your results."]],
  table:[["How many different values of the independent variable do you need?","Enough to show the pattern clearly, at least 5",["Just one","Two","As few as possible"],"Too few points makes it hard to see a pattern."],
         ["How should you repeat a measurement?","Repeat the whole experiment 3 times",["Take the same reading three times in a row","Take one and multiply by 3","Do not repeat"],"A true repeat catches mistakes in the way you did the experiment."],
-        ["What must every column heading have?","A quantity and a unit",["Only a unit","Only the quantity","A colour"],"This includes the repeat and average columns."]],
+        ["What must every column heading have?","A quantity and a unit",["Only a unit","Only the quantity","A colour"],"Put one heading with a unit over the repeats and the average, and give the independent variable its own."]],
  graph:[["What goes on the x-axis?","The independent variable (the one you changed)",["The dependent variable","The averages","Anything"],"The thing you change goes on the x-axis and the thing you measure goes on the y-axis."],
         ["Which line should you draw?","A ruler line (or smooth curve) that follows the pattern, with about as many points above as below",["Join each dot to the next","A line through the first and last point only","No line"],"It is the line of best fit, not 'join the dots'."],
         ["How do you find the gradient?","Use a big triangle on the line of best fit, not the table",["Use two numbers from the table","Divide the last y by the first x","Guess"],"Use two points on the line, far apart."]],

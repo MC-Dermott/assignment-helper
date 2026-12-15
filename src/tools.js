@@ -67,15 +67,22 @@ function tableBuilder(sc,rows,onResult,opts){
  const cols=[{k:'iv',kind:'iv'},{k:'r1',kind:'rep',i:0},{k:'r2',kind:'rep',i:1},{k:'r3',kind:'rep',i:2},{k:'mean',kind:'mean'}];
  if(U)cols.push({k:'unc',kind:'unc'});
  if(sc.deriv)cols.push({k:'der',kind:'der'});
- const hint={iv:sc.iv.head+' ('+sc.iv.unit+')',rep:'e.g. '+sc.dv.head+' reading (…)',mean:'e.g. mean … (…)',unc:'e.g. random uncertainty in mean … (…)',der:sc.deriv?sc.deriv.hint:''};
- const heads=cols.map(c=>h('input',{type:'text',class:'hd','aria-label':'Heading for column '+(cols.indexOf(c)+1),placeholder:hint[c.kind]}));
+ /* layout used in class: the independent variable, then ONE heading (with its unit) over the repeat columns and the average, with 1 2 3 average underneath */
+ const hint={iv:'quantity (unit)',dv:'quantity (unit): one heading over the three repeats and the average',unc:'e.g. random uncertainty in mean … (…)',der:sc.deriv?sc.deriv.hint:''};
+ const hdr=[{kind:'iv',name:'the independent variable column'},{kind:'dv',name:'the heading over the repeats and average'}];
+ if(U)hdr.push({kind:'unc',name:'the random uncertainty column'});
+ if(sc.deriv)hdr.push({kind:'der',name:'the '+sc.deriv.head+' column'});
+ hdr.forEach(x=>x.in=h('input',{type:'text',class:'hd','aria-label':'Heading for '+x.name,placeholder:hint[x.kind]}));
+ const hin=k=>hdr.find(x=>x.kind===k);
  const trueMean=rows.map(r=>meanOf(r.reps));
  const meanIn=rows.map(()=>h('input',{type:'text',inputmode:'decimal',class:'cell','aria-label':'Mean'}));
  const derIn=rows.map(()=>h('input',{type:'text',inputmode:'decimal',class:'cell','aria-label':'Derived value'}));
  const uncIn=rows.map(()=>h('input',{type:'text',inputmode:'decimal',class:'cell','aria-label':'Random uncertainty'}));
  const trueUnc=rows.map(r=>(Math.max(...r.reps)-Math.min(...r.reps))/r.reps.length);
  const table=h('table',{class:'dt edit'},
-  h('thead',null,h('tr',null,heads.map(x=>h('th',null,x)))),
+  h('thead',null,
+   h('tr',null,h('th',{rowspan:2},hin('iv').in),h('th',{colspan:4,class:'span'},hin('dv').in),U?h('th',{rowspan:2},hin('unc').in):null,sc.deriv?h('th',{rowspan:2},hin('der').in):null),
+   h('tr',null,['1','2','3','average'].map(x=>h('th',{class:'sub'},x)))),
   h('tbody',null,rows.map((r,i)=>h('tr',null,cols.map(c=>{
     if(c.kind==='iv')return h('td',null,ivTxt(sc,r.x));
     if(c.kind==='rep')return h('td',null,r.reps[c.i].toFixed(sc.dv.dp));
@@ -90,20 +97,19 @@ function tableBuilder(sc,rows,onResult,opts){
  const fb=h('div',{class:'fbbox'});
  const res={head:false,mean:false,der:true,calc:false,unc:!U,read:!U,calcU:!U};
  const chk=h('button',{class:'btn',onclick:()=>{
-  const out=[];const hv=heads.map(x=>x.value.trim());
+  const out=[];
   let hOk=true;
-  cols.forEach((c,i)=>{let ok=false,why='';const t=hv[i],l=t.toLowerCase();
+  hdr.forEach(x=>{let ok=false,why='';const t=x.in.value.trim(),l=t.toLowerCase(),k=x.kind;
    if(!t)why='is empty';
-   else if(!unitRe(t,c.kind==='der'?sc.deriv.unit:(c.kind==='iv'?sc.iv.unit:sc.dv.unit)))why='needs a unit in brackets, like (…)';
-   else if(c.kind==='iv'&&!(l.includes(headWord(sc,'iv'))||l.includes(sc.iv.sym.toLowerCase())))why='does not say which quantity it is';
-   else if((c.kind==='rep'||c.kind==='mean'||c.kind==='unc')&&!(l.includes(headWord(sc,'dv'))||l.includes(sc.dv.sym.toLowerCase())))why='does not say which quantity it is';
-   else if(c.kind==='mean'&&!/mean|average|avg/.test(l))why="should say it is the mean (average)";
-   else if(c.kind==='unc'&&!/uncertaint|±|\+\/-/.test(l))why='should say that it is an uncertainty';
-   else if(c.kind==='der'&&!sc.deriv.hdRe.test(t))why=sc.deriv.hdWhy||'should show it is the converted quantity';
+   else if(!unitRe(t,k==='der'?sc.deriv.unit:(k==='iv'?sc.iv.unit:sc.dv.unit)))why='needs a unit in brackets, like (…)';
+   else if(k==='iv'&&!(l.includes(headWord(sc,'iv'))||l.includes(sc.iv.sym.toLowerCase())))why='does not say which quantity it is';
+   else if((k==='dv'||k==='unc')&&!(l.includes(headWord(sc,'dv'))||l.includes(sc.dv.sym.toLowerCase())))why='does not say which quantity it is';
+   else if(k==='unc'&&!/uncertaint|±|\+\/-/.test(l))why='should say that it is an uncertainty';
+   else if(k==='der'&&!sc.deriv.hdRe.test(t))why=sc.deriv.hdWhy||'should show it is the converted quantity';
    else ok=true;
-   if(!ok){hOk=false;out.push({ok:false,m:'Column '+(i+1)+' heading '+why+'.'})}
-   heads[i].className='hd '+(ok?'good':'bad')});
-  if(hOk)out.push({ok:true,m:'Every column has a heading with a quantity and a unit.'});
+   if(!ok){hOk=false;out.push({ok:false,m:'The heading for '+x.name+' '+why+'.'})}
+   x.in.className='hd '+(ok?'good':'bad')});
+  if(hOk)out.push({ok:true,m:'Every heading has a quantity and a unit, and one heading covers the repeats and the average.'});
   res.head=hOk;
   let mOk=true,dOk=true,n=0;
   rows.forEach((r,i)=>{const v=parseFloat(meanIn[i].value.replace(',','.'));const tm=trueMean[i];const tol=Math.max(.012*tm,.5*Math.pow(10,-sc.dv.dp));
@@ -122,8 +128,8 @@ function tableBuilder(sc,rows,onResult,opts){
   fb.innerHTML='';fb.append(h('ul',{class:'fl'},out.map(o=>h('li',{class:o.ok?'ok':'no'},(o.ok?'✓ ':'✗ ')+o.m))));
   onResult&&onResult(res,res.head&&res.mean&&res.der&&res.calc&&res.unc&&res.read&&res.calcU);
  }},'Check my table');
- root.append(crBox(CR.filter(x=>x.at==='head'||x.at==='mean'),'Examiner tips for tables'),h('p',{class:'mute'},'Type a heading (with a unit) over every column. The raw readings are already in. Work out the mean of each row and type it in.'+(U?' Then work out the random uncertainty of each mean.':'')),
-  h('div',{class:'tscroll'},table),calc,calcU,readBox,h('div',{class:'row'},chk),fb);
+ root.append(...[crBox(CR.filter(x=>x.at==='head'||x.at==='mean'),'Examiner tips for tables'),h('p',{class:'mute'},'Set the table out like this: the independent variable in the first column, then ONE heading with its unit over the three repeats and the average (the numbers 1, 2, 3 and average go underneath). The raw readings are already in. Work out the mean of each row and type it in.'+(U?' Then work out the random uncertainty of each mean.':'')),
+  h('div',{class:'tscroll'},table),calc,calcU,readBox,h('div',{class:'row'},chk),fb].filter(Boolean));
  return {el:root,means:()=>rows.map((r,i)=>({x:r.x,mean:meanOf(r.reps)})),res};
 }
 

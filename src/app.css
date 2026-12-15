@@ -66,3 +66,5 @@ details.cr ul{margin:8px 0 2px}.cr .yr{color:var(--mute);font-size:.8rem;white-s
 #gltip{position:fixed;z-index:1000;max-width:320px;background:#fff;border:1px solid #9fb8c0;border-left:4px solid #1b6b57;border-radius:8px;padding:10px 12px;box-shadow:0 6px 20px rgba(20,40,60,.2);font-size:14px;line-height:1.45;color:#14282C;pointer-events:none}
 #gltip[hidden]{display:none}#gltip b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#1b6b57;margin-bottom:3px}
 #gltip p{margin:3px 0}#gltip .ex{color:#46596a}#gltip .exl{font-weight:700}
+
+.dt th.span{text-align:center}.dt th.sub{font-weight:600;color:var(--mute,#555);text-align:center;font-size:.9em}
