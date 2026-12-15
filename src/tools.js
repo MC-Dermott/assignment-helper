@@ -14,6 +14,7 @@ function crBox(list,title,open){
  return h('details',{class:'cr',open:open===false?null:true},h('summary',null,'📋 '+(title||'What the SQA course reports say')),
   h('ul',{class:'pr'},list.map(x=>h('li',null,x.t,h('span',{class:'yr'},' ('+x.yr+')')))));
 }
+const xPlot=(sc,x)=>sc.deriv&&sc.deriv.onX?+sc.deriv.f(x).toFixed(4):x;
 /* A virtual experiment: hidden parameters come from the seed, so every run differs. */
 function newLab(sc,seed){
  const r=mulberry(seed);const p=sc.sim.make(r);
@@ -64,7 +65,7 @@ function tableBuilder(sc,rows,onResult){
  const root=h('div',{class:'tb'});
  const cols=[{k:'iv',kind:'iv'},{k:'r1',kind:'rep',i:0},{k:'r2',kind:'rep',i:1},{k:'r3',kind:'rep',i:2},{k:'mean',kind:'mean'}];
  if(sc.deriv)cols.push({k:'der',kind:'der'});
- const hint={iv:sc.iv.head+' ('+sc.iv.unit+')',rep:'e.g. '+sc.dv.head+' reading (…)',mean:'e.g. mean … (…)',der:'e.g. 1/… (…)'};
+ const hint={iv:sc.iv.head+' ('+sc.iv.unit+')',rep:'e.g. '+sc.dv.head+' reading (…)',mean:'e.g. mean … (…)',der:sc.deriv?sc.deriv.hint:''};
  const heads=cols.map(c=>h('input',{type:'text',class:'hd','aria-label':'Heading for column '+(cols.indexOf(c)+1),placeholder:hint[c.kind]}));
  const trueMean=rows.map(r=>meanOf(r.reps));
  const meanIn=rows.map(()=>h('input',{type:'text',inputmode:'decimal',class:'cell','aria-label':'Mean'}));
@@ -88,7 +89,7 @@ function tableBuilder(sc,rows,onResult){
    else if(c.kind==='iv'&&!(l.includes(headWord(sc,'iv'))||l.includes(sc.iv.sym.toLowerCase())))why='does not say which quantity it is';
    else if((c.kind==='rep'||c.kind==='mean')&&!(l.includes(headWord(sc,'dv'))||l.includes(sc.dv.sym.toLowerCase())))why='does not say which quantity it is';
    else if(c.kind==='mean'&&!/mean|average|avg/.test(l))why="should say it is the mean (average)";
-   else if(c.kind==='der'&&!/1\s*\/|reciprocal|inverse/.test(l))why='should show it is 1 divided by the quantity';
+   else if(c.kind==='der'&&!sc.deriv.hdRe.test(t))why=sc.deriv.hdWhy||'should show it is the converted quantity';
    else ok=true;
    if(!ok){hOk=false;out.push({ok:false,m:'Column '+(i+1)+' heading '+why+'.'})}
    heads[i].className='hd '+(ok?'good':'bad')});
@@ -97,10 +98,10 @@ function tableBuilder(sc,rows,onResult){
   let mOk=true,dOk=true,n=0;
   rows.forEach((r,i)=>{const v=parseFloat(meanIn[i].value.replace(',','.'));const tm=trueMean[i];const tol=Math.max(.012*tm,.5*Math.pow(10,-sc.dv.dp));
    const ok=!isNaN(v)&&Math.abs(v-tm)<=tol;meanIn[i].className='cell '+(ok?'good':'bad');if(!ok)mOk=false;
-   if(sc.deriv){const tv=sc.deriv.f(r.x);const d=parseFloat(derIn[i].value.replace(',','.'));const okd=!isNaN(d)&&Math.abs(d-tv)<=Math.max(.015*tv,.0006);derIn[i].className='cell '+(okd?'good':'bad');if(!okd)dOk=false}});
+   if(sc.deriv){const tv=sc.deriv.f(r.x);const d=parseFloat(derIn[i].value.replace(',','.'));const okd=!isNaN(d)&&Math.abs(d-tv)<=Math.max((sc.deriv.rel==null?.015:sc.deriv.rel)*tv,sc.deriv.abs||.0006);derIn[i].className='cell '+(okd?'good':'bad');if(!okd)dOk=false}});
   out.push({ok:mOk,m:mOk?'All the means are correct.':'Some means are not right (check the red cells): add the three readings and divide by 3.'});
   res.mean=mOk;
-  if(sc.deriv){out.push({ok:dOk,m:dOk?'All the '+sc.deriv.head+' values are correct.':'Some '+sc.deriv.head+' values are not right: calculate 1 ÷ '+sc.iv.head.toLowerCase()+' (to '+sc.deriv.dp+' decimal places).'});res.der=dOk}
+  if(sc.deriv){out.push({ok:dOk,m:dOk?'All the '+sc.deriv.head+' ('+sc.deriv.unit+') values are correct.':'Some '+sc.deriv.head+' values are not right: '+sc.deriv.how+'.'});res.der=dOk}
   const cOk=calc.value.trim().length>=8&&/[\/÷+]/.test(calc.value);res.calc=cOk;
   out.push({ok:cOk,m:cOk?'You showed how you calculated a mean.':'Show one worked example of how you calculated an average: it is needed for the mark.'});
   fb.innerHTML='';fb.append(h('ul',{class:'fl'},out.map(o=>h('li',{class:o.ok?'ok':'no'},(o.ok?'✓ ':'✗ ')+o.m))));
@@ -126,7 +127,7 @@ function scaleOptions(dm){
 }
 function graphTool(o){
  const sc=o.sc,lab=o.lab,pts=o.pts;
- const xKey=sc.rel==='inverse'?'der':'iv',yKey='dv';
+ const xKey=sc.deriv&&sc.deriv.onX?'der':'iv',yKey='dv';
  const lbl=k=>k==='iv'?sc.iv.head+' '+sc.iv.sym+' ('+sc.iv.unit+')':k==='dv'?'Mean '+sc.dv.head.toLowerCase()+' '+sc.dv.sym+' ('+sc.dv.unit+')':k==='der'?sc.deriv.head+' ('+sc.deriv.unit+')':'Reading 1 of '+sc.dv.head.toLowerCase()+' ('+sc.dv.unit+')';
  const keys=['iv','dv'].concat(sc.deriv?['der']:[]);
  const xName=k=>k==='der'?'1/'+sc.iv.sym:k==='iv'?sc.iv.sym:sc.dv.sym;
@@ -146,20 +147,20 @@ function graphTool(o){
  const b1=h('button',{class:'btn',onclick:()=>{
   const a=sx.value,b=sy.value;if(!a||!b)return say(f1,[{ok:false,m:'Choose something for both axes.'}]);
   const ok=a===xKey&&b===yKey;const l=[];
-  if(ok)l.push({ok:true,m:'Correct. '+(sc.rel==='inverse'?'Plotting the pressure against 1 ÷ volume gives a straight line through the origin for an inverse proportion.':'The independent variable is on the x-axis and the measured quantity on the y-axis.')});
+  if(ok)l.push({ok:true,m:sc.deriv&&sc.deriv.onX?sc.deriv.axisMsg:'Correct. The independent variable is on the x-axis and the measured quantity on the y-axis.'});
   else if(a===b)l.push({ok:false,m:'You have the same thing on both axes.'});
-  else if(a===yKey&&b===(sc.rel==='inverse'?'iv':xKey))l.push({ok:false,m:'Swapped: the quantity you changed (independent variable) usually goes on the x-axis.'});
-  else if(sc.rel==='inverse'&&a==='iv')l.push({ok:false,m:'This would give a curve. To test an inverse proportion, plot one quantity against 1 over the other so you get a straight line through the origin.'});
+  else if(a===yKey&&b===xKey)l.push({ok:false,m:'Swapped: the quantity you changed (independent variable) usually goes on the x-axis.'});
+  else if(sc.deriv&&sc.deriv.onX&&a==='iv'&&b===yKey)l.push({ok:false,m:sc.deriv.wrongMsg});
   else l.push({ok:false,m:'Not quite. Think: which quantity did you change, and which did you measure? Use the averages, not one of the repeat readings.'});
   say(f1,l);st.res.axes=ok;if(ok)reveal(1)}},'Check axes');
  stage('1. Choose the axes',h('div',null,h('div',{class:'row'},h('label',null,'x-axis: ',sx),h('label',null,'y-axis: ',sy),b1),f1),'axes');
  /* Stage 2 labels */
  const lx=h('input',{type:'text',placeholder:'x-axis label with unit',class:'wide'}),ly=h('input',{type:'text',placeholder:'y-axis label with unit',class:'wide'}),f2=fbl();
  const b2=h('button',{class:'btn',onclick:()=>{
-  const xu=sc.rel==='inverse'?sc.deriv.unit:sc.iv.unit,yu=sc.dv.unit;
+  const xu=sc.deriv&&sc.deriv.onX?sc.deriv.unit:sc.iv.unit,yu=sc.dv.unit;
   const xo=unitRe(lx.value,xu)&&(lx.value.toLowerCase().includes(headWord(sc,'iv'))||lx.value.toLowerCase().includes(sc.iv.sym.toLowerCase())||/1\s*\//.test(lx.value));
   const yo=unitRe(ly.value,yu)&&(ly.value.toLowerCase().includes(headWord(sc,'dv'))||ly.value.toLowerCase().includes(sc.dv.sym.toLowerCase()));
-  say(f2,[{ok:xo,m:xo?'x-axis label has a quantity and a unit.':'The x-axis label needs the quantity and its unit in brackets, e.g. '+(sc.rel==='inverse'?'1/'+sc.iv.head.toLowerCase()+' ('+sc.deriv.unit+')':sc.iv.head+' ('+sc.iv.unit+')')},{ok:yo,m:yo?'y-axis label has a quantity and a unit.':'The y-axis label needs the quantity and its unit in brackets.'}]);
+  say(f2,[{ok:xo,m:xo?'x-axis label has a quantity and a unit.':'The x-axis label needs the quantity and its unit in brackets, e.g. '+(sc.deriv&&sc.deriv.onX?sc.deriv.labelEg:sc.iv.head+' ('+sc.iv.unit+')')},{ok:yo,m:yo?'y-axis label has a quantity and a unit.':'The y-axis label needs the quantity and its unit in brackets.'}]);
   st.xl=lx.value;st.yl=ly.value;st.res.labels=xo&&yo;draw();if(st.res.labels)reveal(2)}},'Check labels');
  stage('2. Label the axes',h('div',null,h('div',{class:'row'},lx,ly),h('div',{class:'row'},b2),f2),'labels');
  /* Stage 3 scales */
@@ -216,7 +217,7 @@ function graphTool(o){
   if(!isNaN(fv)){fOk=Math.abs(fv-mine)/mine<=fp.tol;
    l.push({ok:fOk,m:fOk?'Your answer, '+sig3(fv)+' '+fp.unit+', is correct for your gradient.':'Your answer does not follow from your gradient. '+sc.sim.gradMeaning})}
   else l.push({ok:false,m:'Now do the calculation: '+fp.prompt+' '+sc.sim.gradMeaning});
-  if(sOk&&big&&fOk){const t=sc.sim.truth(lab.p);const off=Math.abs(fv-t)/t*100;l.push({ok:true,m:'The hidden true value in this virtual experiment was '+sig3(t)+' '+fp.unit+'. Your value is '+off.toFixed(0)+'% away. '+(off<=8?'A very good result.':'Think about what might have caused the difference: this is what the evaluation is about.')});st.res.grad=true;st.final=fv;st.res.finalPct=off}
+  if(sOk&&big&&fOk){const t=sc.sim.truth(lab.p);const off=Math.abs(fv-t)/t*100;l.push({ok:true,m:'The value built into this virtual experiment was '+sig3(t)+' '+fp.unit+'. Your value is '+off.toFixed(0)+'% away. '+(sc.sim.after||(off<=8?'A very good result.':'Think about what might have caused the difference: this is what the evaluation is about.'))});st.res.grad=true;st.final=fv;st.res.finalPct=off}
   say(f6,l);if(st.res.grad)finish()}},'Check gradient and answer');
  const gst=stage('6. Use the gradient',h('div',null,h('p',{class:'mute'},fp.prompt+' '+sc.sim.gradMeaning),h('div',{class:'row'},rise,run,fin,h('span',{class:'mute'},'answer in '+fp.unit)),h('div',{class:'row'},b6),f6),'grad');
  stages=[...root.querySelectorAll('.gstage')];

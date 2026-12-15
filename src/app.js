@@ -133,7 +133,7 @@ function sFactor(c,st,mark){
  c.append(h('p',{class:'qtext'},st.q),h('div',{class:'row'},h('button',{class:'btn ghost sm',onclick:()=>{sc=pick(scs.filter(x=>x!==sc));draw()}},'Try a different experiment')),box);draw();
 }
 /* Write steps */
-function aimLine(sc){return 'Aim: To determine the relationship between the '+sc.dv.name+' and the '+sc.iv.name+'.'}
+function aimLine(sc){return sc.aimText||('Aim: To determine the relationship between the '+sc.dv.name+' and the '+sc.iv.name+'.')}
 function sWrite(c,st,mark){
  const scs=st.scen.map(x=>SCEN[x]);let sc=pick(scs);const holder=h('div');
  c.append(h('p',{class:'qtext'},st.q));
@@ -143,7 +143,7 @@ function sWrite(c,st,mark){
   holder.innerHTML='';
   holder.append(h('div',{class:'ctx'},h('b',null,sc.name+'. '),sc.ctx,(st.useSource||st.useRel||st.manual)?h('div',{class:'mute'},aimLine(sc)):null,
    st.useSource?h('div',{class:'mute'},'Imagine your graph showed that '+sc.relText+'. '+sc.source):null,
-   st.useRel?h('div',{class:'mute'},'Imagine your graph of '+(sc.rel==='inverse'?sc.dv.sym+' against 1/'+sc.iv.sym:sc.dv.sym+' against '+sc.iv.sym)+' was a straight line through the origin.'):null));
+   st.useRel?h('div',{class:'mute'},'Imagine your graph of '+sc.plotDesc+' was a straight line through the origin.'):null));
   let boxes=st.boxes;if(st.useBoxes)boxes=sc.phys.boxes;
   if(st.useProc)boxes=sc.proc.map(q=>[q,'Write 1 or 2 sentences']);
   if(st.useSource)boxes=[["Your comparison with the source","My graph shows…"],["Your reference for the source","Author, title, page or the full web address"]];
@@ -165,7 +165,7 @@ function sWrite(c,st,mark){
 }
 function sTable(c,st,mark){
  c.append(h('p',{class:'qtext'},st.q));
- const keys=['ohm','boyle','hooke','shc'];let sc=SCEN[pick(keys)];const box=h('div');
+ const keys=['gas','lv','hooke'];let sc=SCEN[pick(keys)];const box=h('div');
  function draw(){box.innerHTML='';const d=practiceRows(sc,Math.floor(Math.random()*1e6));
   box.append(h('div',{class:'ctx'},h('b',null,sc.name+'. '),sc.ctx),h('p',{class:'mute'},'Independent variable: '+sc.iv.name+' ('+sc.iv.unit+'). Dependent variable: '+sc.dv.name+' ('+sc.dv.unit+').'),
    tableBuilder(sc,d.rows,(res,all)=>{if(all)mark()}).el)}
@@ -173,11 +173,11 @@ function sTable(c,st,mark){
 }
 function sGraph(c,st,mark){
  c.append(h('p',{class:'qtext'},st.q));
- const keys=['ohm','boyle','hooke','shc'];let sc=SCEN[pick(keys)];const box=h('div');
+ const keys=['gas','lv','hooke'];let sc=SCEN[pick(keys)];const box=h('div');
  function draw(){box.innerHTML='';const d=practiceRows(sc,Math.floor(Math.random()*1e6));
-  const pts=d.rows.map(r=>{const mn=meanOf(r.reps);return {x:sc.rel==='inverse'?+sc.deriv.f(r.x).toFixed(4):r.x,y:+mn.toFixed(sc.dv.dp+1)}});
+  const pts=d.rows.map(r=>{const mn=meanOf(r.reps);return {x:xPlot(sc,r.x),y:+mn.toFixed(sc.dv.dp+1)}});
   box.append(h('div',{class:'ctx'},h('b',null,sc.name+'. '),sc.ctx),
-   h('p',{class:'mute'},'Mean results: '+d.rows.map(r=>'('+r.x+' '+sc.iv.unit+', '+meanOf(r.reps).toFixed(sc.dv.dp+1)+' '+sc.dv.unit+')').join('   ')+(sc.deriv?'. Remember: for this one you plot against 1 ÷ '+sc.iv.head.toLowerCase()+' ('+sc.deriv.unit+'): '+d.rows.map(r=>sc.deriv.f(r.x).toFixed(3)).join(', ')+'.':'.')),
+   h('p',{class:'mute'},'Mean results: '+d.rows.map(r=>'('+r.x+' '+sc.iv.unit+', '+meanOf(r.reps).toFixed(sc.dv.dp+1)+' '+sc.dv.unit+')').join('   ')+(sc.deriv?'. '+sc.deriv.note+' Values: '+d.rows.map(r=>sc.deriv.f(r.x).toFixed(sc.deriv.dp)).join(', ')+'.':'.')),
    graphTool({sc,lab:d.lab,pts,onDone:()=>mark()}))}
  c.append(h('div',{class:'row'},keys.map(k=>h('button',{class:'btn ghost sm',onclick:()=>{sc=SCEN[k];draw()}},SCEN[k].name))),box);draw();
 }
@@ -222,14 +222,14 @@ function pLab(m){
    const tb=tableBuilder(sc,rows,(res,all)=>{fa.res.table=res;fa.res.tableAll=all;nb.disabled=false});
    fa.rows=rows;
    return h('div',null,h('h3',null,'Build your results table'),h('p',{class:'mute'},'Your first 3 readings at each of your '+rows.length+' values are used. Give every column a heading with a unit and work out the means.'),tb.el,h('div',{class:'row'},h('button',{class:'btn ghost',onclick:()=>{fa.stage--;route()}},'← Back'),nb))},
-  ()=>{const rows=fa.rows||[];const pts=rows.map(r=>{const mn=meanOf(r.reps);return {x:sc.rel==='inverse'?+sc.deriv.f(r.x).toFixed(4):r.x,y:+mn.toFixed(sc.dv.dp+1)}});
+  ()=>{const rows=fa.rows||[];const pts=rows.map(r=>{const mn=meanOf(r.reps);return {x:xPlot(sc,r.x),y:+mn.toFixed(sc.dv.dp+1)}});
    const nb=h('button',{class:'btn',disabled:!fa.res.graph,onclick:()=>{fa.stage++;route()}},'Continue →');
    return h('div',null,h('h3',null,'Draw your graph'),h('p',{class:'mute'},'Means: '+rows.map(r=>'('+r.x+', '+meanOf(r.reps).toFixed(sc.dv.dp+1)+')').join('  ')),
     graphTool({sc,lab:fa.lab,pts,onDone:(res,stt)=>{fa.res.graph=res;fa.res.gradFinal=stt.final;fa.res.finalPct=stt.res.finalPct;nb.disabled=false}}),
     h('div',{class:'row'},h('button',{class:'btn ghost',onclick:()=>{fa.stage--;route()}},'← Back'),nb))},
   ()=>{const s=W.comparison.steps[1];return h('div',null,h('h3',null,'Compare with a second source'),h('div',{class:'ctx'},sc.source),writeStage('comp',[["Your comparison with the source","My graph shows…"],["Your reference for the source","Author, title, page or the full web address"]],s.hint,s.checks),next())},
   ()=>{const s=W.conclusion.steps[1];return h('div',null,h('h3',null,'Conclusion'),h('p',{class:'mute'},aimLine(sc)),writeStage('conc',[['Your conclusion','My results show…',3]],s.hint,s.checks),next())},
-  ()=>{const s=W.evaluation.steps[2];return h('div',null,h('h3',null,'Evaluation'),h('p',{class:'mute'},fa.res.finalPct!=null?'Your calculated value was '+Math.round(fa.res.finalPct)+'% away from the hidden true value. Think about what could have caused that.':''),
+  ()=>{const s=W.evaluation.steps[2];return h('div',null,h('h3',null,'Evaluation'),h('p',{class:'mute'},fa.res.finalPct!=null?'Your calculated value was '+Math.round(fa.res.finalPct)+'% away from the value built into the experiment. Think about what could have caused that.':''),
    writeStage('eval',s.manual,s.hint,s.checks),next('Mark myself →'))},
   ()=>selfMark(fa,sc)
  ];
@@ -253,7 +253,7 @@ function selfMark(fa,sc){
  setTimeout(upd,0);
  return h('div',null,h('h3',null,'Mark your practice report'),
   h('p',{class:'mute'},'Be the marker. Some marks are filled in from what the checks found, but you must decide each one honestly: change any mark that you think is wrong. Marks 7 (evaluation) and 8 (report easy to follow) are for you to judge.'),
-  h('div',{class:'card'},h('b',null,'Worked-through results: '),'Your final answer from the graph was '+(r.gradFinal!=null?sig3(r.gradFinal)+' '+sc.sim.final.unit:'not completed')+'. The hidden true value was '+sig3(sc.sim.truth(fa.lab.p))+' '+sc.sim.final.unit+'.'),
+  h('div',{class:'card'},h('b',null,'Worked-through results: '),'Your final answer from the graph was '+(r.gradFinal!=null?sig3(r.gradFinal)+' '+sc.sim.final.unit:'not completed')+'. The value built into the experiment was '+sig3(sc.sim.truth(fa.lab.p))+' '+sc.sim.final.unit+'.'),
   rows,h('div',{class:'row total'},'Your mark: ',tot),
   h('div',{class:'row'},h('button',{class:'btn',onclick:()=>{S.attempts.push({d:new Date().toISOString().slice(0,10),sc:sc.id,score:fa.score});save();dlReport(fa,sc);alert('Saved to My progress. Your practice report has been downloaded.')}},'Save my mark and download my practice report'),
    h('button',{class:'btn ghost',onclick:()=>{FA=null;location.hash='#lab';route()}},'Try another experiment')));
