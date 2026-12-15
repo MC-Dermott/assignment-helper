@@ -14,6 +14,7 @@ function crBox(list,title,open){
  return h('details',{class:'cr',open:open===false?null:true},h('summary',null,'📋 '+(title||'What the SQA course reports say')),
   h('ul',{class:'pr'},list.map(x=>h('li',null,x.t,h('span',{class:'yr'},' ('+x.yr+')')))));
 }
+const ivTxt=(sc,x)=>sc.H&&sc.iv.dp!=null?Number(x).toFixed(sc.iv.dp):String(x);
 const xPlot=(sc,x)=>sc.deriv&&sc.deriv.onX?+sc.deriv.f(x).toFixed(4):x;
 /* A virtual experiment: hidden parameters come from the seed, so every run differs. */
 function newLab(sc,seed){
@@ -30,8 +31,8 @@ function practiceRows(sc,seed){
 
 /* ---------- Virtual experiment panel ---------- */
 function labPanel(lab,log,onChange){
- const sc=lab.sc,root=h('div',{class:'lab'});
- const sel=h('select',{'aria-label':'Set '+sc.iv.name},sc.iv.vals.map(v=>h('option',{value:v},v+' '+sc.iv.unit)));
+ const sc=lab.sc,root=h('div',{class:'lab'});const dg=diagEl(sc);
+ const sel=h('select',{'aria-label':'Set '+sc.iv.name},sc.iv.vals.map(v=>h('option',{value:v},ivTxt(sc,v)+' '+sc.iv.unit)));
  const disp=h('div',{class:'meter','aria-live':'polite'},'—');
  const dispL=h('div',{class:'mute'},'Reading will show here');
  const tbl=h('div',{class:'logbox'});const stat=h('div',{class:'stat'});
@@ -41,45 +42,53 @@ function labPanel(lab,log,onChange){
   if(!ks.length)tbl.append(h('p',{class:'mute'},'No readings yet.'));
   else{
    const t=h('table',{class:'dt'},h('thead',null,h('tr',null,h('th',null,sc.iv.head+' ('+sc.iv.unit+')'),h('th',null,sc.dv.head+' readings ('+sc.dv.unit+')'))),
-    h('tbody',null,ks.map(k=>h('tr',null,h('td',null,String(k)),h('td',null,log[k].join(',  '))))));
+    h('tbody',null,ks.map(k=>h('tr',null,h('td',null,ivTxt(sc,k)),h('td',null,log[k].map(v=>sc.H?v.toFixed(sc.dv.dp):v).join(',  '))))));
    tbl.append(t);
   }
-  const good=ks.filter(k=>log[k].length>=3).length;
-  stat.textContent='Values with at least 3 readings: '+good+' of the 5 you need.';
-  stat.className='stat '+(good>=5?'okk':'');
-  onChange&&onChange(good>=5);
+  const good=ks.filter(k=>log[k].length>=3).length;const nr=ks.reduce((s,k)=>s+log[k].length,0);
+  stat.textContent='Readings taken so far: '+nr+', at '+ks.length+' different value'+(ks.length===1?'':'s')+'.';
+  stat.className='stat';
+  onChange&&onChange(good,ks.length);
  }
  const take=h('button',{class:'btn',onclick:()=>{const x=+sel.value;const v=lab.measure(x);(log[x]=log[x]||[]).push(v);disp.textContent=v.toFixed(sc.dv.dp);dispL.textContent=sc.dv.head+' ('+sc.dv.unit+') when '+sc.iv.sym+' = '+x+' '+sc.iv.unit;draw()}},'Take a reading');
  const reset=h('button',{class:'btn ghost',onclick:()=>{if(confirm('Clear all your readings and start again?')){Object.keys(log).forEach(k=>delete log[k]);disp.textContent='—';draw()}}},'Clear all readings');
  root.append(
-  h('p',{class:'mute'},'Equipment: '+sc.apparatus.join(', ')+'.'),
+  dg,h('p',{class:'mute'},'Equipment: '+sc.apparatus.join(', ')+'.'),sc.H?h('p',{class:'mute'},'Instruments: the '+sc.iv.name+' is measured with '+sc.iv.res.txt+'; the '+sc.dv.name+' is measured with '+sc.dv.res.txt+'.'):null,
   h('div',{class:'row'},h('label',null,'Set the '+sc.iv.name+' to ',sel),take,reset),
   h('div',{class:'meterwrap'},disp,dispL),
-  h('p',{class:'mute'},'Aim for at least 5 different values, each measured at least 3 times. Choose values spread across the range. Tip: repeat the whole experiment each time, not the same reading three times in a row.'),
   stat,tbl);
  draw();return root;
 }
 
 /* ---------- Table builder ---------- */
-function tableBuilder(sc,rows,onResult){
+function tableBuilder(sc,rows,onResult,opts){
+ opts=opts||{};const U=!!opts.unc;
  const root=h('div',{class:'tb'});
  const cols=[{k:'iv',kind:'iv'},{k:'r1',kind:'rep',i:0},{k:'r2',kind:'rep',i:1},{k:'r3',kind:'rep',i:2},{k:'mean',kind:'mean'}];
+ if(U)cols.push({k:'unc',kind:'unc'});
  if(sc.deriv)cols.push({k:'der',kind:'der'});
- const hint={iv:sc.iv.head+' ('+sc.iv.unit+')',rep:'e.g. '+sc.dv.head+' reading (…)',mean:'e.g. mean … (…)',der:sc.deriv?sc.deriv.hint:''};
+ const hint={iv:sc.iv.head+' ('+sc.iv.unit+')',rep:'e.g. '+sc.dv.head+' reading (…)',mean:'e.g. mean … (…)',unc:'e.g. random uncertainty in mean … (…)',der:sc.deriv?sc.deriv.hint:''};
  const heads=cols.map(c=>h('input',{type:'text',class:'hd','aria-label':'Heading for column '+(cols.indexOf(c)+1),placeholder:hint[c.kind]}));
  const trueMean=rows.map(r=>meanOf(r.reps));
  const meanIn=rows.map(()=>h('input',{type:'text',inputmode:'decimal',class:'cell','aria-label':'Mean'}));
  const derIn=rows.map(()=>h('input',{type:'text',inputmode:'decimal',class:'cell','aria-label':'Derived value'}));
+ const uncIn=rows.map(()=>h('input',{type:'text',inputmode:'decimal',class:'cell','aria-label':'Random uncertainty'}));
+ const trueUnc=rows.map(r=>(Math.max(...r.reps)-Math.min(...r.reps))/r.reps.length);
  const table=h('table',{class:'dt edit'},
   h('thead',null,h('tr',null,heads.map(x=>h('th',null,x)))),
   h('tbody',null,rows.map((r,i)=>h('tr',null,cols.map(c=>{
-    if(c.kind==='iv')return h('td',null,String(r.x));
+    if(c.kind==='iv')return h('td',null,ivTxt(sc,r.x));
     if(c.kind==='rep')return h('td',null,r.reps[c.i].toFixed(sc.dv.dp));
     if(c.kind==='mean')return h('td',null,meanIn[i]);
+    if(c.kind==='unc')return h('td',null,uncIn[i]);
     return h('td',null,derIn[i]);})))));
  const calc=h('textarea',{rows:2,placeholder:'Show one worked example of how you calculated a mean (e.g. (3.1 + 3.0 + 3.2) ÷ 3 = 3.1)'});
+ const calcU=U?h('textarea',{rows:2,placeholder:'Show one worked example of how you calculated a random uncertainty, with units (e.g. (3.2 − 3.0) ÷ 3 = 0.07 V)'}):null;
+ const eu=sc.H?readUnc(sc.iv.res):0,ed=sc.H?readUnc(sc.dv.res):0;
+ const rdI=U?h('input',{type:'text',inputmode:'decimal',class:'cell','aria-label':'Reading uncertainty of '+sc.iv.name}):null,rdD=U?h('input',{type:'text',inputmode:'decimal',class:'cell','aria-label':'Reading uncertainty of '+sc.dv.name}):null;
+ const readBox=U?h('div',{class:'ctx'},h('b',null,'Scale reading uncertainties. '),'The '+sc.iv.name+' was measured with '+sc.iv.res.txt+'. The '+sc.dv.name+' was measured with '+sc.dv.res.txt+'. Reading uncertainty of the '+sc.iv.name+': ± ',rdI,' '+sc.iv.unit+'.  Reading uncertainty of the '+sc.dv.name+': ± ',rdD,' '+sc.dv.unit+'.'):null;
  const fb=h('div',{class:'fbbox'});
- const res={head:false,mean:false,der:true,calc:false};
+ const res={head:false,mean:false,der:true,calc:false,unc:!U,read:!U,calcU:!U};
  const chk=h('button',{class:'btn',onclick:()=>{
   const out=[];const hv=heads.map(x=>x.value.trim());
   let hOk=true;
@@ -87,8 +96,9 @@ function tableBuilder(sc,rows,onResult){
    if(!t)why='is empty';
    else if(!unitRe(t,c.kind==='der'?sc.deriv.unit:(c.kind==='iv'?sc.iv.unit:sc.dv.unit)))why='needs a unit in brackets, like (…)';
    else if(c.kind==='iv'&&!(l.includes(headWord(sc,'iv'))||l.includes(sc.iv.sym.toLowerCase())))why='does not say which quantity it is';
-   else if((c.kind==='rep'||c.kind==='mean')&&!(l.includes(headWord(sc,'dv'))||l.includes(sc.dv.sym.toLowerCase())))why='does not say which quantity it is';
+   else if((c.kind==='rep'||c.kind==='mean'||c.kind==='unc')&&!(l.includes(headWord(sc,'dv'))||l.includes(sc.dv.sym.toLowerCase())))why='does not say which quantity it is';
    else if(c.kind==='mean'&&!/mean|average|avg/.test(l))why="should say it is the mean (average)";
+   else if(c.kind==='unc'&&!/uncertaint|±|\+\/-/.test(l))why='should say that it is an uncertainty';
    else if(c.kind==='der'&&!sc.deriv.hdRe.test(t))why=sc.deriv.hdWhy||'should show it is the converted quantity';
    else ok=true;
    if(!ok){hOk=false;out.push({ok:false,m:'Column '+(i+1)+' heading '+why+'.'})}
@@ -102,13 +112,18 @@ function tableBuilder(sc,rows,onResult){
   out.push({ok:mOk,m:mOk?'All the means are correct.':'Some means are not right (check the red cells): add the three readings and divide by 3.'});
   res.mean=mOk;
   if(sc.deriv){out.push({ok:dOk,m:dOk?'All the '+sc.deriv.head+' ('+sc.deriv.unit+') values are correct.':'Some '+sc.deriv.head+' values are not right: '+sc.deriv.how+'.'});res.der=dOk}
+  if(U){let uOk=true;rows.forEach((r,i)=>{const v=parseFloat(uncIn[i].value.replace(',','.'));const tu=trueUnc[i];const ok=!isNaN(v)&&(Math.abs(v-tu)<=Math.max(.1*tu,.5*Math.pow(10,-sc.dv.dp-1))||Math.abs(v-(+tu.toPrecision(1)))<1e-9);uncIn[i].className='cell '+(ok?'good':'bad');if(!ok)uOk=false});
+   out.push({ok:uOk,m:uOk?'All the random uncertainties are correct.':'Some random uncertainties are not right: random uncertainty = (largest reading − smallest reading) ÷ number of readings.'});res.unc=uOk;
+   const cu=calcU.value.trim().length>=8&&/[−\-–]/.test(calcU.value)&&/[\/÷]/.test(calcU.value);res.calcU=cu;out.push({ok:cu,m:cu?'You showed a sample calculation of a random uncertainty.':'Show one worked example of a random uncertainty: it is needed for the mark.'});
+   const pa=parseFloat(rdI.value.replace(',','.')),pb=parseFloat(rdD.value.replace(',','.'));const ra=!isNaN(pa)&&Math.abs(pa-eu)<=.02*eu+1e-12,rb=!isNaN(pb)&&Math.abs(pb-ed)<=.02*ed+1e-12;rdI.className='cell '+(ra?'good':'bad');rdD.className='cell '+(rb?'good':'bad');res.read=ra&&rb;
+   out.push({ok:ra&&rb,m:(ra&&rb)?'Both scale reading uncertainties are right.':'Check the scale reading uncertainties: for an analogue scale use half the smallest division, for a digital display use the smallest digit. '+(ra?'':'The '+sc.iv.name+' should be ± '+(+eu.toPrecision(3))+' '+sc.iv.unit+'. ')+(rb?'':'The '+sc.dv.name+' should be ± '+(+ed.toPrecision(3))+' '+sc.dv.unit+'.')})}
   const cOk=calc.value.trim().length>=8&&/[\/÷+]/.test(calc.value);res.calc=cOk;
   out.push({ok:cOk,m:cOk?'You showed how you calculated a mean.':'Show one worked example of how you calculated an average: it is needed for the mark.'});
   fb.innerHTML='';fb.append(h('ul',{class:'fl'},out.map(o=>h('li',{class:o.ok?'ok':'no'},(o.ok?'✓ ':'✗ ')+o.m))));
-  onResult&&onResult(res,res.head&&res.mean&&res.der&&res.calc);
+  onResult&&onResult(res,res.head&&res.mean&&res.der&&res.calc&&res.unc&&res.read&&res.calcU);
  }},'Check my table');
- root.append(crBox(CR.filter(x=>x.at==='head'||x.at==='mean'),'Examiner tips for tables'),h('p',{class:'mute'},'Type a heading (with a unit) over every column. The raw readings are already in. Work out the mean of each row and type it in.'),
-  h('div',{class:'tscroll'},table),calc,h('div',{class:'row'},chk),fb);
+ root.append(crBox(CR.filter(x=>x.at==='head'||x.at==='mean'),'Examiner tips for tables'),h('p',{class:'mute'},'Type a heading (with a unit) over every column. The raw readings are already in. Work out the mean of each row and type it in.'+(U?' Then work out the random uncertainty of each mean.':'')),
+  h('div',{class:'tscroll'},table),calc,calcU,readBox,h('div',{class:'row'},chk),fb);
  return {el:root,means:()=>rows.map((r,i)=>({x:r.x,mean:meanOf(r.reps)})),res};
 }
 
@@ -132,6 +147,7 @@ function graphTool(o){
  const keys=['iv','dv'].concat(sc.deriv?['der']:[]);
  const xName=k=>k==='der'?'1/'+sc.iv.sym:k==='iv'?sc.iv.sym:sc.dv.sym;
  const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);const dxm=Math.max(...xs),dym=Math.max(...ys);
+ const lsq=(function(){const n=pts.length,sx=pts.reduce((s,p)=>s+p.x,0),sy=pts.reduce((s,p)=>s+p.y,0),sxx=pts.reduce((s,p)=>s+p.x*p.x,0),sxy=pts.reduce((s,p)=>s+p.x*p.y,0);const m=(n*sxy-sx*sy)/(n*sxx-sx*sx);return {m,c:(sy-m*sx)/n}})();
  const st={xmax:null,ymax:null,xl:'',yl:'',plot:[],line:[],mode:'plot',res:{axes:false,labels:false,scale:false,plot:false,line:false,grad:false}};
  const root=h('div',{class:'gt'});
  const W=660,H=470,L=74,T=14,PW=560,PH=380,N=20;
@@ -197,13 +213,14 @@ function graphTool(o){
   const a=st.line[0],b=st.line[1];const dx=(b[0]-a[0])/PW*st.xmax,dy=-(b[1]-a[1])/PH*st.ymax;
   if(Math.abs(dx)<1e-9)return say(f5,[{ok:false,m:'Your line is vertical. Try again.'}]);
   const m=dy/dx;const x1=(a[0]-L)/PW*st.xmax,y1=(T+PH-a[1])/PH*st.ymax;const c=y1-m*x1;
-  const m0=pts.reduce((s,p)=>s+p.x*p.y,0)/pts.reduce((s,p)=>s+p.x*p.x,0);
-  const l=[];const gOk=Math.abs(m-m0)/m0<=.08,cOk=Math.abs(c)<=.05*st.ymax;
+  const m0=sc.H?lsq.m:pts.reduce((s,p)=>s+p.x*p.y,0)/pts.reduce((s,p)=>s+p.x*p.x,0);
+  const l=[];const gOk=Math.abs(m-m0)/m0<=.08,cOk=sc.H?Math.abs(c-lsq.c)<=.06*st.ymax:Math.abs(c)<=.05*st.ymax;
   l.push({ok:gOk,m:gOk?'Your line balances the points well (as many on each side).':(m>m0?'Your line is too steep: most of the points lie below it.':'Your line is not steep enough: most of the points lie above it.')});
-  l.push({ok:cOk,m:cOk?'Your line goes through the origin, as it should for a direct proportion.':'Your line misses the origin (it cuts the y-axis at '+sig3(c)+'). A direct proportion goes through (0, 0). (In a real experiment, only draw it through the origin if your points support it.)'});
+  if(sc.H){const far=Math.abs(lsq.c)>.04*st.ymax;l.push({ok:cOk,m:cOk?(far?'Your line follows the points and misses the origin, as the points do. That is fine: only draw a line through the origin if your points go there.':'Your line follows the points and goes through the origin, as the points do.'):(Math.abs(c)<.03*st.ymax&&far?'You have forced your line through the origin, but the points do not go that way. A line of best fit follows the points.':'Your line is '+(c>lsq.c?'too high':'too low')+' at the left: it should balance the points, with about as many above as below.')})}
+  else l.push({ok:cOk,m:cOk?'Your line goes through the origin, as it should for a direct proportion.':'Your line misses the origin (it cuts the y-axis at '+sig3(c)+'). A direct proportion goes through (0, 0). (In a real experiment, only draw it through the origin if your points support it.)'});
   say(f5,l);st.res.line=gOk&&cOk;st.slope=m;st.res.lineSlope=m;if(st.res.line)reveal(5)}},'Check my line');
  const f4w=stage('4. Plot the points (click on the grid; click a point again to remove it)',h('div',null,h('div',{class:'row'},modePlot,modeLine,clr),board,h('div',{class:'row'},b4),f4),'plot');
- const f5w=stage('5. Draw the line of best fit',h('div',null,h('p',{class:'mute'},'Use "Draw line with ruler" and click two places on the paper. The points are scattered a little: draw a straight line with about as many points above it as below.'),h('div',{class:'row'},b5),f5),'line');
+ const f5w=stage('5. Draw the line of best fit',h('div',null,h('p',{class:'mute'},'Use "Draw line with ruler" and click two places on the paper. The points are scattered a little: draw a straight line with about as many points above it as below.'+(sc.H?' Follow the points: do not force the line through the origin unless they go there.':'')),h('div',{class:'row'},b5),f5),'line');
  /* Stage 6 gradient */
  const rise=h('input',{type:'text',inputmode:'decimal',placeholder:'rise (Δy)',class:'cell'}),run=h('input',{type:'text',inputmode:'decimal',placeholder:'run (Δx)',class:'cell'}),fin=h('input',{type:'text',inputmode:'decimal',placeholder:'answer',class:'cell'}),f6=fbl();
  const fp=sc.sim.final;

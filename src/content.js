@@ -5,11 +5,11 @@
 
 const COURSES={
  n5:{name:'National 5 Physics',short:'National 5',ready:true,total:20,scaled:28,time:'1 hour 30 minutes'},
- higher:{name:'Higher Physics',short:'Higher',ready:false}
+ higher:{name:'Higher Physics',short:'Higher',ready:true,total:20,scaled:33,time:'2 hours',H:true}
 };
 
 /* ---------- Practice experiments. Each one is used for the section practice AND the virtual lab. ---------- */
-const SCEN={
+let SCEN={
  gas:{id:'gas',name:"Pressure and temperature of a gas",
   ctx:"A student seals a fixed mass of air in a flask connected to a pressure sensor. The flask is placed in a water bath whose temperature is slowly raised. The volume of the air does not change. A thermometer measures the temperature of the water, and the student waits for the air to reach the same temperature before each pressure reading.",
   apparatus:["sealed flask of air","pressure sensor and display (reads in kPa)","water bath and heater","thermometer"],
@@ -103,7 +103,7 @@ const SCEN={
 };
 
 /* ---------- Marks map (N5 assignment, 20 marks) ---------- */
-const MARKS=[
+let MARKS=[
  {id:'title',code:'Title',marks:1,sec:'Title',title:'An informative title',sect:'title',
   wants:["Tells a reader what your experiment is about in as few words as possible.","Often just a shorter version of your aim: someone should be able to guess your aim from it."],
   ask:["Could someone who has never seen your report tell what you investigated?","Does it name the quantities you studied?"],tip:"A title like 'Physics assignment' scores nothing."},
@@ -117,8 +117,8 @@ const MARKS=[
   wants:["3 to 4 sentences so a reader can visualise what you did (they do not have to be able to repeat it).","The setup, the independent variable and how you changed it, the dependent variable and how you measured it."],
   ask:["Have you named the key equipment and said how it was used?","Have you said what you changed and what you measured?"]},
  {id:'m3b',code:'3b',marks:1,sec:'Data',title:'Sufficient raw data',sect:'table',
-  wants:["At least 5 different values of the independent variable.","Repeats: ideally repeat the whole experiment 3 times, not the same reading 3 times in a row."],
-  ask:["How many different values did you use?","Are your repeats real repeats?"]},
+  wants:["Enough different values of the independent variable to show the pattern.","Repeats: repeat the whole experiment, not just the same reading several times in a row."],
+  ask:["Did I use enough different values to show the pattern?","Are my repeats real repeats?"]},
  {id:'m3c',code:'3c',marks:1,sec:'Data',title:'Raw data in a table with headings and units',sect:'table',
   wants:["A column for each set of measurements, including each repeat and the average.","Every column heading has a quantity and a unit, usually in brackets, with units kept out of the cells.","Only raw data: the readings straight from your instruments."],
   ask:["Does every column, including the repeats and the average, have a unit?","Is everything in the table a raw reading or a value you calculated from one?"]},
@@ -159,8 +159,8 @@ const MARKS=[
 
 /* ---------- Key insights from the SQA N5 Physics course reports (2025 report read in full; 2024 and 2026 findings agree), paraphrased.
    sec = practice section, m = mark ids it applies to, at = a point in the graph/table tools where it is shown. yr = years flagged. ---------- */
-const CR_SRC="SQA N5 Physics course reports (2025, with the same issues flagged in 2024 and 2026)";
-const CR=[
+let CR_SRC="SQA N5 Physics course reports (2025, with the same issues flagged in 2024 and 2026)";
+let CR=[
  {sec:'title',m:['m8'],t:"Most candidates get the title mark. Do not lose an easy mark with a vague title.",yr:'2025'},
  {sec:'aim',m:['aim'],t:"An aim that can be answered yes or no (for example 'To find out if the mass of a trolley affects how far it slides') is not acceptable at N5.",yr:'2024 2025 2026'},
  {sec:'aim',m:['aim'],t:"Some aims were below N5 level, such as how mass affects weight, or how the height an object is dropped from affects the time to fall.",yr:'2025 2026'},
@@ -198,7 +198,7 @@ const CR=[
 const crFor=f=>CR.filter(f);
 
 /* ---------- Practice sections: each is a sequence of scaffolded steps ---------- */
-const SECTIONS=[
+let SECTIONS=[
 {id:'title',name:'Title',icon:'🏷️',marks:'1 mark',blurb:'Write a title that says what the experiment is about, in as few words as possible.',
  steps:[
  {t:'mcq',q:"A student releases a trolley from different heights on a slope and measures how far it slides along a carpet. Which is the best title?",opts:["Physics assignment","Trolley experiment","An investigation of how the release height of a trolley affects its stopping distance","Stopping distance"],ans:2,why:"It names both quantities and tells you what was done. 'Physics assignment' and 'Gas experiment' say nothing about what was investigated, and 'Stopping distance' names only one quantity."},
@@ -275,9 +275,10 @@ const SECTIONS=[
   hint:(sc,tx)=>sc.aimType==='value'?[{ok:/\d/.test(tx)&&/J\s*\/?\s*kg|J kg/i.test(tx),m:'Gives the value you found with its unit'},{ok:/source|data book|databook|book|internet|textbook|published|accepted|2\.26/i.test(tx),m:'Mentions the value from the source as well as your own'},{ok:/because|since|graph|gradient|straight line|origin/i.test(tx),m:'Gives evidence from the data (the graph or gradient)'}]:[{ok:/proportional/i.test(tx),m:"States the relationship (uses 'proportional')"},{ok:/because|since|graph|straight line|origin/i.test(tx),m:'Gives evidence from the data'}],
   checks:["My conclusion answers my aim.","I stated the relationship (or the value) clearly.","I gave evidence: the shape of the graph, or the calculation."]}
  ]},
-{id:'evaluation',name:'Evaluation',icon:'🧐',marks:'2 marks',blurb:'Name one specific factor that affected your results, say what it did to them, and say what was or could be done about it. Start by being the examiner, then write it yourself bit by bit through four levels.',
+{id:'evaluation',name:'Evaluation',icon:'🧐',marks:'2 marks',blurb:'Look for where a measurement you wrote down does not match the real value: that is your factor. Say what it did to your results, and what was or could be done about it. Start by being the examiner, then write it yourself bit by bit through four levels.',
  steps:[
  {t:'evalMark',q:'Start here, be the examiner. Decide which marks each of these evaluations earns.'},
+ {t:'evalFind',q:'Find the factor: which measurement does not match the real value, and why?',need:3},
  {t:'evalL1',q:'Level 1: choose the factor, then its effect, then how to control it.',need:4},
  {t:'evalL2',q:'Level 2: choose the factor from a list, then write the effect or the control yourself.',need:3},
  {t:'evalL3',q:'Level 3: write the factor, the effect and the control yourself, one part at a time.',need:3},

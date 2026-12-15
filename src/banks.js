@@ -16,7 +16,7 @@ const GEN_C=[
  {t:"Be more careful when taking the readings.",why:"This does not change the method, so a marker cannot see what you would do differently."},
  {t:"Use a more accurate measuring instrument.",why:"This does not deal with the factor you chose."}];
 
-const EVAL_BANK=[
+let EVAL_BANK=[
  {n:"Range of a ball bearing leaving a ramp",ctx:"A ball bearing rolls down a ramp and off the edge of a bench. The student measures the range: the horizontal distance from the bench to where it lands on the floor.",
   f:"It is hard to see exactly where the ball bearing lands because it bounces and rolls.",fX:"The ramp was made of wood.",
   eff:"The measured ranges are uncertain, so the repeat readings are scattered.",effX:"Every range is too long by the same amount.",
@@ -92,7 +92,7 @@ const EVAL_BANK=[
 ];
 
 /* Marking: does each evaluation earn the factor mark and the control mark? m1 = factor mark, m2 = second mark (needs the first). */
-const EVAL_MARK=[
+let EVAL_MARK=[
  {txt:"Some of the ice melted from heat in the room, so my value for the latent heat was too small. I would set up a second funnel with ice and no heater and subtract the water it collected.",m1:1,m2:1,why:"A specific factor with a significant effect, and a control that deals with exactly that factor."},
  {txt:"The ray from the ray box was wide, so it was hard to find the middle of it. I would use a narrower slit.",m1:1,m2:1,why:"The factor is specific to the experiment and the control deals with it. It is short, and that is fine."},
  {txt:"I should have taken more readings to make my results more accurate.",m1:0,m2:0,why:"No factor is named, and nothing says the readings varied. 'More readings' on its own does not score."},
@@ -106,7 +106,7 @@ const EVAL_MARK=[
 ];
 
 /* Underlying physics bank. Each part has one correct statement (c) and two plausible wrong ones (x). */
-const PHYS_BANK=[
+let PHYS_BANK=[
  {n:"Stopping distance of a trolley and its speed",ctx:"A trolley is released from different heights on a slope and slides along a carpet until it stops. The speed at the bottom and the stopping distance are measured.",
   aim:"To determine how the stopping distance of a trolley depends on its speed.",
   A:{c:"Speed is the distance travelled each second (v = d ÷ t), in metres per second. The stopping distance is how far the trolley travels after it starts to slow until it stops, in metres.",x:["Speed is how fast the speed is changing, in metres per second squared. The stopping distance is how long it takes to stop, in seconds.","Speed is the force pushing the trolley forward, in newtons. The stopping distance is the mass of the trolley multiplied by its speed."]},
@@ -148,14 +148,39 @@ const PHYS_BANK=[
   B:{c:"When no external force acts, the total momentum before a collision equals the total momentum after it: m₁u₁ + m₂u₂ = m₁v₁ + m₂v₂, where the masses are in kilograms and the velocities in metres per second.",x:["The total momentum before equals the total momentum after, m₁u₁ + m₂u₂ = m₁v₁ + m₂v₂, but only if the trolleys stick together.","The total kinetic energy before equals the total kinetic energy after in every collision: ½m₁u₁² + ½m₂u₂² = ½m₁v₁² + ½m₂v₂²."]},
   C:{c:"Each trolley pushes on the other with an equal and opposite force for the same time, so the momentum one trolley gains is the momentum the other loses. The total momentum is therefore unchanged, and a graph of total momentum after against total momentum before should be a straight line through the origin with a gradient of 1.",x:["The trolleys lose speed when they collide because of friction, so the momentum after is always less than the momentum before.","Momentum is conserved because energy is conserved, so the momentum before and after must be the same."]}}
 ];
-const PHYS_POINTS=["I defined the quantities and gave their units.","I gave the equation(s) with every symbol named and its unit.","I explained WHY the pattern happens, not just what it is.","I said what the graph should look like, and what its gradient means."];
+let PHYS_POINTS=["I defined the quantities and gave their units.","I gave the equation(s) with every symbol named and its unit.","I explained WHY the pattern happens, not just what it is.","I said what the graph should look like, and what its gradient means."];
 
 /* Marking: how much understanding does each underlying physics answer show? 1 = limited, 2 = reasonable, 3 = good */
-const PHYS_MARK=[
+let PHYS_MARK=[
  {topic:"Efficiency of a motor lifting a load",txt:"Efficiency is the useful energy output divided by the total energy input, usually written as a percentage: efficiency = Eo ÷ Ei × 100%. The useful output is the gravitational potential energy gained by the load, Ep = mgh, where m is in kilograms, g is 9.8 N/kg and h is in metres. The input is the electrical energy supplied, E = Pt, where P is in watts and t in seconds. Some energy is wasted as heat and sound in the motor and as friction in the pulley, so the efficiency is always less than 100%. A graph of Ep against E should be a straight line through the origin, with a gradient equal to the efficiency.",lvl:3,why:"Defines the quantity, gives the equations with every symbol and unit, explains why the efficiency is less than 100%, and links to what the graph will show."},
  {topic:"Efficiency of a motor lifting a load",txt:"Efficiency tells you how good a motor is at lifting. It is the useful energy divided by the total energy. The useful energy is the gravitational potential energy, Ep = mgh. Some of the energy is wasted.",lvl:2,why:"The idea is right and there is an equation, but the symbols and units are missing, the wasted energy is not explained, and there is no link to the graph."},
  {topic:"Efficiency of a motor lifting a load",txt:"A motor lifts a load. The motor uses electricity to do this. The bigger the load, the more energy is needed. Efficiency is how efficient the motor is.",lvl:1,why:"There is no definition or equation. 'Efficiency is how efficient it is' says nothing, so this shows only a limited understanding."},
  {topic:"Refraction of light in glass",txt:"Refraction is the change in direction of a wave when it changes speed as it passes from one material into another. When light goes from air into glass it slows down and bends towards the normal, and when it comes out it speeds up and bends away from the normal. The angles of incidence and refraction are both measured from the normal. The frequency of the light does not change, so the wavelength gets shorter in glass (v = fλ). This means that the angle of refraction is smaller than the angle of incidence, and it increases as the angle of incidence increases.",lvl:3,why:"Explains why the light bends (it changes speed), uses v = fλ correctly, and links to the pattern the experiment should show."},
  {topic:"Refraction of light in glass",txt:"When light goes from air into glass it changes speed, so it is refracted. The angle of incidence and the angle of refraction are measured from the normal. The ray bends towards the normal in glass. The bigger the angle of incidence, the bigger the angle of refraction.",lvl:2,why:"Correct and relevant, but it does not explain why the speed changes the direction, and there is no equation or reasoning about wavelength and frequency."},
  {topic:"Refraction of light in glass",txt:"Refraction is when light bends. Glass is a transparent material. People have studied refraction for hundreds of years. Refraction is used in the lenses in spectacles and cameras.",lvl:1,why:"This is general background. None of it is linked to the aim, and nothing shows an understanding of why light bends."}
+];
+
+
+/* Spot the measurement that does not match the real value. rows: recorded vs real; ans = index of the least accurate; why = the cause; x = two wrong causes. */
+let EVAL_FIND=[
+ {n:"Volume of a stone by displacement",ctx:"A student finds the density of an irregular stone. The mass is measured on a balance. The volume is found by lowering the stone on a thread into a measuring cylinder of water and reading the water level before and after.",
+  rows:[{q:"Mass of the stone",rec:"52 g",real:"52 g"},{q:"Volume of the stone",rec:"24 cm³",real:"20 cm³"},{q:"Water level before",rec:"60 cm³",real:"60 cm³"}],ans:1,
+  why:"Air bubbles stuck to the rough surface of the stone, so the water level rose by more than the volume of the stone.",x:["The balance had not been zeroed before the stone was placed on it.","The measuring cylinder was made of glass."],
+  eff:"The volume is too big, so the density worked out is too small.",fix:"Tap the stone under the water to remove the bubbles before reading the level."},
+ {n:"Speed of a trolley on a slope",ctx:"A student releases a trolley at the top of a slope and uses a hand-held stopwatch to time how long it takes to roll 1.00 m to the bottom. The student starts the stopwatch when letting go and stops it when the trolley reaches the line.",
+  rows:[{q:"Distance travelled",rec:"1.00 m",real:"1.00 m"},{q:"Mass of the trolley",rec:"0.52 kg",real:"0.52 kg"},{q:"Time taken",rec:"2.1 s",real:"1.7 s"}],ans:2,
+  why:"The student started the stopwatch late and stopped it late, because of reaction time, and the trolley takes only a short time to travel the distance.",x:["The slope was made of wood.","The ruler was not long enough."],
+  eff:"The time is too big (or varies from run to run), so the speed is too small and the results are scattered.",fix:"Use a light gate connected to a timer, so that the timing starts and stops automatically."},
+ {n:"Density of a metal block",ctx:"A student finds the density of a rectangular metal block. The mass is read from a digital balance and the length, width and height are measured with a ruler. When the student turned the balance on, it displayed 10.0 g with nothing on it, and the student did not press the zero button.",
+  rows:[{q:"Length of the block",rec:"5.0 cm",real:"5.0 cm"},{q:"Width of the block",rec:"2.0 cm",real:"2.0 cm"},{q:"Mass of the block",rec:"145.0 g",real:"135.0 g"}],ans:2,
+  why:"The balance was not zeroed, so it read 10.0 g too high with the block on it.",x:["The ruler had centimetre markings.","The block was made of metal."],
+  eff:"Every mass is too big by 10.0 g, so the density worked out is too big.",fix:"Check that the balance reads zero with nothing on it, and press the zero button before using it."},
+ {n:"Count rate of a radioactive source",ctx:"A student uses a Geiger counter to count the radiation from a source at different distances, for a fixed time of 60 s. The source is kept in a lead box when not in use. The student does not measure the count with the source removed.",
+  rows:[{q:"Counting time",rec:"60 s",real:"60 s"},{q:"Distance from the source",rec:"5.0 cm",real:"5.0 cm"},{q:"Count from the source",rec:"412",real:"340"}],ans:2,
+  why:"The Geiger counter also detects background radiation, which was counted in every reading and not subtracted.",x:["The source was kept in a lead box.","The distance was measured with a ruler."],
+  eff:"The count is too big, and the error is a larger fraction of the count when the source is far away.",fix:"Measure the background count for 60 s with the source removed, and subtract it from every reading."},
+ {n:"Stretching an elastic band",ctx:"A student hangs weights from an elastic band and measures its length with a ruler held beside it. The student looks at the ruler from above, at an angle, to read the position of the bottom of the band.",
+  rows:[{q:"Weight hung",rec:"2.0 N",real:"2.0 N"},{q:"Original length",rec:"10.0 cm",real:"10.0 cm"},{q:"Stretched length",rec:"14.5 cm",real:"15.0 cm"}],ans:2,
+  why:"The student looked at the ruler from an angle, so the bottom of the band appeared to be at a different mark from the one directly beside it (parallax).",x:["The ruler was made of plastic.","The weights were hung on a hook."],
+  eff:"The stretched length is read too small, so the extension is too small.",fix:"Place the ruler right next to the band, and read the mark with your eye level with the bottom of the band."}
 ];

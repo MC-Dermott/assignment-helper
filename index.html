@@ -76,6 +76,7 @@ details{margin:8px 0}summary{cursor:pointer;font-weight:600}
 .mkrow.ok{border-color:#1b7f4b;background:#f1fbf5}.mkrow.no{border-color:#b3261e;background:#fff4f4}
 footer{text-align:center;color:var(--mute);font-size:.82rem;padding:20px}
 
+
 nav.menu{display:flex;gap:4px;flex-wrap:wrap;margin:0;padding:8px 20px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 nav.menu a{color:var(--ink);text-decoration:none;padding:7px 14px;border-radius:999px;border:1px solid var(--line);font-size:.93rem}
 nav.menu a:hover{border-color:var(--acc)}
@@ -133,6 +134,9 @@ details.cr ul{margin:8px 0 2px}.cr .yr{color:var(--mute);font-size:.8rem;white-s
 .rate{margin:6px 0 10px}.rate .btn{margin-right:6px}
 .reveal{margin:8px 0}
 
+.diag{margin:8px 0}.diag-svg{width:100%;max-width:640px;height:auto;background:#fff;border:1px solid #d6dbe8;border-radius:8px}
+
+
 </style>
 </head>
 <body>
@@ -174,6 +178,7 @@ const PIO={
 };
 
 
+
 /* All the site's content lives here. Edit this file, then run: python3 build.py
    Sources: Luke's N5 Guide to Practical Work, Assignment check list, Prep/ evaluation + underlying-physics exemplar summaries,
    Methods/ folder, SQA N5 Physics assignment mark scheme.
@@ -181,11 +186,11 @@ const PIO={
 
 const COURSES={
  n5:{name:'National 5 Physics',short:'National 5',ready:true,total:20,scaled:28,time:'1 hour 30 minutes'},
- higher:{name:'Higher Physics',short:'Higher',ready:false}
+ higher:{name:'Higher Physics',short:'Higher',ready:true,total:20,scaled:33,time:'2 hours',H:true}
 };
 
 /* ---------- Practice experiments. Each one is used for the section practice AND the virtual lab. ---------- */
-const SCEN={
+let SCEN={
  gas:{id:'gas',name:"Pressure and temperature of a gas",
   ctx:"A student seals a fixed mass of air in a flask connected to a pressure sensor. The flask is placed in a water bath whose temperature is slowly raised. The volume of the air does not change. A thermometer measures the temperature of the water, and the student waits for the air to reach the same temperature before each pressure reading.",
   apparatus:["sealed flask of air","pressure sensor and display (reads in kPa)","water bath and heater","thermometer"],
@@ -279,7 +284,7 @@ const SCEN={
 };
 
 /* ---------- Marks map (N5 assignment, 20 marks) ---------- */
-const MARKS=[
+let MARKS=[
  {id:'title',code:'Title',marks:1,sec:'Title',title:'An informative title',sect:'title',
   wants:["Tells a reader what your experiment is about in as few words as possible.","Often just a shorter version of your aim: someone should be able to guess your aim from it."],
   ask:["Could someone who has never seen your report tell what you investigated?","Does it name the quantities you studied?"],tip:"A title like 'Physics assignment' scores nothing."},
@@ -293,8 +298,8 @@ const MARKS=[
   wants:["3 to 4 sentences so a reader can visualise what you did (they do not have to be able to repeat it).","The setup, the independent variable and how you changed it, the dependent variable and how you measured it."],
   ask:["Have you named the key equipment and said how it was used?","Have you said what you changed and what you measured?"]},
  {id:'m3b',code:'3b',marks:1,sec:'Data',title:'Sufficient raw data',sect:'table',
-  wants:["At least 5 different values of the independent variable.","Repeats: ideally repeat the whole experiment 3 times, not the same reading 3 times in a row."],
-  ask:["How many different values did you use?","Are your repeats real repeats?"]},
+  wants:["Enough different values of the independent variable to show the pattern.","Repeats: repeat the whole experiment, not just the same reading several times in a row."],
+  ask:["Did I use enough different values to show the pattern?","Are my repeats real repeats?"]},
  {id:'m3c',code:'3c',marks:1,sec:'Data',title:'Raw data in a table with headings and units',sect:'table',
   wants:["A column for each set of measurements, including each repeat and the average.","Every column heading has a quantity and a unit, usually in brackets, with units kept out of the cells.","Only raw data: the readings straight from your instruments."],
   ask:["Does every column, including the repeats and the average, have a unit?","Is everything in the table a raw reading or a value you calculated from one?"]},
@@ -335,8 +340,8 @@ const MARKS=[
 
 /* ---------- Key insights from the SQA N5 Physics course reports (2025 report read in full; 2024 and 2026 findings agree), paraphrased.
    sec = practice section, m = mark ids it applies to, at = a point in the graph/table tools where it is shown. yr = years flagged. ---------- */
-const CR_SRC="SQA N5 Physics course reports (2025, with the same issues flagged in 2024 and 2026)";
-const CR=[
+let CR_SRC="SQA N5 Physics course reports (2025, with the same issues flagged in 2024 and 2026)";
+let CR=[
  {sec:'title',m:['m8'],t:"Most candidates get the title mark. Do not lose an easy mark with a vague title.",yr:'2025'},
  {sec:'aim',m:['aim'],t:"An aim that can be answered yes or no (for example 'To find out if the mass of a trolley affects how far it slides') is not acceptable at N5.",yr:'2024 2025 2026'},
  {sec:'aim',m:['aim'],t:"Some aims were below N5 level, such as how mass affects weight, or how the height an object is dropped from affects the time to fall.",yr:'2025 2026'},
@@ -374,7 +379,7 @@ const CR=[
 const crFor=f=>CR.filter(f);
 
 /* ---------- Practice sections: each is a sequence of scaffolded steps ---------- */
-const SECTIONS=[
+let SECTIONS=[
 {id:'title',name:'Title',icon:'🏷️',marks:'1 mark',blurb:'Write a title that says what the experiment is about, in as few words as possible.',
  steps:[
  {t:'mcq',q:"A student releases a trolley from different heights on a slope and measures how far it slides along a carpet. Which is the best title?",opts:["Physics assignment","Trolley experiment","An investigation of how the release height of a trolley affects its stopping distance","Stopping distance"],ans:2,why:"It names both quantities and tells you what was done. 'Physics assignment' and 'Gas experiment' say nothing about what was investigated, and 'Stopping distance' names only one quantity."},
@@ -451,9 +456,10 @@ const SECTIONS=[
   hint:(sc,tx)=>sc.aimType==='value'?[{ok:/\d/.test(tx)&&/J\s*\/?\s*kg|J kg/i.test(tx),m:'Gives the value you found with its unit'},{ok:/source|data book|databook|book|internet|textbook|published|accepted|2\.26/i.test(tx),m:'Mentions the value from the source as well as your own'},{ok:/because|since|graph|gradient|straight line|origin/i.test(tx),m:'Gives evidence from the data (the graph or gradient)'}]:[{ok:/proportional/i.test(tx),m:"States the relationship (uses 'proportional')"},{ok:/because|since|graph|straight line|origin/i.test(tx),m:'Gives evidence from the data'}],
   checks:["My conclusion answers my aim.","I stated the relationship (or the value) clearly.","I gave evidence: the shape of the graph, or the calculation."]}
  ]},
-{id:'evaluation',name:'Evaluation',icon:'🧐',marks:'2 marks',blurb:'Name one specific factor that affected your results, say what it did to them, and say what was or could be done about it. Start by being the examiner, then write it yourself bit by bit through four levels.',
+{id:'evaluation',name:'Evaluation',icon:'🧐',marks:'2 marks',blurb:'Look for where a measurement you wrote down does not match the real value: that is your factor. Say what it did to your results, and what was or could be done about it. Start by being the examiner, then write it yourself bit by bit through four levels.',
  steps:[
  {t:'evalMark',q:'Start here, be the examiner. Decide which marks each of these evaluations earns.'},
+ {t:'evalFind',q:'Find the factor: which measurement does not match the real value, and why?',need:3},
  {t:'evalL1',q:'Level 1: choose the factor, then its effect, then how to control it.',need:4},
  {t:'evalL2',q:'Level 2: choose the factor from a list, then write the effect or the control yourself.',need:3},
  {t:'evalL3',q:'Level 3: write the factor, the effect and the control yourself, one part at a time.',need:3},
@@ -462,6 +468,7 @@ const SECTIONS=[
   checks:["The factor is specific to this experiment.","I said how it affects the results.","My fix deals with that exact problem.","I did not just suggest more repeats or better equipment without a reason."]}
  ]}
 ];
+
 
 /* Interactive tools: virtual experiment, table builder, graph tool. Uses SCEN from content.js. */
 const h=(t,a,...c)=>{const e=document.createElement(t);if(a)for(const k in a){const v=a[k];if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k==='html')e.innerHTML=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v===true?'':v)}c.flat(9).forEach(x=>{if(x!=null&&x!==false)e.append(x.nodeType?x:document.createTextNode(x))});return e};
@@ -479,6 +486,7 @@ function crBox(list,title,open){
  return h('details',{class:'cr',open:open===false?null:true},h('summary',null,'📋 '+(title||'What the SQA course reports say')),
   h('ul',{class:'pr'},list.map(x=>h('li',null,x.t,h('span',{class:'yr'},' ('+x.yr+')')))));
 }
+const ivTxt=(sc,x)=>sc.H&&sc.iv.dp!=null?Number(x).toFixed(sc.iv.dp):String(x);
 const xPlot=(sc,x)=>sc.deriv&&sc.deriv.onX?+sc.deriv.f(x).toFixed(4):x;
 /* A virtual experiment: hidden parameters come from the seed, so every run differs. */
 function newLab(sc,seed){
@@ -495,8 +503,8 @@ function practiceRows(sc,seed){
 
 /* ---------- Virtual experiment panel ---------- */
 function labPanel(lab,log,onChange){
- const sc=lab.sc,root=h('div',{class:'lab'});
- const sel=h('select',{'aria-label':'Set '+sc.iv.name},sc.iv.vals.map(v=>h('option',{value:v},v+' '+sc.iv.unit)));
+ const sc=lab.sc,root=h('div',{class:'lab'});const dg=diagEl(sc);
+ const sel=h('select',{'aria-label':'Set '+sc.iv.name},sc.iv.vals.map(v=>h('option',{value:v},ivTxt(sc,v)+' '+sc.iv.unit)));
  const disp=h('div',{class:'meter','aria-live':'polite'},'—');
  const dispL=h('div',{class:'mute'},'Reading will show here');
  const tbl=h('div',{class:'logbox'});const stat=h('div',{class:'stat'});
@@ -506,45 +514,53 @@ function labPanel(lab,log,onChange){
   if(!ks.length)tbl.append(h('p',{class:'mute'},'No readings yet.'));
   else{
    const t=h('table',{class:'dt'},h('thead',null,h('tr',null,h('th',null,sc.iv.head+' ('+sc.iv.unit+')'),h('th',null,sc.dv.head+' readings ('+sc.dv.unit+')'))),
-    h('tbody',null,ks.map(k=>h('tr',null,h('td',null,String(k)),h('td',null,log[k].join(',  '))))));
+    h('tbody',null,ks.map(k=>h('tr',null,h('td',null,ivTxt(sc,k)),h('td',null,log[k].map(v=>sc.H?v.toFixed(sc.dv.dp):v).join(',  '))))));
    tbl.append(t);
   }
-  const good=ks.filter(k=>log[k].length>=3).length;
-  stat.textContent='Values with at least 3 readings: '+good+' of the 5 you need.';
-  stat.className='stat '+(good>=5?'okk':'');
-  onChange&&onChange(good>=5);
+  const good=ks.filter(k=>log[k].length>=3).length;const nr=ks.reduce((s,k)=>s+log[k].length,0);
+  stat.textContent='Readings taken so far: '+nr+', at '+ks.length+' different value'+(ks.length===1?'':'s')+'.';
+  stat.className='stat';
+  onChange&&onChange(good,ks.length);
  }
  const take=h('button',{class:'btn',onclick:()=>{const x=+sel.value;const v=lab.measure(x);(log[x]=log[x]||[]).push(v);disp.textContent=v.toFixed(sc.dv.dp);dispL.textContent=sc.dv.head+' ('+sc.dv.unit+') when '+sc.iv.sym+' = '+x+' '+sc.iv.unit;draw()}},'Take a reading');
  const reset=h('button',{class:'btn ghost',onclick:()=>{if(confirm('Clear all your readings and start again?')){Object.keys(log).forEach(k=>delete log[k]);disp.textContent='—';draw()}}},'Clear all readings');
  root.append(
-  h('p',{class:'mute'},'Equipment: '+sc.apparatus.join(', ')+'.'),
+  dg,h('p',{class:'mute'},'Equipment: '+sc.apparatus.join(', ')+'.'),sc.H?h('p',{class:'mute'},'Instruments: the '+sc.iv.name+' is measured with '+sc.iv.res.txt+'; the '+sc.dv.name+' is measured with '+sc.dv.res.txt+'.'):null,
   h('div',{class:'row'},h('label',null,'Set the '+sc.iv.name+' to ',sel),take,reset),
   h('div',{class:'meterwrap'},disp,dispL),
-  h('p',{class:'mute'},'Aim for at least 5 different values, each measured at least 3 times. Choose values spread across the range. Tip: repeat the whole experiment each time, not the same reading three times in a row.'),
   stat,tbl);
  draw();return root;
 }
 
 /* ---------- Table builder ---------- */
-function tableBuilder(sc,rows,onResult){
+function tableBuilder(sc,rows,onResult,opts){
+ opts=opts||{};const U=!!opts.unc;
  const root=h('div',{class:'tb'});
  const cols=[{k:'iv',kind:'iv'},{k:'r1',kind:'rep',i:0},{k:'r2',kind:'rep',i:1},{k:'r3',kind:'rep',i:2},{k:'mean',kind:'mean'}];
+ if(U)cols.push({k:'unc',kind:'unc'});
  if(sc.deriv)cols.push({k:'der',kind:'der'});
- const hint={iv:sc.iv.head+' ('+sc.iv.unit+')',rep:'e.g. '+sc.dv.head+' reading (…)',mean:'e.g. mean … (…)',der:sc.deriv?sc.deriv.hint:''};
+ const hint={iv:sc.iv.head+' ('+sc.iv.unit+')',rep:'e.g. '+sc.dv.head+' reading (…)',mean:'e.g. mean … (…)',unc:'e.g. random uncertainty in mean … (…)',der:sc.deriv?sc.deriv.hint:''};
  const heads=cols.map(c=>h('input',{type:'text',class:'hd','aria-label':'Heading for column '+(cols.indexOf(c)+1),placeholder:hint[c.kind]}));
  const trueMean=rows.map(r=>meanOf(r.reps));
  const meanIn=rows.map(()=>h('input',{type:'text',inputmode:'decimal',class:'cell','aria-label':'Mean'}));
  const derIn=rows.map(()=>h('input',{type:'text',inputmode:'decimal',class:'cell','aria-label':'Derived value'}));
+ const uncIn=rows.map(()=>h('input',{type:'text',inputmode:'decimal',class:'cell','aria-label':'Random uncertainty'}));
+ const trueUnc=rows.map(r=>(Math.max(...r.reps)-Math.min(...r.reps))/r.reps.length);
  const table=h('table',{class:'dt edit'},
   h('thead',null,h('tr',null,heads.map(x=>h('th',null,x)))),
   h('tbody',null,rows.map((r,i)=>h('tr',null,cols.map(c=>{
-    if(c.kind==='iv')return h('td',null,String(r.x));
+    if(c.kind==='iv')return h('td',null,ivTxt(sc,r.x));
     if(c.kind==='rep')return h('td',null,r.reps[c.i].toFixed(sc.dv.dp));
     if(c.kind==='mean')return h('td',null,meanIn[i]);
+    if(c.kind==='unc')return h('td',null,uncIn[i]);
     return h('td',null,derIn[i]);})))));
  const calc=h('textarea',{rows:2,placeholder:'Show one worked example of how you calculated a mean (e.g. (3.1 + 3.0 + 3.2) ÷ 3 = 3.1)'});
+ const calcU=U?h('textarea',{rows:2,placeholder:'Show one worked example of how you calculated a random uncertainty, with units (e.g. (3.2 − 3.0) ÷ 3 = 0.07 V)'}):null;
+ const eu=sc.H?readUnc(sc.iv.res):0,ed=sc.H?readUnc(sc.dv.res):0;
+ const rdI=U?h('input',{type:'text',inputmode:'decimal',class:'cell','aria-label':'Reading uncertainty of '+sc.iv.name}):null,rdD=U?h('input',{type:'text',inputmode:'decimal',class:'cell','aria-label':'Reading uncertainty of '+sc.dv.name}):null;
+ const readBox=U?h('div',{class:'ctx'},h('b',null,'Scale reading uncertainties. '),'The '+sc.iv.name+' was measured with '+sc.iv.res.txt+'. The '+sc.dv.name+' was measured with '+sc.dv.res.txt+'. Reading uncertainty of the '+sc.iv.name+': ± ',rdI,' '+sc.iv.unit+'.  Reading uncertainty of the '+sc.dv.name+': ± ',rdD,' '+sc.dv.unit+'.'):null;
  const fb=h('div',{class:'fbbox'});
- const res={head:false,mean:false,der:true,calc:false};
+ const res={head:false,mean:false,der:true,calc:false,unc:!U,read:!U,calcU:!U};
  const chk=h('button',{class:'btn',onclick:()=>{
   const out=[];const hv=heads.map(x=>x.value.trim());
   let hOk=true;
@@ -552,8 +568,9 @@ function tableBuilder(sc,rows,onResult){
    if(!t)why='is empty';
    else if(!unitRe(t,c.kind==='der'?sc.deriv.unit:(c.kind==='iv'?sc.iv.unit:sc.dv.unit)))why='needs a unit in brackets, like (…)';
    else if(c.kind==='iv'&&!(l.includes(headWord(sc,'iv'))||l.includes(sc.iv.sym.toLowerCase())))why='does not say which quantity it is';
-   else if((c.kind==='rep'||c.kind==='mean')&&!(l.includes(headWord(sc,'dv'))||l.includes(sc.dv.sym.toLowerCase())))why='does not say which quantity it is';
+   else if((c.kind==='rep'||c.kind==='mean'||c.kind==='unc')&&!(l.includes(headWord(sc,'dv'))||l.includes(sc.dv.sym.toLowerCase())))why='does not say which quantity it is';
    else if(c.kind==='mean'&&!/mean|average|avg/.test(l))why="should say it is the mean (average)";
+   else if(c.kind==='unc'&&!/uncertaint|±|\+\/-/.test(l))why='should say that it is an uncertainty';
    else if(c.kind==='der'&&!sc.deriv.hdRe.test(t))why=sc.deriv.hdWhy||'should show it is the converted quantity';
    else ok=true;
    if(!ok){hOk=false;out.push({ok:false,m:'Column '+(i+1)+' heading '+why+'.'})}
@@ -567,13 +584,18 @@ function tableBuilder(sc,rows,onResult){
   out.push({ok:mOk,m:mOk?'All the means are correct.':'Some means are not right (check the red cells): add the three readings and divide by 3.'});
   res.mean=mOk;
   if(sc.deriv){out.push({ok:dOk,m:dOk?'All the '+sc.deriv.head+' ('+sc.deriv.unit+') values are correct.':'Some '+sc.deriv.head+' values are not right: '+sc.deriv.how+'.'});res.der=dOk}
+  if(U){let uOk=true;rows.forEach((r,i)=>{const v=parseFloat(uncIn[i].value.replace(',','.'));const tu=trueUnc[i];const ok=!isNaN(v)&&(Math.abs(v-tu)<=Math.max(.1*tu,.5*Math.pow(10,-sc.dv.dp-1))||Math.abs(v-(+tu.toPrecision(1)))<1e-9);uncIn[i].className='cell '+(ok?'good':'bad');if(!ok)uOk=false});
+   out.push({ok:uOk,m:uOk?'All the random uncertainties are correct.':'Some random uncertainties are not right: random uncertainty = (largest reading − smallest reading) ÷ number of readings.'});res.unc=uOk;
+   const cu=calcU.value.trim().length>=8&&/[−\-–]/.test(calcU.value)&&/[\/÷]/.test(calcU.value);res.calcU=cu;out.push({ok:cu,m:cu?'You showed a sample calculation of a random uncertainty.':'Show one worked example of a random uncertainty: it is needed for the mark.'});
+   const pa=parseFloat(rdI.value.replace(',','.')),pb=parseFloat(rdD.value.replace(',','.'));const ra=!isNaN(pa)&&Math.abs(pa-eu)<=.02*eu+1e-12,rb=!isNaN(pb)&&Math.abs(pb-ed)<=.02*ed+1e-12;rdI.className='cell '+(ra?'good':'bad');rdD.className='cell '+(rb?'good':'bad');res.read=ra&&rb;
+   out.push({ok:ra&&rb,m:(ra&&rb)?'Both scale reading uncertainties are right.':'Check the scale reading uncertainties: for an analogue scale use half the smallest division, for a digital display use the smallest digit. '+(ra?'':'The '+sc.iv.name+' should be ± '+(+eu.toPrecision(3))+' '+sc.iv.unit+'. ')+(rb?'':'The '+sc.dv.name+' should be ± '+(+ed.toPrecision(3))+' '+sc.dv.unit+'.')})}
   const cOk=calc.value.trim().length>=8&&/[\/÷+]/.test(calc.value);res.calc=cOk;
   out.push({ok:cOk,m:cOk?'You showed how you calculated a mean.':'Show one worked example of how you calculated an average: it is needed for the mark.'});
   fb.innerHTML='';fb.append(h('ul',{class:'fl'},out.map(o=>h('li',{class:o.ok?'ok':'no'},(o.ok?'✓ ':'✗ ')+o.m))));
-  onResult&&onResult(res,res.head&&res.mean&&res.der&&res.calc);
+  onResult&&onResult(res,res.head&&res.mean&&res.der&&res.calc&&res.unc&&res.read&&res.calcU);
  }},'Check my table');
- root.append(crBox(CR.filter(x=>x.at==='head'||x.at==='mean'),'Examiner tips for tables'),h('p',{class:'mute'},'Type a heading (with a unit) over every column. The raw readings are already in. Work out the mean of each row and type it in.'),
-  h('div',{class:'tscroll'},table),calc,h('div',{class:'row'},chk),fb);
+ root.append(crBox(CR.filter(x=>x.at==='head'||x.at==='mean'),'Examiner tips for tables'),h('p',{class:'mute'},'Type a heading (with a unit) over every column. The raw readings are already in. Work out the mean of each row and type it in.'+(U?' Then work out the random uncertainty of each mean.':'')),
+  h('div',{class:'tscroll'},table),calc,calcU,readBox,h('div',{class:'row'},chk),fb);
  return {el:root,means:()=>rows.map((r,i)=>({x:r.x,mean:meanOf(r.reps)})),res};
 }
 
@@ -597,6 +619,7 @@ function graphTool(o){
  const keys=['iv','dv'].concat(sc.deriv?['der']:[]);
  const xName=k=>k==='der'?'1/'+sc.iv.sym:k==='iv'?sc.iv.sym:sc.dv.sym;
  const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);const dxm=Math.max(...xs),dym=Math.max(...ys);
+ const lsq=(function(){const n=pts.length,sx=pts.reduce((s,p)=>s+p.x,0),sy=pts.reduce((s,p)=>s+p.y,0),sxx=pts.reduce((s,p)=>s+p.x*p.x,0),sxy=pts.reduce((s,p)=>s+p.x*p.y,0);const m=(n*sxy-sx*sy)/(n*sxx-sx*sx);return {m,c:(sy-m*sx)/n}})();
  const st={xmax:null,ymax:null,xl:'',yl:'',plot:[],line:[],mode:'plot',res:{axes:false,labels:false,scale:false,plot:false,line:false,grad:false}};
  const root=h('div',{class:'gt'});
  const W=660,H=470,L=74,T=14,PW=560,PH=380,N=20;
@@ -662,13 +685,14 @@ function graphTool(o){
   const a=st.line[0],b=st.line[1];const dx=(b[0]-a[0])/PW*st.xmax,dy=-(b[1]-a[1])/PH*st.ymax;
   if(Math.abs(dx)<1e-9)return say(f5,[{ok:false,m:'Your line is vertical. Try again.'}]);
   const m=dy/dx;const x1=(a[0]-L)/PW*st.xmax,y1=(T+PH-a[1])/PH*st.ymax;const c=y1-m*x1;
-  const m0=pts.reduce((s,p)=>s+p.x*p.y,0)/pts.reduce((s,p)=>s+p.x*p.x,0);
-  const l=[];const gOk=Math.abs(m-m0)/m0<=.08,cOk=Math.abs(c)<=.05*st.ymax;
+  const m0=sc.H?lsq.m:pts.reduce((s,p)=>s+p.x*p.y,0)/pts.reduce((s,p)=>s+p.x*p.x,0);
+  const l=[];const gOk=Math.abs(m-m0)/m0<=.08,cOk=sc.H?Math.abs(c-lsq.c)<=.06*st.ymax:Math.abs(c)<=.05*st.ymax;
   l.push({ok:gOk,m:gOk?'Your line balances the points well (as many on each side).':(m>m0?'Your line is too steep: most of the points lie below it.':'Your line is not steep enough: most of the points lie above it.')});
-  l.push({ok:cOk,m:cOk?'Your line goes through the origin, as it should for a direct proportion.':'Your line misses the origin (it cuts the y-axis at '+sig3(c)+'). A direct proportion goes through (0, 0). (In a real experiment, only draw it through the origin if your points support it.)'});
+  if(sc.H){const far=Math.abs(lsq.c)>.04*st.ymax;l.push({ok:cOk,m:cOk?(far?'Your line follows the points and misses the origin, as the points do. That is fine: only draw a line through the origin if your points go there.':'Your line follows the points and goes through the origin, as the points do.'):(Math.abs(c)<.03*st.ymax&&far?'You have forced your line through the origin, but the points do not go that way. A line of best fit follows the points.':'Your line is '+(c>lsq.c?'too high':'too low')+' at the left: it should balance the points, with about as many above as below.')})}
+  else l.push({ok:cOk,m:cOk?'Your line goes through the origin, as it should for a direct proportion.':'Your line misses the origin (it cuts the y-axis at '+sig3(c)+'). A direct proportion goes through (0, 0). (In a real experiment, only draw it through the origin if your points support it.)'});
   say(f5,l);st.res.line=gOk&&cOk;st.slope=m;st.res.lineSlope=m;if(st.res.line)reveal(5)}},'Check my line');
  const f4w=stage('4. Plot the points (click on the grid; click a point again to remove it)',h('div',null,h('div',{class:'row'},modePlot,modeLine,clr),board,h('div',{class:'row'},b4),f4),'plot');
- const f5w=stage('5. Draw the line of best fit',h('div',null,h('p',{class:'mute'},'Use "Draw line with ruler" and click two places on the paper. The points are scattered a little: draw a straight line with about as many points above it as below.'),h('div',{class:'row'},b5),f5),'line');
+ const f5w=stage('5. Draw the line of best fit',h('div',null,h('p',{class:'mute'},'Use "Draw line with ruler" and click two places on the paper. The points are scattered a little: draw a straight line with about as many points above it as below.'+(sc.H?' Follow the points: do not force the line through the origin unless they go there.':'')),h('div',{class:'row'},b5),f5),'line');
  /* Stage 6 gradient */
  const rise=h('input',{type:'text',inputmode:'decimal',placeholder:'rise (Δy)',class:'cell'}),run=h('input',{type:'text',inputmode:'decimal',placeholder:'run (Δx)',class:'cell'}),fin=h('input',{type:'text',inputmode:'decimal',placeholder:'answer',class:'cell'}),f6=fbl();
  const fp=sc.sim.final;
@@ -725,6 +749,7 @@ function graphTool(o){
  return root;
 }
 
+
 /* Example banks for the levelled Evaluation and Underlying physics practice.
    Deliberately NOT based on the experiments the teacher offers to students: keep it that way.
    Evaluation item: n name, ctx, f factor, fX plausible but insignificant factor, eff effect on the results, effX wrong effect, fix control, fixX control that does not deal with the factor. */
@@ -743,7 +768,7 @@ const GEN_C=[
  {t:"Be more careful when taking the readings.",why:"This does not change the method, so a marker cannot see what you would do differently."},
  {t:"Use a more accurate measuring instrument.",why:"This does not deal with the factor you chose."}];
 
-const EVAL_BANK=[
+let EVAL_BANK=[
  {n:"Range of a ball bearing leaving a ramp",ctx:"A ball bearing rolls down a ramp and off the edge of a bench. The student measures the range: the horizontal distance from the bench to where it lands on the floor.",
   f:"It is hard to see exactly where the ball bearing lands because it bounces and rolls.",fX:"The ramp was made of wood.",
   eff:"The measured ranges are uncertain, so the repeat readings are scattered.",effX:"Every range is too long by the same amount.",
@@ -819,7 +844,7 @@ const EVAL_BANK=[
 ];
 
 /* Marking: does each evaluation earn the factor mark and the control mark? m1 = factor mark, m2 = second mark (needs the first). */
-const EVAL_MARK=[
+let EVAL_MARK=[
  {txt:"Some of the ice melted from heat in the room, so my value for the latent heat was too small. I would set up a second funnel with ice and no heater and subtract the water it collected.",m1:1,m2:1,why:"A specific factor with a significant effect, and a control that deals with exactly that factor."},
  {txt:"The ray from the ray box was wide, so it was hard to find the middle of it. I would use a narrower slit.",m1:1,m2:1,why:"The factor is specific to the experiment and the control deals with it. It is short, and that is fine."},
  {txt:"I should have taken more readings to make my results more accurate.",m1:0,m2:0,why:"No factor is named, and nothing says the readings varied. 'More readings' on its own does not score."},
@@ -833,7 +858,7 @@ const EVAL_MARK=[
 ];
 
 /* Underlying physics bank. Each part has one correct statement (c) and two plausible wrong ones (x). */
-const PHYS_BANK=[
+let PHYS_BANK=[
  {n:"Stopping distance of a trolley and its speed",ctx:"A trolley is released from different heights on a slope and slides along a carpet until it stops. The speed at the bottom and the stopping distance are measured.",
   aim:"To determine how the stopping distance of a trolley depends on its speed.",
   A:{c:"Speed is the distance travelled each second (v = d ÷ t), in metres per second. The stopping distance is how far the trolley travels after it starts to slow until it stops, in metres.",x:["Speed is how fast the speed is changing, in metres per second squared. The stopping distance is how long it takes to stop, in seconds.","Speed is the force pushing the trolley forward, in newtons. The stopping distance is the mass of the trolley multiplied by its speed."]},
@@ -875,10 +900,10 @@ const PHYS_BANK=[
   B:{c:"When no external force acts, the total momentum before a collision equals the total momentum after it: m₁u₁ + m₂u₂ = m₁v₁ + m₂v₂, where the masses are in kilograms and the velocities in metres per second.",x:["The total momentum before equals the total momentum after, m₁u₁ + m₂u₂ = m₁v₁ + m₂v₂, but only if the trolleys stick together.","The total kinetic energy before equals the total kinetic energy after in every collision: ½m₁u₁² + ½m₂u₂² = ½m₁v₁² + ½m₂v₂²."]},
   C:{c:"Each trolley pushes on the other with an equal and opposite force for the same time, so the momentum one trolley gains is the momentum the other loses. The total momentum is therefore unchanged, and a graph of total momentum after against total momentum before should be a straight line through the origin with a gradient of 1.",x:["The trolleys lose speed when they collide because of friction, so the momentum after is always less than the momentum before.","Momentum is conserved because energy is conserved, so the momentum before and after must be the same."]}}
 ];
-const PHYS_POINTS=["I defined the quantities and gave their units.","I gave the equation(s) with every symbol named and its unit.","I explained WHY the pattern happens, not just what it is.","I said what the graph should look like, and what its gradient means."];
+let PHYS_POINTS=["I defined the quantities and gave their units.","I gave the equation(s) with every symbol named and its unit.","I explained WHY the pattern happens, not just what it is.","I said what the graph should look like, and what its gradient means."];
 
 /* Marking: how much understanding does each underlying physics answer show? 1 = limited, 2 = reasonable, 3 = good */
-const PHYS_MARK=[
+let PHYS_MARK=[
  {topic:"Efficiency of a motor lifting a load",txt:"Efficiency is the useful energy output divided by the total energy input, usually written as a percentage: efficiency = Eo ÷ Ei × 100%. The useful output is the gravitational potential energy gained by the load, Ep = mgh, where m is in kilograms, g is 9.8 N/kg and h is in metres. The input is the electrical energy supplied, E = Pt, where P is in watts and t in seconds. Some energy is wasted as heat and sound in the motor and as friction in the pulley, so the efficiency is always less than 100%. A graph of Ep against E should be a straight line through the origin, with a gradient equal to the efficiency.",lvl:3,why:"Defines the quantity, gives the equations with every symbol and unit, explains why the efficiency is less than 100%, and links to what the graph will show."},
  {topic:"Efficiency of a motor lifting a load",txt:"Efficiency tells you how good a motor is at lifting. It is the useful energy divided by the total energy. The useful energy is the gravitational potential energy, Ep = mgh. Some of the energy is wasted.",lvl:2,why:"The idea is right and there is an equation, but the symbols and units are missing, the wasted energy is not explained, and there is no link to the graph."},
  {topic:"Efficiency of a motor lifting a load",txt:"A motor lifts a load. The motor uses electricity to do this. The bigger the load, the more energy is needed. Efficiency is how efficient the motor is.",lvl:1,why:"There is no definition or equation. 'Efficiency is how efficient it is' says nothing, so this shows only a limited understanding."},
@@ -886,6 +911,508 @@ const PHYS_MARK=[
  {topic:"Refraction of light in glass",txt:"When light goes from air into glass it changes speed, so it is refracted. The angle of incidence and the angle of refraction are measured from the normal. The ray bends towards the normal in glass. The bigger the angle of incidence, the bigger the angle of refraction.",lvl:2,why:"Correct and relevant, but it does not explain why the speed changes the direction, and there is no equation or reasoning about wavelength and frequency."},
  {topic:"Refraction of light in glass",txt:"Refraction is when light bends. Glass is a transparent material. People have studied refraction for hundreds of years. Refraction is used in the lenses in spectacles and cameras.",lvl:1,why:"This is general background. None of it is linked to the aim, and nothing shows an understanding of why light bends."}
 ];
+
+
+/* Spot the measurement that does not match the real value. rows: recorded vs real; ans = index of the least accurate; why = the cause; x = two wrong causes. */
+let EVAL_FIND=[
+ {n:"Volume of a stone by displacement",ctx:"A student finds the density of an irregular stone. The mass is measured on a balance. The volume is found by lowering the stone on a thread into a measuring cylinder of water and reading the water level before and after.",
+  rows:[{q:"Mass of the stone",rec:"52 g",real:"52 g"},{q:"Volume of the stone",rec:"24 cm³",real:"20 cm³"},{q:"Water level before",rec:"60 cm³",real:"60 cm³"}],ans:1,
+  why:"Air bubbles stuck to the rough surface of the stone, so the water level rose by more than the volume of the stone.",x:["The balance had not been zeroed before the stone was placed on it.","The measuring cylinder was made of glass."],
+  eff:"The volume is too big, so the density worked out is too small.",fix:"Tap the stone under the water to remove the bubbles before reading the level."},
+ {n:"Speed of a trolley on a slope",ctx:"A student releases a trolley at the top of a slope and uses a hand-held stopwatch to time how long it takes to roll 1.00 m to the bottom. The student starts the stopwatch when letting go and stops it when the trolley reaches the line.",
+  rows:[{q:"Distance travelled",rec:"1.00 m",real:"1.00 m"},{q:"Mass of the trolley",rec:"0.52 kg",real:"0.52 kg"},{q:"Time taken",rec:"2.1 s",real:"1.7 s"}],ans:2,
+  why:"The student started the stopwatch late and stopped it late, because of reaction time, and the trolley takes only a short time to travel the distance.",x:["The slope was made of wood.","The ruler was not long enough."],
+  eff:"The time is too big (or varies from run to run), so the speed is too small and the results are scattered.",fix:"Use a light gate connected to a timer, so that the timing starts and stops automatically."},
+ {n:"Density of a metal block",ctx:"A student finds the density of a rectangular metal block. The mass is read from a digital balance and the length, width and height are measured with a ruler. When the student turned the balance on, it displayed 10.0 g with nothing on it, and the student did not press the zero button.",
+  rows:[{q:"Length of the block",rec:"5.0 cm",real:"5.0 cm"},{q:"Width of the block",rec:"2.0 cm",real:"2.0 cm"},{q:"Mass of the block",rec:"145.0 g",real:"135.0 g"}],ans:2,
+  why:"The balance was not zeroed, so it read 10.0 g too high with the block on it.",x:["The ruler had centimetre markings.","The block was made of metal."],
+  eff:"Every mass is too big by 10.0 g, so the density worked out is too big.",fix:"Check that the balance reads zero with nothing on it, and press the zero button before using it."},
+ {n:"Count rate of a radioactive source",ctx:"A student uses a Geiger counter to count the radiation from a source at different distances, for a fixed time of 60 s. The source is kept in a lead box when not in use. The student does not measure the count with the source removed.",
+  rows:[{q:"Counting time",rec:"60 s",real:"60 s"},{q:"Distance from the source",rec:"5.0 cm",real:"5.0 cm"},{q:"Count from the source",rec:"412",real:"340"}],ans:2,
+  why:"The Geiger counter also detects background radiation, which was counted in every reading and not subtracted.",x:["The source was kept in a lead box.","The distance was measured with a ruler."],
+  eff:"The count is too big, and the error is a larger fraction of the count when the source is far away.",fix:"Measure the background count for 60 s with the source removed, and subtract it from every reading."},
+ {n:"Stretching an elastic band",ctx:"A student hangs weights from an elastic band and measures its length with a ruler held beside it. The student looks at the ruler from above, at an angle, to read the position of the bottom of the band.",
+  rows:[{q:"Weight hung",rec:"2.0 N",real:"2.0 N"},{q:"Original length",rec:"10.0 cm",real:"10.0 cm"},{q:"Stretched length",rec:"14.5 cm",real:"15.0 cm"}],ans:2,
+  why:"The student looked at the ruler from an angle, so the bottom of the band appeared to be at a different mark from the one directly beside it (parallax).",x:["The ruler was made of plastic.","The weights were hung on a hook."],
+  eff:"The stretched length is read too small, so the extension is too small.",fix:"Place the ruler right next to the band, and read the mark with your eye level with the bottom of the band."}
+];
+
+
+/* Diagrams of each virtual experiment's set-up, so students can see exactly how each measurement is taken. */
+const DG=(inner,w)=>'<svg viewBox="0 0 '+(w||640)+' 250" class="diag-svg" role="img" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="12" fill="none" stroke="#333" stroke-width="1.6">'+inner+'</svg>';
+const tx=(x,y,t,a)=>'<text x="'+x+'" y="'+y+'" fill="#222" stroke="none" text-anchor="'+(a||'middle')+'">'+t+'</text>';
+const DIAGS={
+ gas:()=>DG(
+  '<rect x="60" y="120" width="300" height="100" fill="#dff0ff"/>'+tx(210,236,'water bath (heated)')+
+  '<path d="M75 220 q15 -22 30 0 q15 -22 30 0" stroke="#c0392b"/>'+tx(105,242,'heater')+
+  '<circle cx="165" cy="165" r="34" fill="#fff"/><rect x="157" y="95" width="16" height="35" fill="#fff"/>'+tx(165,170,'flask',"middle")+
+  '<path d="M165 95 V60 H420"/>'+tx(240,52,'tube to the pressure sensor')+
+  '<rect x="420" y="35" width="130" height="60" fill="#fff"/>'+tx(485,58,'pressure sensor')+tx(485,78,'reading: P kPa')+
+  '<rect x="270" y="60" width="10" height="130" fill="#fff"/><circle cx="275" cy="195" r="9" fill="#e74c3c"/>'+tx(372,165,'thermometer in the water,','start')+tx(372,181,'beside the flask','start')+
+  tx(165,255,''),640),
+ lv:()=>DG(
+  '<rect x="120" y="190" width="200" height="30" fill="#ddd"/>'+tx(220,210,'balance')+
+  '<path d="M150 190 v-70 q0 -30 30 -30 h80 q30 0 30 30 v70 z" fill="#fff"/>'+tx(220,150,'kettle (2000 W), boiling')+
+  '<path d="M185 80 q-10 -15 0 -30 M215 80 q-10 -15 0 -30 M245 80 q-10 -15 0 -30" stroke="#888"/>'+tx(300,55,'steam escapes','start')+
+  '<rect x="370" y="150" width="120" height="50" fill="#fff"/>'+tx(430,170,'balance display')+tx(430,188,'mass lost: m (g)')+
+  '<path d="M320 205 h50" /><circle cx="560" cy="170" r="32" fill="#fff"/><path d="M560 170 v-20 M560 170 l14 8"/>'+tx(560,222,'stopwatch (time t)')+
+  tx(430,120,'Balance zeroed once the water boils steadily;','middle')+tx(430,136,'it then shows the mass lost as steam.'),640),
+ hooke:()=>DG(
+  '<rect x="60" y="215" width="140" height="12" fill="#bbb"/><rect x="120" y="30" width="10" height="190" fill="#bbb"/><rect x="120" y="30" width="120" height="10" fill="#bbb"/>'+
+  '<path d="M240 40 v10 l-8 8 l16 8 l-16 8 l16 8 l-16 8 l16 8 l-16 8 l8 8 v8" /><rect x="228" y="140" width="24" height="8" fill="#fff"/>'+
+  '<rect x="222" y="148" width="36" height="42" fill="#c8d6e5"/>'+tx(240,206,'slotted weights','middle')+
+  '<rect x="330" y="40" width="14" height="170" fill="#fff"/>'+[0,1,2,3,4,5,6,7,8].map(i=>'<path d="M330 '+(48+i*20)+' h8"/>').join('')+tx(395,52,'metre stick','start')+
+  '<path d="M258 142 H330" stroke="#c0392b" stroke-dasharray="4 3"/>'+tx(400,118,'pointer on the bottom of the spring:','start')+tx(400,134,'the length is read from the metre stick','start')+
+  tx(400,170,'extension = new length − original length','start'),640),
+ slits:()=>DG(
+  '<rect x="30" y="85" width="140" height="60" fill="#e8e8e8"/>'+tx(100,80,'laser and holder')+
+  '<rect x="120" y="95" width="6" height="40" fill="#333"/>'+tx(122,162,'double slit slide','middle')+tx(122,176,'(slits 0.25 mm apart),','middle')+tx(122,190,'inside the holder','middle')+
+  '<path d="M170 115 L500 115" stroke="#e74c3c" stroke-width="3"/><rect x="500" y="50" width="14" height="140" fill="#fff"/>'+tx(507,40,'screen')+
+  [0,1,2,3,4].map(i=>'<rect x="502" y="'+(70+i*22)+'" width="10" height="7" fill="#e74c3c" stroke="none"/>').join('')+
+  '<path d="M535 73 v22" stroke="#222"/><path d="M531 73 h8 M531 95 h8" stroke="#222"/>'+tx(548,80,'fringe spacing x','start')+tx(548,96,'(digital caliper)','start')+
+  '<path d="M170 215 H500" stroke="#222"/><path d="M170 208 v14 M500 208 v14" stroke="#222"/>'+tx(335,236,'D: metre stick from the front of the laser holder to the screen')+tx(335,206,'distance D'),640),
+ led:()=>DG(
+  '<rect x="40" y="120" width="70" height="60" fill="#fff"/>'+tx(75,148,'variable')+tx(75,164,'supply')+
+  '<path d="M110 135 H190"/><rect x="190" y="125" width="50" height="20" fill="#fff"/>'+tx(215,118,'resistor')+
+  '<path d="M240 135 H320"/><path d="M320 120 v30 l26 -15 z" fill="#fff"/><path d="M346 120 v30"/><path d="M346 135 H420 V165 H110"/>'+
+  '<path d="M340 118 l16 -20 M352 118 l16 -20" stroke="#27ae60"/>'+tx(335,92,'LED (glows when it starts to conduct)')+
+  '<circle cx="395" cy="200" r="22" fill="#fff"/>'+tx(395,204,'V')+'<path d="M320 150 L385 188 M346 150 L405 188" stroke-dasharray="3 3"/>'+tx(395,240,'digital voltmeter across the LED')+
+  '<rect x="480" y="70" width="130" height="50" fill="#fff"/>'+tx(545,92,'spectrometer')+tx(545,108,'(peak wavelength, nm)')+'<path d="M480 95 L372 100" stroke-dasharray="3 3"/>'+
+  tx(545,170,'Darkened room.','middle')+tx(545,186,'Voltage raised slowly from 0','middle')+tx(545,202,'until the LED just glows.','middle'),640),
+ power:()=>DG(
+  '<rect x="40" y="95" width="80" height="70" fill="#fff"/>'+tx(80,125,'variable')+tx(80,141,'d.c. supply')+
+  '<path d="M120 110 H190"/><circle cx="215" cy="110" r="25" fill="#fff"/>'+tx(215,114,'A')+tx(215,78,'ammeter')+
+  '<path d="M240 110 H330"/><rect x="330" y="95" width="70" height="30" fill="#fff"/>'+tx(365,114,'resistor')+'<path d="M400 110 H440 V190 H80 V165"/>'+
+  '<rect x="455" y="75" width="140" height="70" fill="#fff"/>'+tx(525,100,'wattmeter')+tx(525,120,'reading: P (W)')+'<path d="M455 110 H400" stroke-dasharray="3 3"/>'+
+  tx(300,225,'The current is set on the ammeter; the wattmeter reads the power in the resistor.','middle'),640)
+};
+function diagEl(sc){const f=DIAGS[sc.id];return f?h('div',{class:'diag',html:f()}):null}
+
+
+/* ===== HIGHER: virtual experiments, marks and course-report insights =====
+   Marks follow the SQA Higher Physics assignment (20 marks, scaled to 33; report stage 2 hours): Higher course specification, Marking section.
+   Deliberately NOT based on the experiments the teacher offers to Higher students (refractive index, critical angle, g, acceleration down a slope,
+   inverse square law, equations of motion, internal resistance, capacitor charge and voltage, Vpeak and Vrms): keep it that way. */
+
+/* Reading (scale) uncertainty: analogue = half the smallest division, digital = the smallest digit. */
+const readUnc=r=>r.a==='analogue'?r.v/2:r.v;
+
+const H_SCEN={
+ slits:{id:'slits',name:'Double slits: fringe spacing and screen distance',H:true,
+  ctx:"A student shines a red laser at a double slit with a slit separation of 0.25 mm (printed on the slide). Bright fringes appear on a screen. The screen is moved to different distances from the slits and, each time, the spacing between neighbouring bright fringes is measured. The distance to the screen is measured with a metre stick from the front of the laser holder to the screen; the double slit slide sits a short way inside the holder. The fringe spacing is measured on the screen with a digital caliper. The student wants to use the results to determine the wavelength of the laser light.",
+  apparatus:["red laser","double slit slide (slit separation 0.25 mm)","screen on a rail","metre stick marked in millimetres","digital caliper (reads to 0.1 mm)"],
+  iv:{name:'distance from the slits to the screen',sym:'D',unit:'m',head:'Distance',vals:[0.50,0.75,1.00,1.25,1.50,1.75,2.00,2.25,2.50],dp:3,res:{a:'analogue',v:0.001,txt:'a metre stick marked in millimetres (smallest division 0.001 m)'}},
+  dv:{name:'fringe spacing',sym:'x',unit:'mm',head:'Fringe spacing',dp:1,res:{a:'digital',v:0.1,txt:'a digital caliper that reads to 0.1 mm'}},
+  titleKw:[['fringe','spacing','interference','wavelength'],['distance','screen','slit']],
+  aimKw:[['determin','verify','investigat'],['wavelength'],['laser','light','slit']],
+  rel:'linear',plotDesc:'fringe spacing against distance to the screen',aimType:'value',
+  aimText:'Aim: To determine the wavelength of the laser light using a double slit.',
+  sim:{make:r=>({lam:600+Math.round(r()*80),off:.08+r()*.07}),f:(x,p)=>p.lam/250*(x+p.off),noise:.012,absn:.12,truth:p=>p.lam,
+   gradMeaning:'The fringe spacing is x = λD/d, so the gradient of x against D is λ/d. Multiply the gradient by the slit separation d = 0.25 mm to find λ. Careful with the units: x is in mm and D is in m.',
+   after:'The line should not go through the origin: the distance to the screen was measured from the front of the laser, not from the slits, which adds the same small distance to every reading. This is a systematic uncertainty. It does not change the gradient.',
+   final:{prompt:'Use your gradient to find the wavelength of the laser light, in nm.',calc:m=>m*250,unit:'nm',tol:.05}},
+  source:"Practice source: a university teaching-laboratory web page gives a table for a helium–neon laser (wavelength 633 nm) and the same slit separation, 0.25 mm. Fringe spacing at 1.00 m: 2.5 mm; at 1.50 m: 3.8 mm; at 2.00 m: 5.1 mm.",
+  relText:"the fringe spacing is linearly related to the distance to the screen",
+  phys:{pts:[
+   "Says that light is a wave, and that when it passes through two narrow slits the waves from each slit overlap and interfere on the screen.",
+   "Says that bright fringes are where the waves arrive in phase (path difference = a whole number of wavelengths, mλ) and dark fringes where they arrive out of phase (path difference = (m + ½)λ).",
+   "Gives the relationship x = λD/d for the fringe spacing, with every symbol named (x fringe spacing, λ wavelength, D slit-to-screen distance, d slit separation) and with units.",
+   "Explains why the graph is a straight line: x is directly proportional to D, so the gradient of x against D is λ/d and λ = gradient × d.",
+   "Says what must stay the same (same laser, same slits) so that λ and d are constants.",
+   "Defines wavelength as the distance between two neighbouring peaks of a wave (metres, usually nm for light)."],
+   boxes:[["Define the quantities","What is wavelength? What are the fringe spacing, D and d?"],["The rule linking them","Write the equation with every symbol named and its unit."],["Explain the rule","Why are there bright and dark fringes? Why is x directly proportional to D? What does the gradient tell you?"]]},
+  proc:["Which equipment did you use and how was it set up?","What did you change (independent variable) and how did you measure it?","What did you measure (dependent variable) and with what?"]},
+
+ led:{id:'led',name:'LEDs: threshold voltage and wavelength',H:true,
+  ctx:"A student connects LEDs of different colours, one at a time, to a variable power supply (through a protective resistor). The voltage is slowly raised from zero until the LED just begins to glow, in a darkened room, and the threshold voltage is read from a digital voltmeter. The peak wavelength of each LED is measured with a spectrometer. The student wants to use the results to determine a value for Planck's constant.",
+  apparatus:["six LEDs of different colours","variable power supply and protective resistor","digital voltmeter (reads to 0.01 V)","spectrometer (reads to 1 nm)","darkened room"],
+  iv:{name:'peak wavelength of the LED',sym:'λ',unit:'nm',head:'Wavelength',vals:[470,505,525,590,625,660],dp:0,res:{a:'digital',v:1,txt:'a spectrometer that reads to 1 nm'}},
+  dv:{name:'threshold voltage of the LED',sym:'V',unit:'V',head:'Threshold voltage',dp:2,res:{a:'digital',v:0.01,txt:'a digital voltmeter that reads to 0.01 V'}},
+  titleKw:[['threshold','voltage','planck'],['wavelength','led','colour']],
+  aimKw:[['determin','verify','investigat'],['planck','constant'],['led']],
+  rel:'linear',plotDesc:'threshold voltage against 1/wavelength',aimType:'value',
+  aimText:"Aim: To determine a value for Planck's constant using LEDs.",
+  deriv:{head:'1/wavelength',unit:'μm⁻¹',f:x=>1000/x,dp:3,onX:true,hdRe:/1\s*\/|reciprocal|inverse|μm|um/i,hint:'e.g. 1/wavelength (μm⁻¹)',how:'divide 1000 by the wavelength in nm (this gives 1/λ in μm⁻¹)',abs:.0015,rel:.012,
+   note:'Remember: for this experiment you plot the threshold voltage against 1/λ (in μm⁻¹, found as 1000 ÷ wavelength in nm).',
+   axisMsg:'Correct. eV = hc/λ, so the threshold voltage V is directly related to 1/λ: a graph of V against 1/λ is a straight line.',
+   wrongMsg:'A graph of voltage against wavelength is a curve. Plot the voltage against 1/wavelength, which should give a straight line.',labelEg:'1/wavelength (μm⁻¹)'},
+  sim:{make:r=>({a:1.2398*(1+(r()-.5)*.07),b:(r()-.5)*.14}),f:(x,p)=>p.a*(1000/x)+p.b,noise:.006,absn:.04,truth:p=>p.a*5.33,
+   gradMeaning:'The LED starts to glow when the energy given to each electron, eV, equals the energy of a photon, hc/λ. So V = (hc/e) × (1/λ) and the gradient of V against 1/λ is hc/e, in V μm. Rearrange to find h, using e = 1.60 × 10⁻¹⁹ C and c = 3.00 × 10⁸ m/s (and 1 μm = 10⁻⁶ m).',
+   after:'The line need not go through the origin: it is hard to judge exactly when an LED starts to glow, which gives a systematic uncertainty in every threshold voltage. The accepted value is 6.63 × 10⁻³⁴ J s.',
+   final:{prompt:'Use your gradient to find a value for Planck\'s constant, in units of 10⁻³⁴ J s (for example, an answer of 6.6 means 6.6 × 10⁻³⁴ J s).',calc:m=>m*5.33,unit:'× 10⁻³⁴ J s',tol:.05}},
+  source:"Practice source: a university teaching-laboratory handout gives a table of threshold voltage against peak wavelength for four LEDs. 660 nm: 1.88 V; 590 nm: 2.10 V; 525 nm: 2.36 V; 470 nm: 2.64 V.",
+  relText:"the threshold voltage is linearly related to 1/wavelength",
+  phys:{pts:[
+   "Says that light is made of photons and that each photon has energy E = hf, or E = hc/λ, with every symbol named and its unit.",
+   "Says that an LED is a semiconductor diode that starts to conduct (and emit light) when the voltage across it gives each electron enough energy, eV, to jump across the band gap.",
+   "States that at the threshold the energy gained by an electron equals the photon energy: eV = hc/λ, with every symbol named (e charge of an electron, V threshold voltage).",
+   "Rearranges to V = (hc/e) × (1/λ) and says the graph of V against 1/λ is a straight line with gradient hc/e, from which h is found.",
+   "Explains that a shorter wavelength means a larger photon energy and so a larger threshold voltage.",
+   "Says what must be done to keep the test fair: the same way of judging when the LED glows, darkened room."],
+   boxes:[["Define the quantities","What is a photon? What is the threshold voltage? What are h, e and c?"],["The rule linking them","Write the equation(s) with every symbol named and its unit."],["Explain the rule","Why does a shorter wavelength need a bigger voltage? What is the gradient of your graph?"]]},
+  proc:["Which equipment did you use and how was it set up?","What did you change (independent variable) and how did you measure it?","What did you measure (dependent variable) and with what?"]},
+
+ power:{id:'power',name:'Power dissipated in a resistor and current',H:true,
+  ctx:"A student connects a resistor to a variable power supply through a digital ammeter and a wattmeter. The current is set to different values and the power dissipated in the resistor is read from the wattmeter each time. The student wants to find out how the power depends on the current and to use the results to determine the resistance of the resistor.",
+  apparatus:["resistor","variable d.c. power supply","digital ammeter (reads to 0.01 A)","wattmeter (reads to 0.01 W)"],
+  iv:{name:'current in the resistor',sym:'I',unit:'A',head:'Current',vals:[0.20,0.30,0.40,0.50,0.60,0.70,0.80,0.90],dp:2,res:{a:'digital',v:0.01,txt:'a digital ammeter that reads to 0.01 A'}},
+  dv:{name:'power dissipated in the resistor',sym:'P',unit:'W',head:'Power',dp:2,res:{a:'digital',v:0.01,txt:'a wattmeter that reads to 0.01 W'}},
+  titleKw:[['power'],['current','resistor']],
+  aimKw:[['determin','verify','investigat'],['power'],['current','resistance']],
+  rel:'direct',plotDesc:'power against current squared',aimType:'rel',
+  aimText:'Aim: To verify the relationship between the power dissipated in a resistor and the current in it, and to determine its resistance.',
+  deriv:{head:'Current squared',unit:'A²',f:x=>x*x,dp:4,onX:true,hdRe:/²|squared|\^2|sq|i2/i,hint:'e.g. current² (A²)',how:'multiply the current by itself (I × I)',abs:.0006,rel:.015,
+   note:'Remember: for this experiment you plot power against the current squared (I² in A²).',
+   axisMsg:'Correct. P = I²R, so P is directly proportional to I²: a graph of P against I² is a straight line through the origin with gradient R.',
+   wrongMsg:'A graph of power against current is a curve. Plot the power against the current squared (I²) to get a straight line.',labelEg:'Current squared (A²)'},
+  sim:{make:r=>({R:(40+Math.floor(r()*41))/10}),f:(x,p)=>p.R*x*x,noise:.012,absn:.07,truth:p=>p.R,
+   gradMeaning:'Since P = I²R, a graph of P against I² has a gradient equal to the resistance R, in watts per ampere squared, which is the same as ohms.',
+   final:{prompt:'Use your gradient to find the resistance of the resistor, in ohms.',calc:m=>m,unit:'Ω',tol:.06}},
+  source:"Practice source: a technical data page for a 5.6 Ω resistor shows a graph of power against current squared with the data points shown. The points lie close to a straight line through the origin with a gradient of 5.6 W per A².",
+  relText:"the power is directly proportional to the current squared",
+  phys:{pts:[
+   "Defines power as the energy transferred per second (P = E/t) in watts, and current as the charge passing a point per second (I = Q/t) in amperes.",
+   "States P = IV and V = IR, with every symbol named and its unit.",
+   "Combines them to give P = I²R and says that for a fixed resistance P is directly proportional to I².",
+   "Explains the energy transfer: the electrical energy given to the charges is transformed into heat in the resistor.",
+   "Says that a graph of P against I² is a straight line through the origin with gradient R.",
+   "Says what must be kept constant (the resistance, so the resistor must not get too hot)."],
+   boxes:[["Define the quantities","What are power and current? What are their units?"],["The rule linking them","Write the equations with every symbol named and its unit. Show how you combine them."],["Explain the rule","Why is power directly proportional to current squared? What does the gradient of P against I² tell you?"]]},
+  proc:["Which equipment did you use and how was it set up?","What did you change (independent variable) and how did you measure it?","What did you measure (dependent variable) and with what?"]}
+};
+
+/* The 20 marks of the Higher assignment. */
+const H_MARKS=[
+ {id:'h1',code:'1',sec:'Aim, physics and structure',title:'Aim',marks:1,sect:'aim',
+  wants:["An aim that says clearly what the purpose of the investigation is: what you will determine or verify, and which quantities are involved.","Not too vague (\"to investigate what happens\") and not an aim you could answer with yes or no."],
+  ask:["Does it start with 'to determine' or 'to verify'?","Does it name the quantities I will change and measure, or the value I will find?","Does it match the experiment I actually did?"],
+  tip:"Examiners say that aims were usually fine; the few that failed lacked specificity."},
+ {id:'h2',code:'2',sec:'Aim, physics and structure',title:'Underlying physics',marks:3,sect:'physics',
+  wants:["An account of the physics relevant to the aim: define the quantities, give the equations with every symbol and unit, and explain why the pattern happens.","The physics must be at Higher level, not N5 or Advanced Higher, and linked to your aim.","Written in your own words and only things you understand."],
+  ask:["Did I define each quantity?","Does every equation have its symbols named and units?","Did I explain WHY, not just state a rule?","Is this Higher physics?"]},
+ {id:'h3a',code:'3a',sec:'Data collection and handling',title:'Brief summary of the approach',marks:1,sect:'approach',
+  wants:["A brief summary of how the data were collected, not a step-by-step method.","The measuring instruments for every quantity are named."],
+  ask:["Is it 3 or 4 sentences?","Did I name the instrument for each quantity I measured?","Is it a summary and not a list of steps?"]},
+ {id:'h3b',code:'3b',sec:'Data collection and handling',title:'Sufficient raw data',marks:1,sect:'table',
+  wants:["Enough values of the independent variable, spread across a useful range, with your measurements repeated, to show the pattern and allow a mean and a random uncertainty.","Raw data only: the readings exactly as they appear on the instruments."],
+  ask:["Do I have enough values to show the pattern?","Is every value repeated?","Is everything in my table a raw reading (no calculations)?"]},
+ {id:'h3c',code:'3c',sec:'Data collection and handling',title:'Data in a correctly produced table',marks:1,sect:'table',
+  wants:["Means and any derived values are calculated correctly.","Every column has a heading saying which quantity it shows (not just 'mean') and a unit.","All values in a column are given to the same precision."],
+  ask:["Did I check every mean?","Does 'mean' say mean of what, with a unit?","Is each column to the same number of decimal places (2.00 and 3.45, not 2 and 3.45)?"]},
+ {id:'h3d',code:'3d',sec:'Data collection and handling',title:'Data from a second source',marks:1,sect:'source',
+  wants:["Data relevant to the experiment from an internet or literature source, that you can compare with your own, or data from a second experiment.","If you are finding a value, the source must let you find the value, not just quote a data book value."],
+  ask:["Does the source have real data I can compare?","Could I find the value from it, if my aim is a value?","Not just a graph picture with no data?"]},
+ {id:'h3e',code:'3e',sec:'Data collection and handling',title:'Citation and reference',marks:1,sect:'source',
+  wants:["A citation (a number in the text) and a reference (in a list at the end) for the source.","A style like Vancouver: author or organisation, title, year, website, date accessed, or page numbers for a book.","Never a bare web address."],
+  ask:["Does it say when I accessed the page?","Is it more than just a URL?","Did I cite it in the text, and list it at the end?"]},
+ {id:'h4a',code:'4a',sec:'Graph',title:'Suitable scales',marks:1,sect:'graph',
+  wants:["Scales that let you plot and read points accurately, filling most of the paper.","Easy divisions: avoid awkward scales."],
+  ask:["Do the points fill most of the graph?","Are the divisions easy (1, 2, 5, 10 per square)?"]},
+ {id:'h4b',code:'4b',sec:'Graph',title:'Labels and units',marks:1,sect:'graph',
+  wants:["Each axis has a label with the quantity and its unit."],
+  ask:["Does each axis have a quantity and a unit?","Does the label match what I plotted (for example 1/λ or I²)?"]},
+ {id:'h4c',code:'4c',sec:'Graph',title:'Accurate plotting and line of best fit',marks:1,sect:'graph',
+  wants:["Points plotted to within half a small square, with small neat crosses (not blobs).","A line of best fit that follows the points: a ruler line if they look straight, a smooth curve if they curve.","The line is not forced through the origin, not drawn from the first to the last point, and not a straight line through a curve."],
+  ask:["Is every point within half a small square?","Does the line balance the points and follow them?","If my graph was drawn in software, is it big enough to check, with minor gridlines?"]},
+ {id:'h5',code:'5',sec:'Uncertainties and analysis',title:'Scale reading and random uncertainties',marks:2,sect:'uncert',
+  wants:["A scale reading uncertainty for every measured quantity, matched to the precision of the readings.","A random uncertainty for the measurements you repeated, with a sample calculation: (max − min) ÷ number of readings."],
+  ask:["Did I give a reading uncertainty for every quantity, not just one?","Does the reading uncertainty match the precision of my readings?","Did I show one calculation of a random uncertainty?"],
+  tip:"Only some candidates gave both kinds of uncertainty. A common slip is quoting readings to 0.1 of a division but a reading uncertainty of half a division."},
+ {id:'h6',code:'6',sec:'Uncertainties and analysis',title:'Analysis of the experimental data',marks:1,sect:'analysis',
+  wants:["A meaningful calculation using your data: usually the gradient of your line of best fit, used to find a quantity.","A sample calculation, and what the result means.","Not an average of values calculated from each data point."],
+  ask:["Did I use the gradient of my line, not an average of point-by-point values?","Did I say what my result means and compare it with the value from my source?","Did I show my working?"]},
+ {id:'h7',code:'7',sec:'Conclusion, evaluation and structure',title:'A valid conclusion',marks:1,sect:'conclusion',
+  wants:["A conclusion that answers the aim and is supported by ALL of the data in the report: your own and the second source.","If your graph is a straight line, say there is a linear relationship; only say directly proportional if the line goes through the origin.","A curve cannot confirm a relationship or a law."],
+  ask:["Does my conclusion use both my data and my source?","If they disagree, did I say so?","Did I use 'linear relationship' when my line does not go through the origin?"]},
+ {id:'h8',code:'8',sec:'Conclusion, evaluation and structure',title:'Evaluation of the investigation',marks:3,sect:'evaluation',
+  wants:["Evaluative statements about your own experiment, each with a justification: a specific factor, how it affected your results, and what to do about it.","Up to three marks: you need more than one justified statement."],
+  ask:["Is each factor specific to MY experiment and MY data?","Did I say how it changed the results?","Would my suggestion really change the results?"],
+  tip:"Few candidates give more than one justified statement. Suggestions that would make no difference, such as repeating when your readings barely varied, score nothing."},
+ {id:'h9',code:'9',sec:'Conclusion, evaluation and structure',title:'Clear, concise report with an informative title',marks:1,sect:'title',
+  wants:["A clear report with headings, an informative title (not 'Higher assignment'), and references at the end."],
+  ask:["Would a stranger know what the report is about from the title?","Are the sections clearly labelled and in order?","Are the references at the end?"]}
+];
+
+/* ---------- Key insights from the SQA Higher Physics course reports (2025 report read in full; 2015 to 2026 findings from the tracking spreadsheet), paraphrased. ---------- */
+const H_CR_SRC="SQA Higher Physics course reports (2025 in full; issues also flagged in 2015 to 2024 and 2026)";
+const H_CR=[
+ {sec:'aim',m:['h1'],t:"The few aims that did not score lacked specificity: they did not make the purpose clear. An overly complex aim that you do not fully address is also a risk.",yr:'2015 2025'},
+ {sec:'aim',m:['h1'],t:"Pick an experiment that is investigable and has enough data. Whole classes doing the same topic are not allowed, so expect your teacher to ask you to choose from a range.",yr:'2017 2024 2026'},
+ {sec:'physics',m:['h2'],t:"Topics at National 5 level or below (or well beyond Higher, such as rotational motion) made it hard to show any Higher-level physics. Say physics you understand at Higher level and link it to your aim.",yr:'2015 2017 2018 2025 2026'},
+ {sec:'physics',m:['h2'],t:"Where the experiment was really an Advanced Higher project, it was clear the candidate did not understand the physics behind it. Never write anything you do not understand.",yr:'2025'},
+ {sec:'approach',m:['h3a'],t:"Do not give a step-by-step method: a brief summary is what scores. But do not be so brief that you leave out measuring instruments.",yr:'2025 2026'},
+ {sec:'table',m:['h3b'],t:"Take enough raw data, with repeats. Raw means exactly as it was read from the instrument, with no calculations done.",yr:'2017 2025'},
+ {sec:'table',m:['h3c'],t:"Check every mean and derived value. Headings must say what the column is (\"mean voltage (V)\", not just \"mean\") and have a unit. All values in a column need the same precision: 2.00 and 3.45, not 2 and 3.45.",yr:'2024 2025 2026',at:'head'},
+ {sec:'table',m:['h3c'],t:"Make sure the number of decimal places matches the precision of the instrument. Do the means and derived values to a sensible number of significant figures.",yr:'2025',at:'mean'},
+ {sec:'table',m:['h3c'],t:"Teachers cannot give you blank columns, partly completed headings or calculated means to take into the report stage (for example reciprocals or squares of your readings). You work these out yourself.",yr:'2025'},
+ {sec:'source',m:['h3d'],t:"The second source must have data relevant to your experiment that you can compare with your own. A data book value for a constant is not enough, and neither is an internet graph with no data in it when your aim is to find a value.",yr:'2019 2025 2026'},
+ {sec:'source',m:['h3e'],t:"Never use just a web address as a citation. Include the date you accessed a website, and page numbers for a book. A Vancouver-style number in the text with a list at the end worked well.",yr:'2015 2016 2019 2024 2025 2026'},
+ {sec:'graph',m:['h4a','h4c'],t:"Awkward scales (for example 0.47 per division) made it hard to plot accurately. Choose a scale where each small square is 1, 2 or 5 units of a power of ten.",yr:'2017 2025',at:'scale'},
+ {sec:'graph',m:['h4b'],t:"Label both axes with the quantity and its unit, and make sure the label matches what you actually plotted.",yr:'2025',at:'labels'},
+ {sec:'graph',m:['h4c'],t:"Plot small neat crosses to within half a small square. Graphs made in software need minor gridlines and must be big enough to check; the large default Excel markers meant that plotting could not be checked.",yr:'2024 2025 2026',at:'plot'},
+ {sec:'graph',m:['h4c'],t:"Common line-of-best-fit errors: forcing the line through the origin when the points do not go that way, joining the first and last points, and drawing a straight line through points that clearly curve.",yr:'2024 2025 2026',at:'line'},
+ {sec:'graph',m:['h6'],t:"Find the gradient from two points on your line, far apart, not from points in your table. Use the gradient to find your value; do not work out the value for each point and average them.",yr:'2024 2025 2026',at:'grad'},
+ {sec:'uncert',m:['h5'],t:"Many candidates gave one kind of uncertainty but not both. Give a scale reading uncertainty and a random uncertainty, for every quantity that you measured.",yr:'2016 2017 2025 2026'},
+ {sec:'uncert',m:['h5'],t:"The scale reading uncertainty must match the precision of your readings: do not quote measurements to 0.1 of a division and a reading uncertainty of half a division.",yr:'2025'},
+ {sec:'uncert',m:['h5'],t:"Show a sample calculation of a random uncertainty, with units.",yr:'2015 2016 2017'},
+ {sec:'analysis',m:['h6'],t:"Mathematical analysis scores better than wordy description at Higher. Show a sample calculation and say what your result means.",yr:'2016 2024 2025 2026'},
+ {sec:'analysis',m:['h6'],t:"Do not calculate a value for every data point and average them (for example a value of the resistance for each point). Use the gradient of the line.",yr:'2024 2025 2026'},
+ {sec:'conclusion',m:['h7'],t:"Base your conclusion on all your data: your own and the second source. If the two disagree, your conclusion should say so.",yr:'2019 2024 2025'},
+ {sec:'conclusion',m:['h7'],t:"Say 'linear relationship' for any straight line of best fit. Only claim direct proportionality if the line goes through the origin (within your uncertainties). A curve cannot confirm a relationship or a law.",yr:'2024 2025 2026'},
+ {sec:'evaluation',m:['h8'],t:"Few candidates gave more than one evaluative statement with a justification. Aim for three, each about a different factor in your own experiment.",yr:'2015 2016 2024 2025 2026'},
+ {sec:'evaluation',m:['h8'],t:"Suggestions that would make no difference to your results do not score. For example, 'repeat more times' when your repeats hardly varied.",yr:'2024 2025'},
+ {sec:'evaluation',m:['h8'],t:"Only use the words accuracy, precision and reliability if you use them correctly. You do not have to use them. (Repeating readings reduces the effect of random uncertainty and improves precision.)",yr:'2015 2024 2025 2026'},
+ {sec:'evaluation',m:['h8'],t:"Evaluate YOUR set-up and YOUR data. Statements memorised from published examples that do not fit your experiment (for example wire resistance in a method where it does not matter) score nothing.",yr:'2025 2026'},
+ {sec:'title',m:['h9'],t:"Use an informative title that says what was investigated, not 'Higher Physics assignment'. Put references last.",yr:'2015 2025'}
+];
+
+/* ===== HIGHER: practice sections (each is a sequence of scaffolded steps) ===== */
+H_SCEN.slits.ana={grad:'2.6 mm per m',eg:'λ = gradient × d'};
+H_SCEN.led.ana={grad:'1.24 V μm (that is, 1.24 × 10⁻⁶ V m)',eg:'h = gradient × e ÷ c'};
+H_SCEN.power.ana={grad:'4.9 W per A²',eg:'R = gradient'};
+const HS=['slits','led','power'];
+const hasNum=(tx,n)=>new RegExp('(^|[^0-9.])'+String(n).replace('.','\\.')+'(?![0-9])').test(tx);
+
+const H_SECTIONS=[
+{id:'title',name:'Title',icon:'🏷️',marks:'1 mark (report structure)',blurb:'Write a title that says what the investigation is about, in as few words as possible. Never just "Higher assignment".',
+ steps:[
+ {t:'mcq',q:"A student lets a trolley collide with a stationary trolley and measures the total momentum before and after. Which is the best title?",opts:["Collisions","Higher Physics assignment","An investigation to verify that momentum is conserved in a collision between two trolleys","Trolley experiment (2026)"],ans:2,why:"It says what was done, to what, and what was being tested. The other titles are labels: a reader cannot tell what the investigation found out."},
+ {t:'mcq',q:"Which title tells you the most about an experiment where a microphone is moved in front of two loudspeakers and the places where the sound is loud are found?",opts:["Sound","An investigation to determine the wavelength of sound using two loudspeakers","Speaker experiment","Interference"],ans:1,why:"It names the quantity being found (the wavelength), the kind of wave and what was used. 'Interference' is the topic, but it does not say what was investigated."},
+ {t:'write',q:"Write a title for this experiment.",scen:HS,boxes:[["Your title","e.g. An investigation to determine…"]],
+  hint:(sc,tx)=>[{ok:sc.titleKw.every(g=>g.some(w=>tx.toLowerCase().includes(w))),m:'Names the quantities or the value from the experiment'},{ok:tx.trim().split(/\s+/).length>=5&&tx.trim().split(/\s+/).length<=25,m:'Short but informative (about 5 to 25 words)'},{ok:!/^\s*(higher|physics|assignment|experiment|my)\b/i.test(tx),m:"Not a vague label like 'Higher assignment'"}],
+  checks:["Would a stranger know what was investigated?","Does it name the quantities or the value, not just the topic?","Is it short (a shorter version of the aim)?"]}
+ ]},
+{id:'aim',name:'Aim',icon:'🎯',marks:'1 mark',blurb:'Write an aim that says clearly what you will determine or verify: a value or a relationship, not a yes/no question, and not too easy.',
+ steps:[
+ {t:'sort',q:"Would this aim score the mark? Decide, then read why.",labels:['Would score','Would not score'],items:[
+  {txt:"To determine the wavelength of sound from two loudspeakers using the positions of the loud places.",a:0,why:"A value is being determined, the quantity is named and the method is clear."},
+  {txt:"To find out if momentum is conserved.",a:1,why:"Can be answered with a plain yes or no. At Higher an aim should say what you will determine or verify, and between which quantities."},
+  {txt:"To verify that the work done on a trolley is equal to its gain in kinetic energy.",a:0,why:"'Verify' is the right word for testing a law, and the two quantities are named."},
+  {txt:"To investigate momentum.",a:1,why:"Far too vague: it does not say which quantities, or whether you will find a value or test a relationship."},
+  {txt:"To determine the density of water.",a:1,why:"Density is covered before Higher. The physics would not be at Higher level, so it is hard to show Higher understanding."},
+  {txt:"To investigate how the Earth's atmosphere affects light.",a:1,why:"Too broad and not something you could investigate with data. The aim must match an experiment that you can actually do."},
+  {txt:"To verify that the impulse on a ball is equal to its change in momentum.",a:0,why:"Names both quantities and says what is being tested."}]},
+ {t:'mcq',q:"Which word should an aim use if you are testing whether a law or an equation is correct?",opts:["Determine","Verify","Show","Prove it works"],ans:1,why:"'Verify' is for testing a law or relationship. 'Determine' means find out, a value or a relationship. 'Show' and 'prove it works' are not precise enough."},
+ {t:'write',q:"Write an aim for this experiment. Your teacher would not write it for you, so do your own thinking.",scen:HS,boxes:[["Your aim","To determine…"]],
+  hint:(sc,tx)=>{const t=tx.toLowerCase();return [{ok:sc.aimKw.slice(1).every(g=>g.some(w=>t.includes(w))),m:'Names the quantities or value from the experiment'},{ok:/determin|verify/.test(t),m:"Uses 'determine' or 'verify'"},{ok:!/^\s*to\s+(find out|see|check|test)\s+(if|whether)/.test(t),m:'Not a yes/no question'}]},
+  checks:["Does it say what I will determine or verify?","Could it be answered with a plain 'yes' or 'no'?","Does it match the experiment I actually did?"]}
+ ]},
+{id:'physics',name:'Underlying physics',icon:'⚛️',marks:'3 marks',blurb:'Show Higher-level understanding: define the quantities, give the equations with every symbol and unit, and explain why. Start by being the examiner, then write it yourself bit by bit through four levels.',
+ steps:[
+ {t:'physMark',q:'Start here, be the examiner: how much understanding does each answer show?'},
+ {t:'physL1',q:'Level 1: choose the correct statement for each part of the underlying physics.',need:3},
+ {t:'physL2',q:'Level 2: choose the rule, then write one other part yourself and mark it.',need:3},
+ {t:'physL3',q:'Level 3: write all three parts yourself, one at a time, and mark them.',need:2},
+ {t:'write',q:"Level 4: write the underlying physics for one of the virtual experiments. Write in your own words: do not write anything you do not understand.",scen:HS,useBoxes:true,
+  checksFrom:'phys',
+  checks:["Every symbol in my equations is named and has a unit.","What I wrote is about this experiment, not general background.","I explained WHY the pattern happens, not only what it is.","The physics is at Higher level and I understand every sentence."]}
+ ]},
+{id:'approach',name:'Summary of the approach',icon:'🔧',marks:'1 mark (3a)',blurb:'Summarise how you collected the data in 3 to 4 sentences, naming the measuring instrument for each quantity. A summary, not a method.',
+ steps:[
+ {t:'sort',q:"Would this summary of an approach score the mark? The experiment: wavelength of a laser using a diffraction grating.",labels:['Would score','Would not score'],items:[
+  {txt:"A laser was shone through a diffraction grating onto a screen 2.00 m away. The distance from the central bright spot to each other bright spot was measured with a metre stick, and the order of each spot was counted. This was repeated three times for each spot.",a:0,why:"A brief summary with the equipment and the instrument used for each measurement."},
+  {txt:"First I set up the laser on the bench. Then I switched it on and put the grating in front of it. Then I moved the screen until it was 2 m away. Then I looked for the bright spots. Then I measured the first one. Then I measured the second one and so on.",a:1,why:"This is a step-by-step method, not a summary. A reader only needs to picture what was done."},
+  {txt:"I used a laser and a grating to find the wavelength.",a:1,why:"Too brief: it does not say what was measured or which instruments were used."},
+  {txt:"A laser was shone through a grating. The distances between the bright spots were measured. This was done for each spot.",a:1,why:"The measuring instrument is missing: how were the distances measured?"}]},
+ {t:'mcq',q:"Which of these MUST be in your summary of the approach?",opts:["The measuring instrument used for each quantity","Every reading you took","A list of the safety precautions","The reason for choosing the experiment"],ans:0,why:"The marker looks for the key equipment and the measuring instruments for every measured quantity. Your readings go in your table, not here."},
+ {t:'write',q:"Summarise the approach in 3 to 4 sentences, using the three boxes as a guide.",scen:HS,useProc:true,
+  hint:(sc,tx)=>{const n=tx.split(/[.!?]+/).filter(s=>s.trim().length>8).length;const lc=tx.toLowerCase();return [{ok:n>=3&&n<=6,m:'About 3 to 4 sentences in total ('+n+' found)'},{ok:/(metre stick|ruler|caliper|voltmeter|ammeter|wattmeter|spectrometer|laser|stopwatch|light gate)/.test(lc),m:'Names measuring instruments'},{ok:!/(first|then|next|after that|finally)\b.*(first|then|next|after that|finally)\b.*(first|then|next|after that|finally)\b/.test(lc),m:'Not a step-by-step list'}]},
+  checks:["I said what equipment I used and how it was set up.","I said what I changed (independent variable) and how I measured it.","I named the instrument for EVERY quantity I measured.","I did not list my readings or give the range."]}
+ ]},
+{id:'table',name:'Tables and raw data',icon:'📋',marks:'2 marks (3b, 3c)',blurb:'Record raw data with repeats, give every column a heading with a unit, and calculate means and derived values correctly.',
+ steps:[
+ {t:'mcq',q:"Which is the best heading for the column holding the mean of three repeated voltage readings?",opts:["Mean","Mean voltage (V)","Average = 2.34","V"],ans:1,why:"It says it is a mean, which quantity, and the unit in brackets. 'Mean' on its own is a very common error: mean of what?"},
+ {t:'mcq',q:"A digital voltmeter displays 2.00 V, 3.45 V and 2.10 V. How should these raw readings appear in your table?",opts:["2, 3.45, 2.1","2.00, 3.45, 2.10","2.0, 3.5, 2.1","2.000, 3.450, 2.100"],ans:1,why:"Every value is given to the same precision, the one shown on the instrument. Dropping the zeros (2 and 2.1) or adding extra digits suggests a different precision."},
+ {t:'mcq',q:"Which of these can you take into the report stage as part of your raw data?",opts:["The readings from the voltmeter, such as 2.34 V","The mean of three readings","The reciprocal of each wavelength","A table with empty columns and headings ready to fill in"],ans:0,why:"Only raw data: the readings exactly as shown by the instruments. Means, derived values and prepared headings or columns must not be taken in: you produce those in the report stage."},
+ {t:'table',q:"Build a results table: give every column a heading with a unit, work out the means and the converted values.",unc:false}
+ ]},
+{id:'uncert',name:'Uncertainties',icon:'📏',marks:'2 marks (5)',blurb:'Give a scale reading uncertainty and a random uncertainty for every quantity, and know which one matters most.',
+ steps:[
+ {t:'mcq',q:"Which type of uncertainty is reduced by repeating a measurement several times and taking the mean?",opts:["Scale reading uncertainty","Random uncertainty","Systematic uncertainty","All of them"],ans:1,why:"Random uncertainty: the readings scatter about the true value, and averaging them evens this out. Scale reading uncertainty is set by the instrument. A systematic uncertainty pushes every reading the same way, so repeating does not help."},
+ {t:'mcq',q:"A metre stick has had 3 mm worn off its end, so every length measured from the end reads 3 mm too long. What type of uncertainty is this?",opts:["Random uncertainty","Scale reading uncertainty","Systematic uncertainty","Percentage uncertainty"],ans:2,why:"Every reading is wrong in the same direction by the same amount. It would show up as a line on your graph that misses the origin."},
+ {t:'uncert',q:"Practise the calculations. Work out each answer, then check it.",need:8},
+ {t:'table',q:"Now add the random uncertainty of each mean to the table, and state the scale reading uncertainty of each quantity.",unc:true},
+ {t:'write',q:"State the scale reading uncertainty of each quantity measured in this experiment.",scen:HS,useRes:true,
+  hint:(sc,tx)=>{const a=readUnc(sc.iv.res),b=readUnc(sc.dv.res);const t0=tx.split('\n');return [{ok:hasNum(t0[0]||'',+a.toPrecision(3)),m:'Reading uncertainty of the '+sc.iv.name+': ± '+(+a.toPrecision(3))+' '+sc.iv.unit+' ('+(sc.iv.res.a==='analogue'?'half the smallest division':'the smallest digit')+')'},{ok:hasNum(t0[1]||'',+b.toPrecision(3)),m:'Reading uncertainty of the '+sc.dv.name+': ± '+(+b.toPrecision(3))+' '+sc.dv.unit+' ('+(sc.dv.res.a==='analogue'?'half the smallest division':'the smallest digit')+')'}]},
+  checks:["I gave a reading uncertainty for EVERY quantity I measured.","Each one matches the precision of my readings.","I included the unit."]}
+ ]},
+{id:'graph',name:'Graph',icon:'📈',marks:'3 marks (4a, 4b, 4c)',blurb:'Choose scales, label the axes, plot accurately and draw a line of best fit that follows the points.',
+ steps:[
+ {t:'mcq',q:"Your points lie close to a straight line, but the line misses the origin. What do you draw?",opts:["A line from the first point to the last point","A ruler line through the origin, because the relationship must be proportional","A ruler line that follows the points, with as many on each side, even though it misses the origin","A freehand curve through every point"],ans:2,why:"The line of best fit follows the points. Forcing it through the origin, or joining the first and last points, loses the mark. A line that misses the origin shows a linear relationship, and may point to a systematic uncertainty."},
+ {t:'mcq',q:"The points on a graph clearly follow a curve. Which is correct?",opts:["Draw a straight line through the middle anyway","Draw a smooth curve, and plot a different quantity (such as a square or a reciprocal) to test the relationship","Join the points with straight lines","A curve confirms the relationship you were testing"],ans:1,why:"A best-fit curve follows the points but cannot confirm a relationship or a law. To verify a relationship you plot quantities that give a straight line."},
+ {t:'mcq',q:"The kinetic energy Ek of a trolley depends on its speed v: Ek = ½mv². Which graph should you plot to get a straight line?",opts:["Ek against v","Ek against v²","v against Ek","Ek against 1/v"],ans:1,why:"Comparing with y = mx + c, Ek is in the y position and v² in the x position, so the gradient is ½m and the line goes through the origin."},
+ {t:'graph',q:"Practise the whole graph: axes, scales, labels, plotting, line and gradient.",practice:true}
+ ]},
+{id:'source',name:'Second source and references',icon:'🔎',marks:'2 marks (3d, 3e)',blurb:'Find data from a second source that you can compare with your own, and cite and reference it properly.',
+ steps:[
+ {t:'sort',q:"Would this second source score the mark (3d)? Imagine your aim is to determine the wavelength of laser light using a diffraction grating.",labels:['Would score','Would not score'],items:[
+  {txt:"A table of the angle of each bright spot against its order, for a laser and a grating, from a university teaching-lab handout.",a:0,why:"Real data that is relevant to your experiment, and from which you could find the wavelength to compare with your own."},
+  {txt:"The data book value for the wavelength of red laser light: 650 nm.",a:1,why:"A data book value for a constant is not data you can compare with your own graph: if your aim is to find a value, the source must let you find the value."},
+  {txt:"A graph from a school website showing a straight line of sin θ against order, with no data points or values given.",a:1,why:"An internet graph with no data cannot be used to find a value, so it does not score when the aim is to find a value."},
+  {txt:"The results of a second experiment I carried out measuring the same wavelength using two slits.",a:0,why:"Data from a second experiment relevant to the same aim is allowed."}]},
+ {t:'mcq',q:"Which is the best reference for a web page that you used?",opts:["www.physicslab.example/gratings.html","A website about gratings that I found on Google","University Physics Teaching Laboratory. Measuring wavelength with a diffraction grating [Internet]. 2024 [cited 2026 Jan 14]. Available from: www.physicslab.example/gratings.html","Physics lab handout, 2024"],ans:2,why:"It has the author or organisation, the title, the year, the date you accessed it and the address. A bare web address is never enough."},
+ {t:'sort',q:"Would this reference score the mark (3e)?",labels:['Would score','Would not score'],items:[
+  {txt:"[1] Wilson J. Physics for Higher. 2nd ed. Glasgow: Example Press; 2022. p. 134.",a:0,why:"A book needs the author, title, publisher, year and page number: all here."},
+  {txt:"[2] www.physicslab.example/gratings.html",a:1,why:"A web address alone is never a reference: there is no author, title, year or date accessed."},
+  {txt:"[3] University Physics Teaching Laboratory. Measuring wavelength with a diffraction grating [Internet]. 2024. Available from: www.physicslab.example/gratings.html",a:1,why:"The date you accessed the website is missing. Web pages change, so it is needed."},
+  {txt:"[4] Example Institute of Physics. Diffraction and interference [Internet]. 2023 [cited 2026 Feb 3]. Available from: www.institute.example/diffraction",a:0,why:"Organisation, title, year, date accessed and address."}]},
+ {t:'write',q:"A student's results are described below. Write the comparison with the source, then give the reference.",scen:HS,useSource:true,
+  hint:(sc,tx)=>{const ref=tx.split('\n').slice(-1)[0]||tx;return [{ok:/same|agree|similar|different|differ|consistent|within/i.test(tx),m:'Says whether the results agree or differ'},{ok:/\d/.test(tx)&&/because|since|so |which/i.test(tx),m:'Uses numbers from both data sets, and gives a reason'},{ok:/(accessed|cited)/i.test(tx)||/p\.\s*\d|page/i.test(tx),m:'Reference includes the date accessed (or a page number for a book)'}]},
+  checks:["I said what MY data shows and what the SOURCE data shows.","I compared actual numbers or the gradient or value.","My reference has the author or organisation, title, year and date accessed.","I would cite it in the text with a number, and list the reference at the end."]}
+ ]},
+{id:'analysis',name:'Analysis',icon:'🧮',marks:'1 mark (6)',blurb:'Use the gradient of your line of best fit to find the quantity you need, show a sample calculation and say what it means.',
+ steps:[
+ {t:'mcq',q:"A student plots kinetic energy Ek against v² for a trolley and wants to find its mass. What is the best analysis?",opts:["Calculate Ek ÷ v² for each point and average the answers","Take the gradient of the line of best fit and multiply it by 2","Use the last point on the graph: Ek ÷ v²","Take the biggest Ek in the table"],ans:1,why:"Ek = ½mv², so the gradient of Ek against v² is ½m and the mass is 2 × the gradient. Calculating a value from each point and averaging is not valid: the gradient of the line uses all the data."},
+ {t:'sort',q:"Would this analysis score the mark?",labels:['Would score','Would not score'],items:[
+  {txt:"From my graph, gradient = (3.9 − 0.5) ÷ (4.0 − 0.6) = 1.0 J per (m/s)². Since Ek = ½mv², the gradient is ½m, so the mass of the trolley is 2 × 1.0 = 2.0 kg.",a:0,why:"A meaningful calculation from the gradient, showing the working and saying what the gradient means."},
+  {txt:"I worked out the mass for every point and the average was 2.1 kg.",a:1,why:"Invalid averaging: use the gradient of the line, which uses all the data."},
+  {txt:"My graph is a straight line so my experiment worked.",a:1,why:"This is a description, not an analysis. At Higher, a calculation scores better than words."},
+  {txt:"The gradient was 1.0 so the mass was 1.0 kg.",a:1,why:"The gradient is ½m, not m, so the calculation does not give the mass. The calculation must have a physical meaning."}]},
+ {t:'calc',q:"Use the gradient to find the quantity. Work out each answer, then check it.",need:4},
+ {t:'write',q:"Write the analysis for this experiment.",scen:HS,useAna:true,boxes:[["Your analysis: show a sample calculation, with units, and say what your result means","e.g. Since … the gradient is …, so …"]],
+  hint:(sc,tx)=>[{ok:/gradient/i.test(tx),m:'Uses the gradient of the line of best fit'},{ok:/[×x÷\/=]/.test(tx)&&/\d/.test(tx),m:'Shows a calculation with numbers'},{ok:/mean|means|represent|so the|which is|equal/i.test(tx),m:'Says what the result means'}],
+  checks:["I used the gradient of my line, not an average of values from each point.","I showed my working with units.","I said what the gradient means in this experiment.","I compared my value with the value from my source."]}
+ ]},
+{id:'conclusion',name:'Conclusion',icon:'✅',marks:'1 mark (7)',blurb:'Answer your aim and give evidence from ALL your data: your own and the second source.',
+ steps:[
+ {t:'sort',q:"The aim was to determine the wavelength of a laser from a graph. Your value was 641 nm; the source data gave 633 nm. Would this conclusion score?",labels:['Would score','Would not score'],items:[
+  {txt:"The wavelength of the laser light is (6.4 ± 0.3) × 10² nm, from the gradient of my graph. The data from my source gives 633 nm, which is within the uncertainty of my value, so my results agree with the source.",a:0,why:"Answers the aim with a value, and uses both sets of data."},
+  {txt:"The wavelength of the laser light is 641 nm.",a:1,why:"This only uses your own data. The conclusion must be supported by all the data in the report, including the source."},
+  {txt:"My results show the wavelength is 641 nm, so my experiment worked well.",a:1,why:"There is no reference to the source data, and 'worked well' is not evidence."},
+  {txt:"My graph was a curve, which confirms the relationship.",a:1,why:"A curve cannot confirm a relationship or a law."}]},
+ {t:'mcq',q:"Your points follow a straight line that does not go through the origin. Which conclusion is best?",opts:["The two quantities are directly proportional","There is a linear relationship between the two quantities","The two quantities are inversely proportional","The graph proves the law"],ans:1,why:"'Linear relationship' is correct for any straight line of best fit. Direct proportion needs the line to pass through the origin, within your uncertainties."},
+ {t:'mcq',q:"Your own results and the results in your source disagree. What should your conclusion do?",opts:["Ignore the source and use only your own data","Use only the source, because it is published","State both results and say that they disagree, with a possible reason","Say the source must be wrong"],ans:2,why:"The conclusion must be supported by all the data. If they disagree, say so and give a reason, for example a factor from your evaluation."},
+ {t:'write',q:"Write a conclusion for this experiment. Imagine your graph was a straight line and the source agreed with it within your uncertainty.",scen:HS,useRel:true,boxes:[["Your conclusion","My results show…"]],
+  hint:(sc,tx)=>[{ok:sc.aimType==='value'?/\d/.test(tx):/proportional|linear/i.test(tx),m:sc.aimType==='value'?'Gives the value you found, with a number':"States the relationship (uses 'linear' or 'proportional')"},{ok:/source|data|literature|textbook|published|handout|website|page/i.test(tx),m:'Refers to the second source as well as your own results'},{ok:/because|since|graph|gradient|straight line|origin|within/i.test(tx),m:'Gives evidence from the data'}],
+  checks:["My conclusion answers my aim.","I used my own data AND the source data.","I used 'linear relationship' unless the line goes through the origin.","I did not claim that a curve confirms a relationship."]}
+ ]},
+{id:'evaluation',name:'Evaluation',icon:'🧐',marks:'3 marks (8)',blurb:'Look for where a measurement you wrote down does not match the real value. Give evaluative statements about your own experiment: a specific factor, how it affected your results, and what to do about it. Aim for three, each justified. Start by being the examiner, then write them yourself bit by bit.',
+ steps:[
+ {t:'evalMarkH',q:'Start here, be the examiner. Decide which of these evaluative statements would earn a mark.'},
+ {t:'evalFind',q:'Find the factor: which measurement does not match the real value, and why?',need:3},
+ {t:'evalL1',q:'Level 1: choose the factor, then its effect, then how to improve it.',need:4},
+ {t:'evalL2',q:'Level 2: choose the factor from a list, then write the effect or the improvement yourself.',need:3},
+ {t:'evalL3H',q:'Level 3: write one whole justified evaluative statement yourself, one part at a time.',need:3},
+ {t:'write',q:"Level 4: now write three evaluative statements for one of the virtual experiments, then compare them with the checks.",scen:HS,manual:[["Statement 1: the factor, its effect on your results, and the improvement","e.g. 'The… This meant that… To reduce this I would…'"],["Statement 2: a different factor, its effect and the improvement","e.g. 'The… This meant that… To reduce this I would…'"],["Statement 3: a different factor, its effect and the improvement","e.g. 'The… This meant that… To reduce this I would…'"]],
+  hint:(sc,tx)=>[{ok:!/human error/i.test(tx),m:"Does not rely on 'human error'"},{ok:(tx.match(/would|could|should|to reduce|so that|instead/gi)||[]).length>=2,m:'Says what to do about at least two of them'},{ok:tx.trim().length>200,m:'Enough detail for three statements'}],
+  checks:["Each factor is specific to this experiment and this data.","I said how each one changed the results.","Each improvement deals with that exact problem and would really make a difference.","I did not suggest repeats if my repeats barely varied.","I did not copy a statement from an example."]}
+ ]}
+];
+
+/* ===== HIGHER example banks (Evaluation and Underlying physics) =====
+   Deliberately NOT based on the experiments the teacher offers to students (refractive index, critical angle, g, acceleration down a slope,
+   inverse square law, equations of motion, internal resistance, capacitor charge and voltage, Vpeak and Vrms): keep it that way.
+   Evaluation item: n name, ctx, f factor, fX plausible but insignificant factor, eff effect on the results, effX wrong effect, fix improvement with its reason, fixX improvement that does not deal with the factor. */
+
+const H_EVAL_BANK=[
+ {n:"Wavelength of laser light with a diffraction grating",ctx:"A laser beam passes through a diffraction grating and falls on a screen 2.00 m away. The student measures the distance from the central bright spot to each of the other bright spots and uses it to find the angle for each order.",
+  f:"The bright spots on the screen are wide and fuzzy, so it is difficult to judge where the centre of each spot is.",fX:"The laser was held in a clamp stand.",
+  eff:"The distances to the centres of the spots are uncertain by several millimetres, so the angles, and the points on the graph, are scattered.",effX:"Every distance is measured too small by the same amount.",
+  fix:"Move the screen further from the grating, so that the spots are further apart and the same error in judging the centre is a smaller percentage of each distance.",fixX:"Use a laser that is brighter."},
+ {n:"Planck's constant from the threshold voltage of LEDs",ctx:"A student raises the voltage across each LED until it just begins to glow, and reads the voltage from a digital voltmeter. The LEDs are of different colours and the room lights are on.",
+  f:"The LED is faintly glowing before the student notices it, especially with the room lights on, so it is hard to decide the exact voltage at which it starts to glow.",fX:"The voltmeter was digital rather than analogue.",
+  eff:"The threshold voltages are read too high, by an amount that changes with the person and the colour, so the points on the graph are shifted and scattered and the gradient is wrong.",effX:"The threshold voltages are too low because the LED gets hot.",
+  fix:"Do the experiment in a darkened room, with a cardboard tube over the LED, so the first light is easy to see and is judged in the same way every time.",fixX:"Repeat each reading three times and take an average."},
+ {n:"Conservation of momentum in a trolley collision",ctx:"A moving trolley collides with a stationary trolley and the two stick together. A light gate measures the speed of the first trolley before the collision, and a second light gate measures the speed of the joined trolleys a short distance after the collision.",
+  f:"Friction between the trolleys and the track slows them down between the collision and the second light gate.",fX:"The two trolleys were not the same colour.",
+  eff:"The speed measured after the collision is smaller than the speed just after it, so the momentum after appears smaller than the momentum before.",effX:"The momentum after the collision appears larger than the momentum before.",
+  fix:"Tilt the track very slightly so that the part of the weight down the slope balances the friction, and put the second light gate as close to the collision as possible.",fixX:"Use heavier trolleys."},
+ {n:"Impulse of a ball bouncing on a force sensor",ctx:"A ball is dropped onto a force sensor connected to a data logger. The force-time graph is used to find the impulse, which is compared with the change in momentum of the ball.",
+  f:"The data logger takes only a few readings during the very short time the ball is in contact, so the peak of the force is not recorded.",fX:"The ball was slightly dirty.",
+  eff:"The area under the force-time graph (the impulse) is too small and different each time, so the impulse does not match the change in momentum.",effX:"The impulse is too large every time.",
+  fix:"Set the data logger to its highest sampling rate, so that many readings are taken during the contact and the shape of the force-time graph is recorded.",fixX:"Drop the ball from a greater height."},
+ {n:"Power output of a solar cell at different angles",ctx:"A solar cell is connected to a resistor and a lamp shines on it from a fixed distance. The cell is tilted to different angles, and the power is calculated from the voltage across the resistor.",
+  f:"Light from the room lights and from the windows also falls on the cell, and it changes from reading to reading.",fX:"The lamp was switched on ten minutes before the first reading.",
+  eff:"The voltage across the resistor includes a contribution from the room light, so the power is too high, and by most at the angles where the cell receives least light from the lamp.",effX:"The power is too low at all angles.",
+  fix:"Do the experiment in a darkened room, or put a black cardboard tube around the cell and the lamp, so that the only light reaching the cell is from the lamp.",fixX:"Use a voltmeter with a higher resolution."},
+ {n:"Work done on a trolley and its kinetic energy",ctx:"A newton meter is used to pull a trolley with a constant force along 1.00 m of track. A light gate measures the speed of the trolley at the end, and the student compares the work done with the kinetic energy gained.",
+  f:"It is difficult to keep the pull on the newton meter constant by hand, and the reading fluctuates as the trolley moves.",fX:"The track was made of aluminium.",
+  eff:"The force used to calculate the work done is uncertain, so the values of the work done are scattered, and so are the points on the graph.",effX:"The work done is always too large.",
+  fix:"Use a mass hanging over a pulley to provide a constant force, or use a force sensor that records the force and take its average over the 1.00 m.",fixX:"Pull the trolley more slowly."},
+ {n:"Power dissipated in a resistor at different currents",ctx:"A student increases the current through a resistor in steps and reads the power from a wattmeter each time. After many readings the resistor feels warm.",
+  f:"The resistor heats up as the current increases, so its resistance increases.",fX:"The connecting wires were thick.",
+  eff:"The power at the larger currents is bigger than the value found from P = I²R with a constant resistance, so the graph of power against current squared curves upwards instead of being a straight line.",effX:"The power is smaller than expected at every current.",
+  fix:"Take each reading quickly and switch off between readings so the resistor cools, or use a resistor with a higher power rating so that its temperature hardly changes.",fixX:"Use a higher supply voltage."},
+ {n:"Wavelength of sound from two loudspeakers",ctx:"Two loudspeakers connected to the same signal generator are placed side by side. A microphone connected to an oscilloscope is moved along a line parallel to the speakers and the positions of the quiet places are found.",
+  f:"Sound reflecting from the walls and the bench adds to the direct sound, so the sound never goes quiet and the position of a quiet place is hard to judge.",fX:"The signal generator was switched on for ten minutes before the readings.",
+  eff:"The positions of the quiet places are uncertain by several centimetres, so the spacing between them, and so the wavelength found, is uncertain and scattered.",effX:"The spacing between the quiet places is always too large.",
+  fix:"Do the experiment in a large room or outdoors, or put soft absorbing material behind and around the speakers and the bench, and find the lowest amplitude on the oscilloscope.",fixX:"Use a louder sound."},
+ {n:"Wavelength of laser light with a double slit",ctx:"A laser is shone through a double slit onto a screen. The student measures the spacing between neighbouring bright fringes with a ruler held against the screen, for different distances to the screen.",
+  f:"The distance to the screen was measured from the front of the laser, not from the slits, which are 10 cm inside the holder.",fX:"The ruler was made of plastic.",
+  eff:"Every distance is too short by about 10 cm, so the graph of fringe spacing against distance does not pass through the origin, although the gradient is not changed.",effX:"The gradient is too large by 10 cm.",
+  fix:"Measure the distance from the slits themselves, by marking their position on the holder, so that there is no extra distance in any reading.",fixX:"Use a laser with a thinner beam."}
+];
+
+/* Evaluative statements for marking: a = 1 if it would earn a mark (specific factor, its effect on the results, and an improvement that deals with it). */
+const H_EVAL_MARK=[
+ {txt:"Light from the room made the LED look as if it was already glowing, so I read the threshold voltage too high each time. This moves every point on my graph up, so my gradient, and my value for Planck's constant, could be wrong. Next time I would use a darkened room and a cardboard tube over the LED.",a:1,why:"A specific factor, how it changed the results, and an improvement that deals with it: all three parts."},
+ {txt:"I should have repeated my readings more times.",a:0,why:"Nothing says why. If your readings hardly varied, more repeats would make no difference, and no factor is identified."},
+ {txt:"The fringes on the screen were fuzzy, so I could not measure the spacing accurately. I should use a better ruler.",a:0,why:"The factor is real, but a better ruler does not deal with fuzzy fringes (the ruler was not the problem), and the effect on the results is not explained."},
+ {txt:"I measured the distance to the screen from the front of the laser instead of from the slits, so every distance was too short by about 10 cm. This does not change the gradient but makes the line miss the origin. I would measure from the slits.",a:1,why:"Specific to this experiment, says what it did to the graph, and the improvement deals with that exact problem."},
+ {txt:"Human error made my results less accurate.",a:0,why:"'Human error' is not a factor: it does not say what went wrong or how it changed the results."},
+ {txt:"The percentage uncertainty in my time was 8%, much bigger than the 1% in my distance, so the time dominated my overall uncertainty. I would use a light gate and a data logger to measure the time, which reduces its uncertainty.",a:1,why:"Uses the actual percentage uncertainties from the data to say which quantity limits the result, and proposes a change that would reduce it."},
+ {txt:"My data points were scattered, so the experiment was not reliable.",a:0,why:"It does not say what caused the scatter, how it affected the results or what to do about it."},
+ {txt:"My three repeats at each distance were almost identical, so the random uncertainty was tiny. I should do more repeats to reduce it.",a:0,why:"If the repeats barely vary, more repeats would make no difference, so the suggestion is not justified."},
+ {txt:"The resistor got hot as the current rose, so its resistance increased and my graph of power against current squared curved upwards at high currents. I would take the readings quickly and let it cool between readings.",a:1,why:"Specific factor, effect on the graph, and a fix that deals with the heating."},
+ {txt:"I should have taken into account the resistance of the connecting leads.",a:0,why:"This is a statement copied from a different experiment: the wattmeter measures the power in the resistor directly, so the leads do not matter here. Evaluate your own set-up."}
+];
+
+/* Underlying physics: A = the quantities, B = the rule, C = the explanation. c = correct, x = two wrong options. */
+const H_PHYS_BANK=[
+ {n:"Wavelength of laser light with a diffraction grating",ctx:"A laser shines through a grating with a known spacing between its lines. Bright spots appear on a screen at different angles from the central one.",aim:"To determine the wavelength of the laser light.",
+  A:{c:"Wavelength λ is the distance between two neighbouring peaks of a wave, in metres. The grating spacing d is the distance between neighbouring lines of the grating, in metres, and the order n is the number of the bright spot counted from the central one.",x:["Wavelength is how fast the light travels, in metres per second, and the order is how bright the spot is.","Wavelength is the number of waves per second, in hertz, and d is the width of the screen."]},
+  B:{c:"The path difference between waves from neighbouring lines is d sin θ, where θ is the angle from the central maximum. A bright spot is where this equals a whole number of wavelengths: nλ = d sin θ.",x:["nλ = d cos θ, where θ is the angle from the central maximum, so a graph of cos θ against n is a straight line.","The bright spots are where the path difference is (n + ½)λ, so d sin θ = (n + ½)λ."]},
+  C:{c:"At the central maximum all the waves arrive in phase. At the angle where waves from neighbouring lines have a path difference of one wavelength they are in phase again and add together to give a bright spot. A larger n needs a larger angle, so sin θ is directly proportional to n, and the gradient of sin θ against n is λ/d, from which λ is found.",x:["Each line of the grating fires a separate beam, and beams from lines that are further apart are deflected more, so sin θ is inversely proportional to n.","The bright spots are where the light is absorbed by the grating, so the spacing of the spots is proportional to the angle in degrees."]}},
+ {n:"Conservation of momentum in a collision between two trolleys",ctx:"A moving trolley collides with a stationary trolley and they stick together. Light gates measure the speeds before and after.",aim:"To verify that momentum is conserved in a collision.",
+  A:{c:"Momentum is mass multiplied by velocity, p = mv, in kilogram metres per second (kg m/s). It is a vector, so it has a direction, and the total momentum is the sum of the momenta of all the objects.",x:["Momentum is the force on an object multiplied by the time it acts, measured in newtons.","Momentum is the energy of a moving object, ½mv², measured in joules."]},
+  B:{c:"If there are no external forces, the total momentum before a collision equals the total momentum after: m₁u₁ + m₂u₂ = (m₁ + m₂)v for objects that stick together, with masses in kg and velocities in m/s.",x:["The total kinetic energy before equals the total kinetic energy after in every collision: ½m₁u₁² + ½m₂u₂² = ½(m₁ + m₂)v².","The total force before equals the total force after: m₁a₁ + m₂a₂ = (m₁ + m₂)a."]},
+  C:{c:"By Newton's third law the two trolleys exert equal and opposite forces on each other for the same time, so their changes in momentum are equal and opposite and the total momentum does not change. A graph of total momentum after against total momentum before should be a straight line through the origin with a gradient of 1, apart from small losses due to friction.",x:["Momentum is conserved because kinetic energy is always conserved, so the graph is a straight line with a gradient of 0.5.","The momentum after is always less than before because energy is changed to heat, so the graph is a curve."]}},
+ {n:"Work done on a trolley and its gain in kinetic energy",ctx:"A constant force pulls a trolley along a track for a measured distance and a light gate measures its speed at the end.",aim:"To verify that the work done on a trolley is equal to its gain in kinetic energy.",
+  A:{c:"Work done is the energy transferred by a force: the force multiplied by the distance moved in the direction of the force, Ew = Fd, in joules. Kinetic energy is the energy an object has because it is moving, Ek = ½mv², in joules, with m in kg and v in m/s.",x:["Work done is the force divided by the distance, in newtons per metre, and kinetic energy is mass times speed, in kg m/s.","Work done is the rate of transferring energy, in watts, and kinetic energy is the energy an object has because of its height."]},
+  B:{c:"If the only energy change is to kinetic energy, the work done by the unbalanced force equals the gain in kinetic energy: Fd = ½mv² − ½mu², and for a trolley starting from rest Fd = ½mv².",x:["The work done equals the force multiplied by the time it acts, Ft = ½mv², so the speed is directly proportional to the force.","The work done equals the momentum, Fd = mv, so the work done is the same as the momentum."]},
+  C:{c:"A constant force acting over a distance transfers energy to the trolley, and if friction is small, all of it becomes kinetic energy. Doubling the work done doubles ½mv². A graph of ½mv² against Fd should therefore be a straight line through the origin with a gradient of 1, a little less if friction takes some of the energy.",x:["Doubling the work done doubles the speed, so a graph of v against Fd is a straight line through the origin.","The work done is always larger than the kinetic energy gained because all the energy is wasted as heat, so the gradient of the graph is zero."]}},
+ {n:"Impulse of a force on a bouncing ball",ctx:"A ball is dropped onto a force sensor and a data logger records the force during the bounce.",aim:"To verify that the impulse of a force is equal to the change in momentum.",
+  A:{c:"Impulse is the force multiplied by the time it acts, Ft, in newton seconds, and it is equal to the area under a force-time graph. Momentum is mass multiplied by velocity, in kg m/s.",x:["Impulse is the energy transferred by a force, in joules, and it is equal to the gradient of a force-time graph.","Impulse is the force divided by the time it acts, in newtons per second, and momentum is mass multiplied by acceleration."]},
+  B:{c:"Newton's second law can be written Ft = mv − mu: the impulse equals the change in momentum, where m is the mass in kg and u and v are the velocities before and after in m/s. Velocity is a vector, so a bounce reverses the sign.",x:["Ft = ½mv² − ½mu²: the impulse equals the change in kinetic energy.","Ft = mv + mu: the impulse equals the total momentum before and after."]},
+  C:{c:"The ball and the sensor exert equal and opposite forces on each other for the time they are in contact. This changes the momentum of the ball. The force is not constant, so the impulse is the area under the force-time graph. A graph of impulse against change in momentum should be a straight line through the origin with a gradient of 1.",x:["The force is constant while the ball is in contact, so the impulse is the peak force multiplied by the time, and the graph of impulse against change in momentum has a gradient of 2.","The ball loses all of its momentum when it hits the sensor, so the impulse is always equal to mu."]}},
+ {n:"Wavelength of sound from two loudspeakers",ctx:"Two loudspeakers connected to the same signal generator are placed side by side. A microphone is moved along a line in front of them, and the places where the sound is loud and quiet are found.",aim:"To determine the wavelength of the sound.",
+  A:{c:"The wavelength is the distance between two neighbouring compressions (or neighbouring points in phase), in metres. The frequency is the number of waves per second, in hertz. The speed of sound v is linked to them by v = fλ.",x:["Wavelength is the time for one wave, in seconds, and frequency is the distance between peaks, in metres.","Wavelength is the loudness of the sound, in decibels, and frequency is how far the sound travels, in metres."]},
+  B:{c:"Sound from two sources interferes. Loud places are where the path difference is a whole number of wavelengths, mλ, and quiet places are where the path difference is (m + ½)λ. The speed, frequency and wavelength are related by v = fλ.",x:["Loud places are where the path difference is (m + ½)λ, and quiet places are where the path difference is a whole number of wavelengths.","Loud places are where the two speakers are exactly the same distance away, and the speed of sound is v = f/λ."]},
+  C:{c:"Where the path difference is a whole number of wavelengths the two waves arrive in phase and the amplitudes add, so the sound is loud. Where the path difference is half a wavelength the waves arrive out of phase and cancel, so the sound is quiet. As the microphone moves along the line it passes alternately loud and quiet places, and the spacing of the loud places depends on the wavelength.",x:["One speaker is louder than the other, so the loud places are where only one speaker is heard.","As the microphone moves away from the speakers the sound gets quieter because energy is absorbed, and the pattern is only caused by this."]}}
+];
+
+/* Marking: how much understanding does each underlying physics answer show? 1 = limited, 2 = reasonable, 3 = good */
+const H_PHYS_MARK=[
+ {topic:"Conservation of momentum in a collision",txt:"Momentum is mass multiplied by velocity, p = mv, measured in kg m/s, and it is a vector. When two trolleys collide and there are no external forces, the total momentum before equals the total momentum after: m₁u₁ + m₂u₂ = (m₁ + m₂)v if they stick together, with masses in kg and velocities in m/s. By Newton's third law the two trolleys exert equal and opposite forces on each other for the same time, so the changes in momentum are equal and opposite and the total does not change. A graph of total momentum after against total momentum before should be a straight line through the origin with a gradient of 1, and a gradient a little below 1 would show that friction is removing some momentum.",lvl:3,why:"Defines the quantity with units, gives the equation with every symbol, explains why using Newton's third law, and says what the graph should look like."},
+ {topic:"Conservation of momentum in a collision",txt:"Momentum is mass multiplied by velocity. When two objects collide the total momentum before is the same as after, so m₁u₁ + m₂u₂ = (m₁ + m₂)v. This is because there are no external forces. If I plot a graph it should be a straight line.",lvl:2,why:"Correct and relevant, with an equation, but the units are missing, 'no external forces' is not explained in terms of Newton's third law, and the graph is not described fully (through the origin, gradient of 1)."},
+ {topic:"Conservation of momentum in a collision",txt:"Collisions happen when two things hit each other. Cars have crumple zones to make collisions safer. Momentum is a measure of how hard it is to stop something, and a heavy lorry has lots of momentum.",lvl:1,why:"General background with no equation, units, or explanation of why momentum is conserved, and nothing linked to the aim. This shows only limited understanding."},
+ {topic:"Interference of sound from two loudspeakers",txt:"Sound is a wave, with frequency f in hertz and wavelength λ in metres, and the speed of sound v = fλ. Waves from two loudspeakers connected to the same signal generator overlap and interfere. At places where the path difference is a whole number of wavelengths, mλ, the waves arrive in phase and the amplitudes add, so the sound is loud. Where the path difference is (m + ½)λ they arrive out of phase and cancel, so the sound is quiet. The spacing of the loud places depends on the wavelength, so measuring the spacing along a line and the distances to the speakers allows the wavelength to be found.",lvl:3,why:"Defines the quantities, gives the equations with symbols, explains why the loud and quiet places happen, and links to the aim."},
+ {topic:"Interference of sound from two loudspeakers",txt:"The sound from two loudspeakers interferes. At some places it is loud and at others it is quiet. Loud places are where the path difference is a whole number of wavelengths and quiet places are where it is half a wavelength more. The speed is v = fλ.",lvl:2,why:"The ideas are correct and there is an equation, but nothing is defined, the units are missing, and there is no explanation of why the waves add or cancel, or how the wavelength is found from the data."},
+ {topic:"Interference of sound from two loudspeakers",txt:"Sound is made when things vibrate. Loudspeakers make sound. Sound can be loud or quiet, and the unit of loudness is the decibel. Sound is used for music and for ultrasound scans of babies.",lvl:1,why:"None of this is linked to the aim or to interference. It shows only a limited understanding of the physics behind the experiment."}
+];
+
+/* Everything that changes with the course. app.js swaps these in with useCourse(). */
+const H_EVAL_FIND=[
+ {n:"Planck's constant from the threshold voltage of an LED",ctx:"A student raises the voltage across a green LED, in a room with the lights on, until it just begins to glow, and reads the voltage from a digital voltmeter. The wavelength was measured with a spectrometer.",
+  rows:[{q:"Peak wavelength",rec:"525 nm",real:"525 nm"},{q:"Supply voltage setting",rec:"5.0 V",real:"5.0 V"},{q:"Threshold voltage",rec:"2.52 V",real:"2.36 V"}],ans:2,
+  why:"The LED was already glowing faintly when the student noticed it, because the room lights were on, so the voltage was read too high.",x:["The voltmeter was digital.","The spectrometer reads to 1 nm."],
+  eff:"The threshold voltages are too high, so the points on the graph are too high and the gradient (Planck's constant) is wrong.",fix:"Do the experiment in a darkened room with a cardboard tube over the LED, so the first light is judged in the same way each time."},
+ {n:"Fringe spacing with a double slit",ctx:"A student measures the distance to the screen with a metre stick, starting from the front of the laser, but the double slit is 10 cm inside the laser holder. The fringe spacing is measured with a digital caliper.",
+  rows:[{q:"Slit separation",rec:"0.25 mm",real:"0.25 mm"},{q:"Fringe spacing",rec:"3.9 mm",real:"3.9 mm"},{q:"Distance from slits to screen",rec:"1.50 m",real:"1.60 m"}],ans:2,
+  why:"The distance was measured from the front of the laser instead of from the slits, so every distance is too short by the same amount.",x:["The caliper reads to 0.1 mm.","The laser was red."],
+  eff:"Every distance is too short by 10 cm, so the line on the graph misses the origin although its gradient is not changed.",fix:"Measure the distance from the slits themselves, by marking their position on the holder."},
+ {n:"Speed after a collision between two trolleys",ctx:"Two trolleys collide and stick together. One light gate measures the speed before the collision. A second light gate, placed 40 cm further along the track, measures the speed of the joined trolleys after the collision.",
+  rows:[{q:"Mass of trolley 1",rec:"0.50 kg",real:"0.50 kg"},{q:"Speed before the collision",rec:"0.80 m/s",real:"0.80 m/s"},{q:"Speed just after the collision",rec:"0.36 m/s",real:"0.40 m/s"}],ans:2,
+  why:"Friction slowed the joined trolleys down over the 40 cm between the collision and the second light gate.",x:["The trolleys were different colours.","The light gate was connected to a computer."],
+  eff:"The speed after is too small, so the total momentum after appears smaller than the momentum before.",fix:"Place the second light gate as close to the collision as possible, and tilt the track slightly to balance friction."},
+ {n:"Power in a resistor at a large current",ctx:"A student increases the current through a resistor in steps and reads the power from a wattmeter. The resistor, rated at 0.5 W, feels hot at the end. The real power is what P = I²R gives for the resistance of the resistor at room temperature.",
+  rows:[{q:"Current",rec:"0.80 A",real:"0.80 A"},{q:"Resistance when cold",rec:"1.0 Ω",real:"1.0 Ω"},{q:"Power",rec:"0.74 W",real:"0.64 W"}],ans:2,
+  why:"The resistor heated up as the current increased, so its resistance became larger than its value when cold.",x:["The wattmeter was digital.","The connecting wires were copper."],
+  eff:"The power is larger than P = I²R predicts, so the graph of power against current squared curves upwards at the largest currents.",fix:"Take the readings quickly and let the resistor cool between them, or use a resistor with a higher power rating."}
+];
+const HDATA={EVAL_FIND:H_EVAL_FIND,SCEN:H_SCEN,MARKS:H_MARKS,SECTIONS:H_SECTIONS,CR:H_CR,CR_SRC:H_CR_SRC,EVAL_BANK:H_EVAL_BANK,EVAL_MARK:H_EVAL_MARK,PHYS_BANK:H_PHYS_BANK,PHYS_MARK:H_PHYS_MARK,
+ PHYS_POINTS:["I defined the quantities and gave their units.","I gave the equation(s) with every symbol named and its unit.","I explained WHY the pattern happens, not just what it is.","I said what the graph should look like, and what its gradient means."]};
+
 
 /* Levelled practice for Evaluation and Underlying physics (examples come from banks.js). */
 function pick2(a){return shuffle(a).slice(0,2)}
@@ -1038,6 +1565,91 @@ function sPhysMark(c,st,mark){
   row.append(h('div',{class:'row'},bs),fb);c.append(row)});
 }
 
+
+/* Extra step types: spot the measurement that does not match the real value (both courses), Higher evaluation, uncertainty and analysis calculations. */
+
+/* ---------- "Does this measurement match the real value?" (the idea behind every evaluation) ---------- */
+function sEvalFind(c,st,mark){
+ c.append(h('p',{class:'qtext'},st.q),
+  h('div',{class:'tip'},h('b',null,'How to find something to evaluate. '),'Look at a measurement you wrote down and ask: ',h('b',null,'does it match the real value?'),' The place where it does not is your factor. ',
+   h('br'),h('b',null,'Example: '),'a student measures the temperature of boiling water as 96 °C. The real temperature is about 100 °C, so the measurement does not match the real value. Why? The thermometer bulb was touching the cool side of the beaker, not the water. That is the factor. The effect is that the temperature recorded is too low, and the fix is to hold the thermometer in the middle of the water.'));
+ levelRunner(c,EVAL_FIND,st.need,mark,(it,host,finish)=>{
+  host.append(ctxBox(it.n,it.ctx));
+  const tb=h('table',{class:'dt'},h('thead',null,h('tr',null,h('th',null,'Measurement'),h('th',null,'What the student wrote down'),h('th',null,'The real value'))),
+   h('tbody',null,it.rows.map(r=>h('tr',null,h('td',null,r.q),h('td',null,r.rec),h('td',null,r.real)))));
+  host.append(h('div',{class:'tscroll'},tb));
+  const steps=h('div');host.append(steps);
+  const opts=it.rows.map((r,i)=>({t:r.q,ok:i===it.ans,why:i===it.ans?'This is the measurement that is furthest from the real value, so it is the least accurate: '+it.rows[it.ans].rec+' written down, but the real value is '+it.rows[it.ans].real+'.':'Compare what was written down with the real value: this one is close, or not as far off as another.'}));
+  choiceQ(steps,'1. Which measurement is the LEAST accurate (furthest from the real value)?',opts,()=>{
+   const C=[{t:it.why,ok:true,why:'This explains why the written-down value does not match the real value.'},...it.x.map(t=>({t,ok:false,why:'That would not make this measurement different from the real value.'}))];
+   choiceQ(steps,'2. What caused it not to match the real value?',C,()=>{
+    steps.append(h('div',{class:'reveal'},h('b',null,'Your evaluation: '),it.why+' '+it.eff+' To deal with this: '+lc(it.fix)));finish()})});
+ });
+}
+
+/* ---------- Higher evaluation: one justified statement is one mark; the real report needs three ---------- */
+function sEvalMarkH(c,st,mark){
+ c.append(h('div',{class:'tip'},'Marking: each evaluative statement earns 1 mark if it names a specific factor from the experiment, says how it affected the results, and gives an improvement that deals with it. You need three justified statements for the 3 marks.'));
+ sSort(c,{q:st.q,labels:['Earns a mark','Does not earn a mark'],items:shuffle(EVAL_MARK).slice(0,6).map(i=>({txt:i.txt,a:i.a?0:1,why:i.why}))},mark);
+}
+function sEvalL3H(c,st,mark){
+ c.append(h('p',{class:'qtext'},st.q),h('p',{class:'mute'},'Write one justified evaluative statement, one part at a time. Then mark each part against the answer. In your real report you need three of these.'));
+ levelRunner(c,EVAL_BANK,st.need,mark,(it,host,finish)=>{
+  host.append(ctxBox(it.n,it.ctx));
+  const boxes=[['The factor','Write one specific thing about this experiment that made a measurement differ from the real value.'],['The effect on the results','How did it change the results (the values, the graph, the gradient)?'],['The improvement','What would you do about it, and why would that deal with the problem?']];
+  const tas=boxes.map(b=>h('div',null,h('label',{class:'lb'},b[0]),h('textarea',{rows:2,placeholder:b[1]})));const out=h('div');
+  const show=h('button',{class:'btn',onclick:()=>{
+   if(tas.some(t=>t.querySelector('textarea').value.trim().length<5)){out.innerHTML='';out.append(h('div',{class:'fb no'},'Write all three parts first.'));return}
+   show.disabled=true;out.innerHTML='';out.append(h('h4',null,'Mark yourself against these answers'));
+   const sc=[];let n=0;[['The factor',it.f],['The effect on the results',it.eff],['The improvement',it.fix]].forEach(([l,t],i)=>{out.append(modelBox(l,t));rateRow(out,'Did you include the same idea?',v=>{sc[i]=v;n++;if(n===3)fin()})});
+   const res=h('div',{class:'score'});out.append(res);
+   function fin(){const ok=sc.every(v=>v===1);res.textContent=ok?'Your mark: 1 out of 1. A specific factor, its effect on the results, and an improvement that deals with it. You need three like this for 3 marks.':'Your mark: 0 out of 1. You need all three parts: a specific factor, how it changed the results, and an improvement that deals with that exact factor.';finish()}
+  }},'Show the answers');
+  host.append(...tas,h('div',{class:'row'},show),out);
+ });
+}
+
+/* ---------- Generated uncertainty questions ---------- */
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pk=a=>a[Math.floor(Math.random()*a.length)];
+function numCheck(parent,it,onOk){
+ const box=h('div',{class:'cq'});const inp=h('input',{type:'text',inputmode:'decimal',class:'cell',placeholder:'your answer'});const fb=h('div');let tries=0;
+ const chk=h('button',{class:'btn',onclick:()=>{
+  const v=parseFloat(inp.value.replace(',','.').replace(/[^0-9eE+\-.]/g,''));
+  if(isNaN(v)){fb.innerHTML='';fb.append(h('div',{class:'fb no'},'Type a number first.'));return}
+  tries++;const ok=it.accept(v);fb.innerHTML='';
+  if(ok){inp.disabled=true;chk.disabled=true;fb.append(h('div',{class:'fb ok'},'✓ Correct. '+it.why));onOk()}
+  else fb.append(h('div',{class:'fb no'},tries<2?'Not quite. Check your working and try again.':'Not quite. '+it.why+' (The answer is about '+sig3(it.ans)+' '+(it.unit||'')+'.)'))}},'Check');
+ box.append(h('p',{class:'qtext'},it.q),h('div',{class:'row'},inp,h('span',{class:'mute'},it.unit||''),chk),fb);parent.append(box);
+}
+const INSTR=[['a metre stick marked in millimetres','mm',1,'analogue'],['a stopwatch that displays to 0.01 s','s',.01,'digital'],['a digital voltmeter that reads to 0.01 V','V',.01,'digital'],['a thermometer with a mark every 1 °C','°C',1,'analogue'],['a newton meter with a mark every 0.1 N','N',.1,'analogue'],['a digital balance that reads to 0.1 g','g',.1,'digital'],['a protractor with a mark every 1°','°',1,'analogue'],['a ruler with a mark every 0.5 mm','mm',.5,'analogue']];
+const UNC_GENS=[
+ ()=>{const i=pk(INSTR);const ans=i[3]==='analogue'?i[2]/2:i[2];return {q:'What is the scale reading uncertainty when you measure with '+i[0]+'?',unit:'± '+i[1],ans,accept:v=>Math.abs(v-ans)<=.02*ans,why:i[3]==='analogue'?'On an analogue scale the reading uncertainty is half the smallest division: '+i[2]+' ÷ 2 = '+ans+' '+i[1]+'.':'On a digital display the reading uncertainty is the smallest digit it shows: '+ans+' '+i[1]+'.'}},
+ ()=>{const dp=pk([1,2]);const base=+rnd(8,30).toFixed(dp),s=+rnd(.2,1.1).toFixed(dp);const a=[base,+(base+s).toFixed(dp),+(base+s*.4).toFixed(dp)];const r=[a[0],a[1],a[2]].sort(()=>Math.random()-.5);const ans=(Math.max(...r)-Math.min(...r))/3;
+  return {q:'Three repeat readings of a time are '+r.map(x=>x.toFixed(dp)).join(' s, ')+' s. What is the random uncertainty in the mean?',unit:'± s',ans,accept:v=>Math.abs(v-ans)<=Math.max(.08*ans,.0051)||Math.abs(v-(+ans.toPrecision(1)))<1e-9,why:'Random uncertainty = (largest − smallest) ÷ number of readings = ('+Math.max(...r).toFixed(dp)+' − '+Math.min(...r).toFixed(dp)+') ÷ 3 = '+sig3(ans)+' s (you may round it to 1 significant figure).'}},
+ ()=>{const val=+rnd(10,60).toFixed(1),u=pk([.1,.2,.5,1]);const ans=u/val*100;return {q:'A length is measured as ('+val.toFixed(1)+' ± '+u+') cm. What is the percentage uncertainty?',unit:'%',ans,accept:v=>Math.abs(v-ans)<=.04*ans+.05,why:'Percentage uncertainty = uncertainty ÷ value × 100 = '+u+' ÷ '+val.toFixed(1)+' × 100 = '+sig3(ans)+' %.'}},
+ ()=>{const val=+rnd(2,20).toFixed(2),pc=pk([1,2,3,4,5,8]);const ans=val*pc/100;return {q:'A value is '+val.toFixed(2)+' N and its percentage uncertainty is '+pc+' %. What is the absolute uncertainty?',unit:'± N',ans,accept:v=>Math.abs(v-ans)<=.05*ans+.003,why:'Absolute uncertainty = percentage ÷ 100 × value = '+pc+' ÷ 100 × '+val.toFixed(2)+' = '+sig3(ans)+' N.'}},
+ ()=>{const a=+rnd(.5,3).toFixed(1),b=+rnd(.5,3).toFixed(1),c2=+rnd(.5,3).toFixed(1),d=+rnd(.5,3).toFixed(1);const L=Math.max(a,b,c2,d);return {mcq:true,q:'A final answer is worked out from two measured quantities. The percentage uncertainties are: quantity P, reading '+a+' % and random '+b+' %; quantity Q, reading '+c2+' % and random '+d+' %. Which percentage uncertainty is used as the uncertainty in the final answer?',opts:[...new Set([a,b,c2,d])].map(v=>({t:v+' %',ok:v===L,why:v===L?'The largest percentage uncertainty is the one used for the final answer.':'The final uncertainty is the LARGEST of the percentage uncertainties.'}))}}
+];
+function sUncert(c,st,mark){
+ c.append(h('p',{class:'qtext'},st.q),h('div',{class:'tip'},'Scale reading uncertainty: analogue scale = half the smallest division; digital display = the smallest digit. Random uncertainty = (largest − smallest reading) ÷ number of readings. Percentage uncertainty = uncertainty ÷ value × 100. The uncertainty in a final answer is the largest percentage uncertainty.'));
+ levelRunner(c,UNC_GENS,st.need,mark,(g,host,finish)=>{const it=g();if(it.mcq)choiceQ(host,it.q,it.opts,finish);else numCheck(host,it,finish)});
+}
+
+/* ---------- Generated analysis questions: use the gradient ---------- */
+const CALC_GENS=[
+ ()=>{const G=+rnd(.5,3).toFixed(2);const ans=2*G;return {q:'A graph of kinetic energy (J) against speed squared (m²/s²) for a trolley has a gradient of '+G+' J per m²/s². Ek = ½mv². What is the mass of the trolley?',unit:'kg',ans,accept:v=>Math.abs(v-ans)<=.02*ans,why:'The gradient is ½m, so m = 2 × gradient = 2 × '+G+' = '+sig3(ans)+' kg.'}},
+ ()=>{const G=+rnd(1.15,1.3).toFixed(2);const ans=G*5.33;return {q:'A graph of the threshold voltage of LEDs (V) against 1/wavelength (μm⁻¹) has a gradient of '+G+' V μm. The gradient is hc/e. Use e = 1.60 × 10⁻¹⁹ C and c = 3.00 × 10⁸ m/s to find Planck\'s constant, in units of 10⁻³⁴ J s. (1 μm = 10⁻⁶ m.)',unit:'× 10⁻³⁴ J s',ans,accept:v=>Math.abs(v-ans)<=.03*ans,why:'h = gradient × e ÷ c = '+G+' × 10⁻⁶ × 1.60 × 10⁻¹⁹ ÷ 3.00 × 10⁸ = '+sig3(ans)+' × 10⁻³⁴ J s.'}},
+ ()=>{const G=+rnd(1.8,3.4).toFixed(1),d=pk([.2,.25,.3]);const ans=G*d*1000;return {q:'A graph of fringe spacing (mm) against the distance to the screen (m) for a double slit has a gradient of '+G+' mm per m. The slit separation is d = '+d+' mm. The gradient is λ/d. Find the wavelength in nm.',unit:'nm',ans,accept:v=>Math.abs(v-ans)<=.03*ans,why:'λ = gradient × d = ('+G+' × 10⁻³) × ('+d+' × 10⁻³ m) = '+sig3(ans*1e-9)+' m = '+sig3(ans)+' nm.'}},
+ ()=>{const G=+rnd(.88,.97).toFixed(2);const ans=G*100;return {q:'A graph of the kinetic energy gained by a trolley against the work done on it is a straight line through the origin with a gradient of '+G+'. What percentage of the work done became kinetic energy?',unit:'%',ans,accept:v=>Math.abs(v-ans)<=.02*ans,why:'The gradient is the fraction that became kinetic energy: '+G+' × 100 = '+sig3(ans)+' %.'}},
+ ()=>{const G=+rnd(.05,.09).toFixed(3),lines=pk([100,150,200]);const dd=1000/lines;const ans=G*dd*1000;return {q:'A graph of sin θ against the order n for a diffraction grating with '+lines+' lines per mm has a gradient of '+G+'. The gradient is λ/d. Find the wavelength in nm.',unit:'nm',ans,accept:v=>Math.abs(v-ans)<=.03*ans,why:'d = 1 ÷ '+lines+' mm = '+sig3(dd)+' μm, so λ = gradient × d = '+G+' × '+sig3(dd)+' μm = '+sig3(ans)+' nm.'}}
+];
+function sCalc(c,st,mark){
+ c.append(h('p',{class:'qtext'},st.q),h('div',{class:'tip'},'Compare the equation with y = mx + c to find what the gradient means, then use it. Do not work out a value for each point and average them.'));
+ levelRunner(c,CALC_GENS,st.need,mark,(g,host,finish)=>numCheck(host,g(),finish));
+}
+
+
 /* App: pages, scaffolded steps, full virtual-lab assignment, progress. */
 const $=s=>document.querySelector(s);
 const KEY='assignmentHelper.v1';
@@ -1046,15 +1658,20 @@ try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.done)S=Object.
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let CK=(new URLSearchParams(location.search).get('course'))||(function(){try{return localStorage.getItem('assignmentHelper.course')}catch(e){return null}})()||'n5';
 if(!COURSES[CK])CK='n5';
+const DATA={n5:{SCEN,MARKS,SECTIONS,CR,CR_SRC,EVAL_BANK,EVAL_MARK,EVAL_FIND,PHYS_BANK,PHYS_MARK,PHYS_POINTS},higher:HDATA};
+function useCourse(k){({SCEN,MARKS,SECTIONS,CR,CR_SRC,EVAL_BANK,EVAL_MARK,EVAL_FIND,PHYS_BANK,PHYS_MARK,PHYS_POINTS}=DATA[k])}
+useCourse(CK);
+const dk=(s,i)=>(CK==='higher'?'h_':'')+s.id+':'+i;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const TABS=[['start','Start here'],['marks','Marks map'],['practice','Practise a section'],['lab','Full virtual assignment'],['progress','My progress']];
 
 /* ---------- routing ---------- */
 function route(){
+ useCourse(CK);
  const parts=(location.hash||'#start').slice(1).split('/');const page=parts[0]||'start';
  $('#courses').innerHTML=Object.keys(COURSES).map(c=>`<button data-c="${c}" class="${c===CK?'on':''}">${esc(COURSES[c].short)}</button>`).join('');
- $('#courses').querySelectorAll('button').forEach(b=>b.onclick=()=>{CK=b.dataset.c;try{localStorage.setItem('assignmentHelper.course',CK)}catch(e){}route()});
+ $('#courses').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(CK!==b.dataset.c)FA=null;CK=b.dataset.c;try{localStorage.setItem('assignmentHelper.course',CK)}catch(e){}route()});
  $('#sub').textContent=COURSES[CK].name+' · Practise the skills that earn marks in your assignment';
  $('#menu').innerHTML=TABS.map(t=>`<a href="#${t[0]}" class="${t[0]===page?'on':''}"${t[0]===page?' aria-current="page"':''}>${t[1]}</a>`).join('');
  const m=$('#view');m.innerHTML='';window.scrollTo(0,0);
@@ -1064,11 +1681,48 @@ function route(){
 }
 window.addEventListener('hashchange',route);
 
-const secDone=s=>s.steps.filter((_,i)=>S.done[s.id+':'+i]).length;
+const secDone=s=>s.steps.filter((_,i)=>S.done[dk(s,i)]).length;
 const pillS=(n,t)=>h('span',{class:'pill'+(n>=t?' done':'')},n+'/'+t+(n>=t?' ✓':''));
 
 /* ---------- Start ---------- */
+function pStartH(m){
+ m.append(
+ h('div',{class:'card hero'},h('h2',null,'Physics Assignment Helper: Higher'),
+  h('p',null,'Practise each part of the Higher assignment report on made-up experiments, including uncertainties, the second source and evaluation, then try a full practice assignment with a virtual experiment. All of it is for practice before your real assignment.')),
+ h('div',{class:'card warn'},h('h3',null,'Use this before your assignment, never during it'),
+  h('ul',{class:'pr'},
+   h('li',null,'Your assignment is your own work. Your teacher agrees your topic, but cannot give you an aim, data, a table or a model report.'),
+   h('li',null,'You cannot use this site, or anything you write in it, when you write your report: that is done under exam conditions (up to 2 hours).'),
+   h('li',null,'Data from the virtual experiments is for practice only. Real raw data has to come from your own experiment.'),
+   h('li',null,'Practise on different experiments from the one you will do for your assignment.'))),
+ h('div',{class:'card'},h('h3',null,'The steps of every Higher investigation'),
+  h('ol',{class:'pr'},
+   h('li',null,h('b',null,'Aim: '),'what you will determine or verify.'),
+   h('li',null,h('b',null,'Measurement: '),'raw data, with repeats, in a table with the means and any derived values.'),
+   h('li',null,h('b',null,'Uncertainties: '),'a scale reading uncertainty for every quantity and a random uncertainty from your repeats.'),
+   h('li',null,h('b',null,'Analysis: '),'a graph with a line of best fit, and a calculation from its gradient.'),
+   h('li',null,h('b',null,'Second source: '),'data you can compare with your own, with a reference.'),
+   h('li',null,h('b',null,'Conclusion: '),'what you found out, supported by ALL your data.'),
+   h('li',null,h('b',null,'Evaluation: '),'justified statements about where your measurements may not match the real values.'))),
+ h('div',{class:'card'},h('h3',null,'Where candidates lose marks most (SQA course reports)'),
+  h('ul',{class:'pr'},
+   h('li',null,h('b',null,'Underlying physics: '),'topics at National 5 level, or far above Higher, so no Higher-level physics is shown. ',h('a',{href:'#practice/physics'},'Practise')),
+   h('li',null,h('b',null,'Tables: '),'headings like "mean" with no quantity or unit, wrong means, and inconsistent decimal places. ',h('a',{href:'#practice/table'},'Practise')),
+   h('li',null,h('b',null,'Uncertainties: '),'only one kind, or a reading uncertainty that does not match the precision of the readings. ',h('a',{href:'#practice/uncert'},'Practise')),
+   h('li',null,h('b',null,'Graph: '),'lines forced through the origin or drawn from the first point to the last, awkward scales, large markers. ',h('a',{href:'#practice/graph'},'Practise')),
+   h('li',null,h('b',null,'Analysis: '),'describing instead of calculating, or averaging a value from every point instead of using the gradient. ',h('a',{href:'#practice/analysis'},'Practise')),
+   h('li',null,h('b',null,'References: '),'a web address alone, or no date accessed. ',h('a',{href:'#practice/source'},'Practise')),
+   h('li',null,h('b',null,'Conclusion: '),'based on only one set of data. ',h('a',{href:'#practice/conclusion'},'Practise')),
+   h('li',null,h('b',null,'Evaluation: '),'rarely more than one justified point; suggestions that would make no difference. ',h('a',{href:'#practice/evaluation'},'Practise'))),
+  h('p',{class:'mute'},'Source: '+CR_SRC+'.')),
+ h('div',{class:'hub'},
+  tile('#marks','🗺️','Marks map','See what each of the 20 marks is for, and rate yourself on each one.'),
+  tile('#practice','✍️','Practise a section','Title, aim, physics, approach, tables, uncertainties, graph, second source, analysis, conclusion and evaluation, with scaffolds that guide you step by step.'),
+  tile('#lab','🧪','Full virtual assignment','Run a virtual experiment, then write up the whole report in stages, and mark yourself out of 20.'),
+  tile('#progress','💾','My progress','See what you have done, and save or move your progress between devices.')));
+}
 function pStart(m){
+ if(CK==='higher')return pStartH(m);
  m.append(
  h('div',{class:'card hero'},h('h2',null,'Physics Assignment Helper'),
   h('p',null,'Practise each part of the assignment write-up on made-up experiments, then try a full practice assignment using a virtual experiment. All of it is for practice before your real assignment.')),
@@ -1081,7 +1735,7 @@ function pStart(m){
  h('div',{class:'card'},h('h3',null,'The steps of every physics investigation'),
   h('ol',{class:'pr'},
    h('li',null,h('b',null,'Aim: '),'write down what you are trying to find out.'),
-   h('li',null,h('b',null,'Measurement: '),'measure two variables at least 5 times, repeat each measurement, and put the data in a table with the average.'),
+   h('li',null,h('b',null,'Measurement: '),'measure the two variables, think about how many measurements and repeats you need, and put the data in a table with the average.'),
    h('li',null,h('b',null,'Analysis: '),'make a graph from your table and use the line of best fit to find what you need.'),
    h('li',null,h('b',null,'Conclusion: '),'state clearly what you found out.'),
    h('li',null,h('b',null,'Evaluation: '),'say what affected the accuracy of your measurements and what could be done about it.'))),
@@ -1140,11 +1794,11 @@ function pPractice(m,id){
  const nx=SECTIONS[SECTIONS.indexOf(s)+1];
  m.append(h('div',{class:'row'},nx?h('a',{class:'btn',href:'#practice/'+nx.id},'Next: '+nx.name+' →'):h('a',{class:'btn',href:'#lab'},'Next: try a full virtual assignment →')));
 }
-function done(s,i){if(!S.done[s.id+':'+i]){S.done[s.id+':'+i]=1;save()}}
+function done(s,i){if(!S.done[dk(s,i)]){S.done[dk(s,i)]=1;save()}}
 function renderStep(s,st,i){
- const c=h('div',{class:'step'},h('div',{class:'stephead'},h('span',{class:'badge'},'Step '+(i+1)),S.done[s.id+':'+i]?h('span',{class:'pill done'},'done ✓'):null));
+ const c=h('div',{class:'step'},h('div',{class:'stephead'},h('span',{class:'badge'},'Step '+(i+1)),S.done[dk(s,i)]?h('span',{class:'pill done'},'done ✓'):null));
  const mark=()=>{done(s,i);const p=c.querySelector('.stephead');if(!p.querySelector('.pill'))p.append(h('span',{class:'pill done'},'done ✓'))};
- ({mcq:sMcq,sort:sSort,write:sWrite,table:sTable,graph:sGraph,evalL1:sEvalL1,evalL2:sEvalL2,evalL3:sEvalL3,evalMark:sEvalMark,physL1:sPhysL1,physL2:sPhysL2,physL3:sPhysL3,physMark:sPhysMark}[st.t])(c,st,mark);
+ ({mcq:sMcq,sort:sSort,write:sWrite,table:sTable,graph:sGraph,evalL1:sEvalL1,evalL2:sEvalL2,evalL3:sEvalL3,evalMark:sEvalMark,physL1:sPhysL1,physL2:sPhysL2,physL3:sPhysL3,physMark:sPhysMark,evalFind:sEvalFind,evalMarkH:sEvalMarkH,evalL3H:sEvalL3H,uncert:sUncert,calc:sCalc}[st.t])(c,st,mark);
  return c;
 }
 function sMcq(c,st,mark){
@@ -1181,13 +1835,15 @@ function sWrite(c,st,mark){
  c.append(pickRow,holder);
  function draw(){
   holder.innerHTML='';
-  holder.append(h('div',{class:'ctx'},h('b',null,sc.name+'. '),sc.ctx,(st.useSource||st.useRel||st.manual)?h('div',{class:'mute'},aimLine(sc)):null,
+  holder.append(h('div',{class:'ctx'},h('b',null,sc.name+'. '),sc.ctx,diagEl(sc),(st.useSource||st.useRel||st.manual||st.useAna)?h('div',{class:'mute'},aimLine(sc)):null,
+   st.useAna?h('div',{class:'mute'},'Imagine the gradient of your line of best fit was '+sc.ana.grad+'. ('+sc.ana.eg+')'):null,
    st.useSource?h('div',{class:'mute'},'Imagine your graph showed that '+sc.relText+'. '+sc.source):null,
    st.useRel?h('div',{class:'mute'},'Imagine your graph of '+sc.plotDesc+' was a straight line through the origin.'):null));
   let boxes=st.boxes;if(st.useBoxes)boxes=sc.phys.boxes;
   if(st.useProc)boxes=sc.proc.map(q=>[q,'Write 1 or 2 sentences']);
   if(st.useSource)boxes=[["Your comparison with the source","My graph shows…"],["Your reference for the source","Author, title, page or the full web address"]];
   if(st.manual)boxes=st.manual;
+  if(st.useRes)boxes=[['Scale reading uncertainty of the '+sc.iv.name+' (measured with '+sc.iv.res.txt+')','± … '+sc.iv.unit],['Scale reading uncertainty of the '+sc.dv.name+' (measured with '+sc.dv.res.txt+')','± … '+sc.dv.unit]];
   const tas=boxes.map(b=>h('div',null,h('label',{class:'lb'},b[0]),h('textarea',{placeholder:b[1]||'',rows:3})));
   const out=h('div'),chkBtn=h('button',{class:'btn',onclick:()=>{
    const tx=tas.map(t=>t.querySelector('textarea').value).join('\n').trim();
@@ -1205,18 +1861,18 @@ function sWrite(c,st,mark){
 }
 function sTable(c,st,mark){
  c.append(h('p',{class:'qtext'},st.q));
- const keys=['gas','lv','hooke'];let sc=SCEN[pick(keys)];const box=h('div');
+ const keys=Object.keys(SCEN);let sc=SCEN[pick(keys)];const box=h('div');
  function draw(){box.innerHTML='';const d=practiceRows(sc,Math.floor(Math.random()*1e6));
-  box.append(h('div',{class:'ctx'},h('b',null,sc.name+'. '),sc.ctx),h('p',{class:'mute'},'Independent variable: '+sc.iv.name+' ('+sc.iv.unit+'). Dependent variable: '+sc.dv.name+' ('+sc.dv.unit+').'),
-   tableBuilder(sc,d.rows,(res,all)=>{if(all)mark()}).el)}
+  box.append(h('div',{class:'ctx'},h('b',null,sc.name+'. '),sc.ctx,diagEl(sc)),h('p',{class:'mute'},'Independent variable: '+sc.iv.name+' ('+sc.iv.unit+'). Dependent variable: '+sc.dv.name+' ('+sc.dv.unit+').'),
+   tableBuilder(sc,d.rows,(res,all)=>{if(all)mark()},{unc:!!st.unc}).el)}
  c.append(h('div',{class:'row'},keys.map(k=>h('button',{class:'btn ghost sm',onclick:()=>{sc=SCEN[k];draw()}},SCEN[k].name))),box);draw();
 }
 function sGraph(c,st,mark){
  c.append(h('p',{class:'qtext'},st.q));
- const keys=['gas','lv','hooke'];let sc=SCEN[pick(keys)];const box=h('div');
+  const keys=Object.keys(SCEN);let sc=SCEN[pick(keys)];const box=h('div');
  function draw(){box.innerHTML='';const d=practiceRows(sc,Math.floor(Math.random()*1e6));
   const pts=d.rows.map(r=>{const mn=meanOf(r.reps);return {x:xPlot(sc,r.x),y:+mn.toFixed(sc.dv.dp+1)}});
-  box.append(h('div',{class:'ctx'},h('b',null,sc.name+'. '),sc.ctx),
+  box.append(h('div',{class:'ctx'},h('b',null,sc.name+'. '),sc.ctx,diagEl(sc)),
    h('p',{class:'mute'},'Mean results: '+d.rows.map(r=>'('+r.x+' '+sc.iv.unit+', '+meanOf(r.reps).toFixed(sc.dv.dp+1)+' '+sc.dv.unit+')').join('   ')+(sc.deriv?'. '+sc.deriv.note+' Values: '+d.rows.map(r=>sc.deriv.f(r.x).toFixed(sc.deriv.dp)).join(', ')+'.':'.')),
    graphTool({sc,lab:d.lab,pts,onDone:()=>mark()}))}
  c.append(h('div',{class:'row'},keys.map(k=>h('button',{class:'btn ghost sm',onclick:()=>{sc=SCEN[k];draw()}},SCEN[k].name))),box);draw();
@@ -1232,11 +1888,12 @@ function pLab(m){
   const g=h('div',{class:'hub'});
   Object.values(SCEN).forEach(sc=>g.append(h('button',{class:'tile',onclick:()=>{FA={sc,seed:Math.floor(Math.random()*1e9),stage:0,txt:{},log:{},res:{},marks:{}};FA.lab=newLab(sc,FA.seed);route()}},h('h2',null,sc.name),h('p',null,sc.ctx),h('span',{class:'go'},'Start →'))));
   m.append(g);return}
- const fa=FA,sc=fa.sc;
- const ST=['Aim and title','Underlying physics','Description','Run the experiment','Table','Graph','Compare with a source','Conclusion','Evaluation','Mark yourself'];
+ const fa=FA,sc=fa.sc,HI=CK==='higher';
+ const ST=HI?['Title and aim','Underlying physics','Summary of the approach','Run the experiment','Table and uncertainties','Graph','Analysis','Second source','Conclusion','Evaluation','Mark yourself']
+  :['Aim and title','Underlying physics','Description','Run the experiment','Table','Graph','Compare with a source','Conclusion','Evaluation','Mark yourself'];
  m.append(h('div',{class:'card'},h('div',{class:'row'},h('h2',null,'Full virtual assignment: '+sc.name),h('button',{class:'btn ghost sm',onclick:()=>{if(confirm('Leave this practice? Your work in it will be lost.')){FA=null;route()}}},'Leave this practice')),
   h('div',{class:'stepper'},ST.map((t,i)=>h('span',{class:'sp '+(i===fa.stage?'cur':i<fa.stage?'ok':''),title:t},(i+1)+'. '+t))),
-  h('div',{class:'ctx'},sc.ctx)));
+  h('div',{class:'ctx'},sc.ctx),diagEl(sc)));
  const body=h('div');m.append(body);
  const next=(label)=>h('div',{class:'row'},fa.stage>0?h('button',{class:'btn ghost',onclick:()=>{fa.stage--;route()}},'← Back'):null,h('button',{class:'btn',onclick:()=>{fa.stage++;route()}},label||'Continue →'));
  const writeStage=(key,boxes,hint,checks,pts)=>{
@@ -1250,59 +1907,107 @@ function pLab(m){
  };
  const g=(k,i)=>((fa.txt[k]||[])[i]||'');
  const W=SECTIONS.reduce((o,s)=>(o[s.id]=s,o),{});
- const stg=[
+ const wr=(s)=>s.steps.find(x=>x.t==='write');
+ const back=()=>h('button',{class:'btn ghost',onclick:()=>{fa.stage--;route()}},'← Back');
+ /* shared stages */
+ const sPhys=()=>h('div',null,h('h3',null,'Underlying physics'),writeStage('phys',sc.phys.boxes,null,wr(W.physics).checks,sc.phys.pts),next());
+ const sRun=()=>{let good=0;const nb=h('button',{class:'btn',onclick:()=>{
+   if(good<3){warn.textContent='You do not have enough repeated data yet to build a table and a graph. Take more readings.';return}
+   if(good<5&&!confirm('A marker would not count this as sufficient raw data. Continue anyway?'))return;
+   fa.stage++;route()}},'Continue to the table →');
+  const warn=h('div',{class:'fb no',role:'status'});
+  const lp=labPanel(fa.lab,fa.log,(gd)=>{good=gd;warn.textContent=''});
+  return h('div',null,h('h3',null,'Run the experiment'),lp,warn,h('div',{class:'row'},back(),nb))};
+ const rowsOf=()=>{const ks=Object.keys(fa.log).map(Number).filter(k=>fa.log[k].length>=3).sort((a,b)=>a-b);return ks.map(k=>({x:k,reps:fa.log[k].slice(0,3)}))};
+ const sTbl=(unc)=>()=>{const rows=rowsOf();
+  const nb=h('button',{class:'btn',disabled:!fa.res.tableAll,onclick:()=>{fa.stage++;route()}},'Continue to the graph →');
+  const tb=tableBuilder(sc,rows,(res,all)=>{fa.res.table=res;fa.res.tableAll=all;nb.disabled=false},{unc});
+  fa.rows=rows;
+  return h('div',null,h('h3',null,unc?'Build your results table and state your uncertainties':'Build your results table'),h('p',{class:'mute'},'The first 3 readings at each of your '+rows.length+' values are used. Give every column a heading with a unit and work out the means'+(unc?', the random uncertainties and the reading uncertainties.':'.')),tb.el,h('div',{class:'row'},back(),nb))};
+ const sGr=()=>{const rows=fa.rows||[];const pts=rows.map(r=>{const mn=meanOf(r.reps);return {x:xPlot(sc,r.x),y:+mn.toFixed(sc.dv.dp+1)}});
+   const nb=h('button',{class:'btn',disabled:!fa.res.graph,onclick:()=>{fa.stage++;route()}},'Continue →');
+   return h('div',null,h('h3',null,'Draw your graph'),h('p',{class:'mute'},'Means: '+rows.map(r=>'('+ivTxt(sc,r.x)+', '+meanOf(r.reps).toFixed(sc.dv.dp+1)+')').join('  ')),
+    graphTool({sc,lab:fa.lab,pts,onDone:(res,stt)=>{fa.res.graph=res;fa.res.gradFinal=stt.final;fa.res.finalPct=stt.res.finalPct;nb.disabled=false}}),
+    h('div',{class:'row'},back(),nb))};
+ const sSel=()=>selfMark(fa,sc);
+ let stg;
+ if(!HI){
+  stg=[
   ()=>{const a=W.aim.steps[1],t=W.title.steps[2];return h('div',null,h('h3',null,'Write your title and aim'),h('p',{class:'mute'},'Look at the experiment above. No one will write these for you.'),
    writeStage('title',[['Title','An investigation of…',2]],t.hint,t.checks),writeStage('aim',[['Aim','To determine…',2]],a.hint,a.checks),next())},
-  ()=>h('div',null,h('h3',null,'Underlying physics'),writeStage('phys',sc.phys.boxes,null,W.physics.steps.find(x=>x.t==='write').checks,sc.phys.pts),next()),
+  sPhys,
   ()=>h('div',null,h('h3',null,'Brief description of the experiment'),writeStage('proc',sc.proc.map(q=>[q,'1 or 2 sentences']),W.procedure.steps[1].hint,W.procedure.steps[1].checks),next()),
-  ()=>{let ok=false;const nb=h('button',{class:'btn',disabled:true,onclick:()=>{fa.stage++;route()}},'Continue to the table →');
-   const lp=labPanel(fa.lab,fa.log,g5=>{ok=g5;nb.disabled=!g5});return h('div',null,h('h3',null,'Run the experiment'),lp,h('div',{class:'row'},h('button',{class:'btn ghost',onclick:()=>{fa.stage--;route()}},'← Back'),nb))},
-  ()=>{const ks=Object.keys(fa.log).map(Number).filter(k=>fa.log[k].length>=3).sort((a,b)=>a-b);const rows=ks.map(k=>({x:k,reps:fa.log[k].slice(0,3)}));
-   const nb=h('button',{class:'btn',disabled:!fa.res.tableAll,onclick:()=>{fa.stage++;route()}},'Continue to the graph →');
-   const tb=tableBuilder(sc,rows,(res,all)=>{fa.res.table=res;fa.res.tableAll=all;nb.disabled=false});
-   fa.rows=rows;
-   return h('div',null,h('h3',null,'Build your results table'),h('p',{class:'mute'},'Your first 3 readings at each of your '+rows.length+' values are used. Give every column a heading with a unit and work out the means.'),tb.el,h('div',{class:'row'},h('button',{class:'btn ghost',onclick:()=>{fa.stage--;route()}},'← Back'),nb))},
-  ()=>{const rows=fa.rows||[];const pts=rows.map(r=>{const mn=meanOf(r.reps);return {x:xPlot(sc,r.x),y:+mn.toFixed(sc.dv.dp+1)}});
-   const nb=h('button',{class:'btn',disabled:!fa.res.graph,onclick:()=>{fa.stage++;route()}},'Continue →');
-   return h('div',null,h('h3',null,'Draw your graph'),h('p',{class:'mute'},'Means: '+rows.map(r=>'('+r.x+', '+meanOf(r.reps).toFixed(sc.dv.dp+1)+')').join('  ')),
-    graphTool({sc,lab:fa.lab,pts,onDone:(res,stt)=>{fa.res.graph=res;fa.res.gradFinal=stt.final;fa.res.finalPct=stt.res.finalPct;nb.disabled=false}}),
-    h('div',{class:'row'},h('button',{class:'btn ghost',onclick:()=>{fa.stage--;route()}},'← Back'),nb))},
+  sRun,sTbl(false),sGr,
   ()=>{const s=W.comparison.steps[1];return h('div',null,h('h3',null,'Compare with a second source'),h('div',{class:'ctx'},sc.source),writeStage('comp',[["Your comparison with the source","My graph shows…"],["Your reference for the source","Author, title, page or the full web address"]],s.hint,s.checks),next())},
   ()=>{const s=W.conclusion.steps[1];return h('div',null,h('h3',null,'Conclusion'),h('p',{class:'mute'},aimLine(sc)),writeStage('conc',[['Your conclusion','My results show…',3]],s.hint,s.checks),next())},
   ()=>{const s=W.evaluation.steps.find(x=>x.t==='write');return h('div',null,h('h3',null,'Evaluation'),h('p',{class:'mute'},fa.res.finalPct!=null?'Your calculated value was '+Math.round(fa.res.finalPct)+'% away from the value built into the experiment. Think about what could have caused that.':''),
    writeStage('eval',s.manual,s.hint,s.checks),next('Mark myself →'))},
-  ()=>selfMark(fa,sc)
- ];
- const SEC=[['aim','title'],['physics'],['procedure'],['table'],['table'],['graph'],['comparison'],['conclusion'],['evaluation'],[]];
+  sSel];
+ }else{
+  const pctInfo=()=>{const rows=fa.rows||[];const r=rows.map(x=>{const mn=meanOf(x.reps),ru=(Math.max(...x.reps)-Math.min(...x.reps))/x.reps.length;return {x:x.x,mn,pr:ru/mn*100,pd:readUnc(sc.dv.res)/mn*100,pi:readUnc(sc.iv.res)/x.x*100}});
+   const big=Math.max(...r.map(o=>Math.max(o.pr,o.pd,o.pi)));return {r,big}};
+  stg=[
+  ()=>{const a=wr(W.aim),t=wr(W.title);return h('div',null,h('h3',null,'Write your title and aim'),h('p',{class:'mute'},'Look at the experiment and its diagram above. No one will write these for you.'),
+   writeStage('title',[['Title','An investigation to determine…',2]],t.hint,t.checks),writeStage('aim',[['Aim','To determine…',2]],a.hint,a.checks),next())},
+  sPhys,
+  ()=>{const s=wr(W.approach);return h('div',null,h('h3',null,'Summary of the approach'),h('p',{class:'mute'},'3 to 4 sentences. Name the measuring instrument for each quantity.'),writeStage('proc',sc.proc.map(q=>[q,'1 or 2 sentences']),s.hint,s.checks),next())},
+  sRun,sTbl(true),sGr,
+  ()=>{const s=wr(W.analysis);const P=pctInfo();const box=h('div');
+   const sh=h('button',{class:'btn ghost',onclick:()=>{box.innerHTML='';box.append(h('div',{class:'ctx'},h('b',null,'Percentage uncertainties from your data. '),'The random and reading uncertainties are each divided by the mean (or value) and multiplied by 100. The overall uncertainty in your final value is the largest percentage uncertainty.'),
+     h('table',{class:'dt'},h('thead',null,h('tr',null,['Value of '+sc.iv.sym,'% random (mean '+sc.dv.sym+')','% reading ('+sc.dv.sym+')','% reading ('+sc.iv.sym+')'].map(x=>h('th',null,x)))),h('tbody',null,P.r.map(o=>h('tr',null,h('td',null,ivTxt(sc,o.x)),h('td',null,o.pr.toFixed(1)),h('td',null,o.pd.toFixed(1)),h('td',null,o.pi.toFixed(1)))))),
+     h('p',{class:'score'},'Largest percentage uncertainty: '+P.big.toFixed(1)+' %. '+(fa.res.gradFinal!=null?'Your final value was '+sig3(fa.res.gradFinal)+' '+sc.sim.final.unit+', so quote it as '+fmtUnc(fa.res.gradFinal,P.big)+' '+sc.sim.final.unit+'.':'')))}},'Show me the percentage uncertainties from my data');
+   return h('div',null,h('h3',null,'Analysis'),h('p',{class:'mute'},fa.res.gradFinal!=null?'From your graph you found '+sig3(fa.res.gradFinal)+' '+sc.sim.final.unit+'. Now show the calculation, the percentage uncertainties and what the result means.':'Use the gradient of your line.'),
+    writeStage('ana',[['Your analysis: show a sample calculation with units, your value with its uncertainty, and what it means','Since … the gradient is …, so …',5]],s.hint,s.checks),h('div',{class:'row'},sh),box,next())},
+  ()=>{const s=wr(W.source);return h('div',null,h('h3',null,'Second source and reference'),h('div',{class:'ctx'},sc.source),writeStage('comp',[["Your comparison with the source (use numbers from both)","My value was … and the source gives …"],["Your reference for the source","Author or organisation, title, year, date accessed"]],s.hint,s.checks),next())},
+  ()=>{const s=wr(W.conclusion);return h('div',null,h('h3',null,'Conclusion'),h('p',{class:'mute'},aimLine(sc)),writeStage('conc',[['Your conclusion (use ALL your data)','My results show…',4]],s.hint,s.checks),next())},
+  ()=>{const s=wr(W.evaluation);return h('div',null,h('h3',null,'Evaluation'),h('p',{class:'mute'},(fa.res.finalPct!=null?'Your calculated value was '+Math.round(fa.res.finalPct)+'% away from the value built into the experiment. ':'')+'Look at the diagram: where might a measurement you wrote down not match the real value?'),
+   writeStage('eval',s.manual,s.hint,s.checks),next('Mark myself →'))},
+  sSel];
+ }
+ const SEC=HI?[['aim','title'],['physics'],['approach'],[],['table','uncert'],['graph'],['analysis'],['source'],['conclusion'],['evaluation'],[]]:[['aim','title'],['physics'],['procedure'],['table'],['table'],['graph'],['comparison'],['conclusion'],['evaluation'],[]];
  const ins=crBox(CR.filter(x=>SEC[fa.stage].includes(x.sec)),'Before you start this stage: what the SQA course reports say',false);
  if(ins)body.append(ins);
  body.append(stg[fa.stage]());
 }
+/* value ± uncertainty, with the uncertainty to 1 significant figure and the value to the same decimal place */
+function fmtUnc(v,pc){const u=+(Math.abs(v)*pc/100).toPrecision(1);if(!u)return sig3(v);const dp=Math.max(0,-Math.floor(Math.log10(u)));return v.toFixed(dp)+' ± '+u.toFixed(dp)}
 function selfMark(fa,sc){
- const r=fa.res,t=fa.txt,tr=r.table||{},gr=r.graph||{};
+ const r=fa.res,t=fa.txt,tr=r.table||{},gr=r.graph||{},HI=CK==='higher';
+ const nGood=Object.keys(fa.log).filter(k=>fa.log[k].length>=3).length;
  const phys=r.physPts==null?0:(r.physPts>=5?3:r.physPts>=3?2:r.physPts>=1?1:0);
- const sugg={title:(t.title&&t.title[0]&&t.title[0].length>10)?1:0,aim:(t.aim&&/determin|verify/i.test(t.aim[0]||''))?1:0,phys,
-  m3a:(t.proc&&t.proc.join('').length>60)?1:0,m3b:Object.keys(fa.log).filter(k=>fa.log[k].length>=3).length>=5?1:0,m3c:tr.head?1:0,m3d:(tr.mean&&tr.calc&&tr.der!==false)?1:0,
+ let sugg,noAuto;
+ if(HI){
+  noAuto=['h8','h9'];
+  sugg={h1:(t.aim&&/determin|verify/i.test(t.aim[0]||''))?1:0,h2:phys,h3a:(t.proc&&t.proc.join('').length>80)?1:0,h3b:nGood>=5?1:0,h3c:(tr.head&&tr.mean&&tr.calc&&tr.der!==false)?1:0,
+   h3d:(t.comp&&(t.comp[0]||'').length>30)?1:0,h3e:(t.comp&&/(accessed|cited|p\.\s*\d)/i.test(t.comp[1]||'')&&(t.comp[1]||'').length>25)?1:0,
+   h4a:gr.scale?1:0,h4b:gr.labels?1:0,h4c:(gr.plot&&gr.line)?1:0,h5:(tr.unc&&tr.read&&tr.calcU)?2:((tr.unc||tr.read)?1:0),
+   h6:(r.gradFinal!=null&&t.ana&&/gradient/i.test(t.ana[0]||''))?1:0,h7:(t.conc&&/(proportional|linear|\d)/i.test(t.conc[0]||'')&&/(source|literature|data|handout|website)/i.test(t.conc[0]||''))?1:0};
+ }else{
+  noAuto=['m7','m8'];
+  sugg={title:(t.title&&t.title[0]&&t.title[0].length>10)?1:0,aim:(t.aim&&/determin|verify/i.test(t.aim[0]||''))?1:0,phys,
+  m3a:(t.proc&&t.proc.join('').length>60)?1:0,m3b:nGood>=5?1:0,m3c:tr.head?1:0,m3d:(tr.mean&&tr.calc&&tr.der!==false)?1:0,
   m3e:(t.comp&&(t.comp[0]||'').length>20)?1:0,m3f:(t.comp&&(t.comp[1]||'').length>8)?1:0,m4a:gr.axes?1:0,m4b:gr.scale?1:0,m4c:gr.labels?1:0,m4d:(gr.plot&&gr.line)?1:0,
   m5:(t.comp&&/same|differ|agree|similar/i.test(t.comp[0]||''))?1:0,m6:(t.conc&&/proportional/i.test(t.conc[0]||''))?1:0,m7:0,m8:0};
+ }
  const inputs={};const tot=h('span',{class:'score'});
  const upd=()=>{const n=MARKS.reduce((s,k)=>s+Math.min(k.marks,+inputs[k.id].value||0),0);tot.textContent=n+' / '+COURSES[CK].total;fa.score=n};
  const rows=MARKS.map(k=>{const sel=h('select',{onchange:upd},Array.from({length:k.marks+1},(_,v)=>h('option',{value:v},v)));
-  sel.value=Math.min(k.marks,k.id==='m7'||k.id==='m8'?0:(sugg[k.id]||0));inputs[k.id]=sel;
+  sel.value=Math.min(k.marks,noAuto.includes(k.id)?0:(sugg[k.id]||0));inputs[k.id]=sel;
   return h('div',{class:'mkrow'},h('div',{class:'grow'},h('b',null,k.code+' '),k.title,h('div',{class:'mute'},k.wants[0])),h('label',null,sel,' / '+k.marks))});
  setTimeout(upd,0);
  return h('div',null,h('h3',null,'Mark your practice report'),
-  h('p',{class:'mute'},'Be the marker. Some marks are filled in from what the checks found, but you must decide each one honestly: change any mark that you think is wrong. Marks 7 (evaluation) and 8 (report easy to follow) are for you to judge.'),
+  h('p',{class:'mute'},'Be the marker. Some marks are filled in from what the checks found, but you must decide each one honestly: change any mark that you think is wrong. '+(HI?'The evaluation (8) and a clear report with an informative title (9) are for you to judge. For the raw data mark (3b), you took readings at '+nGood+' values with at least 3 readings each: was that enough?':'Marks 7 (evaluation) and 8 (report easy to follow) are for you to judge.')),
   h('div',{class:'card'},h('b',null,'Worked-through results: '),'Your final answer from the graph was '+(r.gradFinal!=null?sig3(r.gradFinal)+' '+sc.sim.final.unit:'not completed')+'. The value built into the experiment was '+sig3(sc.sim.truth(fa.lab.p))+' '+sc.sim.final.unit+'.'),
   rows,h('div',{class:'row total'},'Your mark: ',tot),
-  h('div',{class:'row'},h('button',{class:'btn',onclick:()=>{S.attempts.push({d:new Date().toISOString().slice(0,10),sc:sc.id,score:fa.score});save();dlReport(fa,sc);alert('Saved to My progress. Your practice report has been downloaded.')}},'Save my mark and download my practice report'),
+  h('div',{class:'row'},h('button',{class:'btn',onclick:()=>{S.attempts.push({d:new Date().toISOString().slice(0,10),sc:sc.id,score:fa.score,c:CK});save();dlReport(fa,sc);alert('Saved to My progress. Your practice report has been downloaded.')}},'Save my mark and download my practice report'),
    h('button',{class:'btn ghost',onclick:()=>{FA=null;location.hash='#lab';route()}},'Try another experiment')));
 }
 function dlReport(fa,sc){
  const t=fa.txt,L=[];const j=k=>(t[k]||[]).join('\n');
- L.push('PRACTICE REPORT (virtual experiment: '+sc.name+')','','TITLE',j('title'),'','AIM',j('aim'),'','UNDERLYING PHYSICS',j('phys'),'','DESCRIPTION OF THE EXPERIMENT',j('proc'),'','RAW DATA ('+sc.iv.name+', '+sc.dv.name+')');
- Object.keys(fa.log).map(Number).sort((a,b)=>a-b).forEach(k=>L.push(sc.iv.sym+' = '+k+' '+sc.iv.unit+':  '+fa.log[k].join(', ')+' '+sc.dv.unit));
- L.push('','COMPARISON WITH A SOURCE',j('comp'),'','CONCLUSION',j('conc'),'','EVALUATION',j('eval'),'','Self-marked: '+fa.score+' / '+COURSES[CK].total);
+ L.push('PRACTICE REPORT (virtual experiment: '+sc.name+')','','TITLE',j('title'),'','AIM',j('aim'),'','UNDERLYING PHYSICS',j('phys'),'',CK==='higher'?'SUMMARY OF THE APPROACH':'DESCRIPTION OF THE EXPERIMENT',j('proc'),'','RAW DATA ('+sc.iv.name+', '+sc.dv.name+')');
+ Object.keys(fa.log).map(Number).sort((a,b)=>a-b).forEach(k=>L.push(sc.iv.sym+' = '+ivTxt(sc,k)+' '+sc.iv.unit+':  '+fa.log[k].join(', ')+' '+sc.dv.unit));
+ if(CK==='higher'&&t.ana)L.push('','ANALYSIS',j('ana'));
+ L.push('',CK==='higher'?'SECOND SOURCE, COMPARISON AND REFERENCE':'COMPARISON WITH A SOURCE',j('comp'),'','CONCLUSION',j('conc'),'','EVALUATION',j('eval'),'','Self-marked: '+fa.score+' / '+COURSES[CK].total);
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.join('\n')],{type:'text/plain'}));a.download='practice-report-'+sc.id+'.txt';document.body.appendChild(a);a.click();a.remove();
 }
 
@@ -1316,11 +2021,12 @@ function pProgress(m){
  const rated=MARKS.filter(k=>S.rate[k.id]);
  m.append(h('div',{class:'card'},h('h3',null,'Marks map ratings'),h('p',{class:'mute'},rated.length?rated.length+' of '+MARKS.length+' mark points rated; '+MARKS.filter(k=>S.rate[k.id]===3).length+' secure.':'You have not rated yourself yet.'),h('a',{class:'btn ghost',href:'#marks'},'Go to the marks map')));
  const at=h('div',{class:'card'},h('h3',null,'Full virtual assignments'));
- if(!S.attempts.length)at.append(h('p',{class:'mute'},'None yet.'));
- else at.append(h('table',{class:'dt'},h('thead',null,h('tr',null,h('th',null,'Date'),h('th',null,'Experiment'),h('th',null,'Self-marked'))),h('tbody',null,S.attempts.slice().reverse().map(a=>h('tr',null,h('td',null,a.d),h('td',null,SCEN[a.sc]?SCEN[a.sc].name:a.sc),h('td',null,a.score+' / '+COURSES[CK].total))))));
+ if(!S.attempts.filter(a=>(a.c||'n5')===CK).length)at.append(h('p',{class:'mute'},'None yet.'));
+ else at.append(h('table',{class:'dt'},h('thead',null,h('tr',null,h('th',null,'Date'),h('th',null,'Experiment'),h('th',null,'Self-marked'))),h('tbody',null,S.attempts.filter(a=>(a.c||'n5')===CK).reverse().map(a=>h('tr',null,h('td',null,a.d),h('td',null,SCEN[a.sc]?SCEN[a.sc].name:a.sc),h('td',null,a.score+' / '+COURSES[CK].total))))));
  m.append(at,h('div',{html:PIO.html()}));
 }
 route();
+
 
 </script>
 </body>
