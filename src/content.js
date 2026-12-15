@@ -1,6 +1,6 @@
 /* All the site's content lives here. Edit this file, then run: python3 build.py
    Sources: Luke's N5 Guide to Practical Work, Assignment check list, Prep/ evaluation + underlying-physics exemplar summaries,
-   Methods/ folder (ohms_law, specific_heat_capacity...), SQA N5 Physics assignment mark scheme.
+   Methods/ folder, SQA N5 Physics assignment mark scheme.
    CHECK: the mark allocation in MARKS below follows the SQA N5 assignment (20 marks); please confirm against your marking instructions. */
 
 const COURSES={
@@ -162,20 +162,20 @@ const MARKS=[
 const CR_SRC="SQA N5 Physics course reports (2025, with the same issues flagged in 2024 and 2026)";
 const CR=[
  {sec:'title',m:['m8'],t:"Most candidates get the title mark. Do not lose an easy mark with a vague title.",yr:'2025'},
- {sec:'aim',m:['aim'],t:"An aim that can be answered yes or no (for example 'To find out if voltage affects current in a resistor') is not acceptable at N5.",yr:'2024 2025 2026'},
+ {sec:'aim',m:['aim'],t:"An aim that can be answered yes or no (for example 'To find out if the mass of a trolley affects how far it slides') is not acceptable at N5.",yr:'2024 2025 2026'},
  {sec:'aim',m:['aim'],t:"Some aims were below N5 level, such as how mass affects weight, or how the height an object is dropped from affects the time to fall.",yr:'2025 2026'},
- {sec:'aim',m:['aim'],t:"The aim must match the experiment you actually did. 'To investigate Ohm's law' with a lamp does not. 'How mass affects acceleration' does not if you changed the pulling mass rather than the mass being accelerated.",yr:'2025 2026'},
+ {sec:'aim',m:['aim'],t:"The aim must match the experiment you actually did. 'To investigate Hooke's law' with an elastic band does not. 'How mass affects acceleration' does not if you changed the pulling mass rather than the mass being accelerated.",yr:'2025 2026'},
  {sec:'aim',m:['aim','m6'],t:"If your aim is a relationship between two quantities, you must establish that relationship (for example direct proportion or a linear relationship) in your conclusion to get the conclusion mark.",yr:'2025'},
  {sec:'physics',m:['phys'],t:"Few candidates get all 3 marks here. Many show only limited understanding. The marks go to candidates who relate the physics ideas to THEIR topic and explain them in depth.",yr:'2024 2025 2026'},
- {sec:'physics',m:['phys'],t:"Topics with physics above N5 (light-dependent resistors, thermistors, solar cells) made it hard to show understanding, and so did topics below N5 (the time taken for objects to fall). Some candidates copied word for word from their references.",yr:'2024 2025 2026'},
+ {sec:'physics',m:['phys'],t:"Topics with physics above N5 (LDRs, thermistors, solar cells) made it hard to show understanding, and so did topics below N5 (the time taken for objects to fall). Some candidates copied word for word from their references.",yr:'2024 2025 2026'},
  {sec:'procedure',m:['m3a'],t:"Many candidates wrote an overlong description that amounted to a full procedure. You need a brief description: at the very least, what you changed and what you measured. A few did not say either.",yr:'2025 2026'},
  {sec:'table',m:['m3b'],t:"Give the actual raw results, not just the averages, and make sure you took repeated readings. Both were missed by a few candidates.",yr:'2025 2026'},
- {sec:'table',m:['m3b'],t:"Include any data needed to check a value you calculate later, such as the mass of the material you heated in a specific heat capacity experiment.",yr:'2025'},
+ {sec:'table',m:['m3b'],t:"Include any data needed to check a value you calculate later, such as the mass of the ice that melted in a latent heat experiment.",yr:'2025'},
  {sec:'table',m:['m3b'],t:"Data from a computer simulation is not acceptable as experimental raw data. That is why the virtual experiments here are for practice only.",yr:'2025'},
  {sec:'table',m:['m3c'],t:"Make sure the heading over your data columns also covers the mean column, and that every column has a unit. A few candidates lost the mark for each.",yr:'2025 2026',at:'head'},
- {sec:'table',m:['m3c'],t:"Check the prefix on units. Current in tens or hundreds of amps rather than milliamps is an easy mistake to make in an Ohm's law experiment.",yr:'2025',at:'head'},
+ {sec:'table',m:['m3c'],t:"Check the prefix on units. A mass of 250 g written as 250 kg, or a length in millimetres written in metres, is an easy mistake to make.",yr:'2025',at:'head'},
  {sec:'table',m:['m3d'],t:"Round correctly and use a sensible number of significant figures. Simple copying errors cost marks, so check every calculation.",yr:'2025 2026',at:'mean'},
- {sec:'table',m:['m3d'],t:"If your aim involves a derived quantity (for example resistance from current and voltage), you must calculate its values. All the processed data counts, including gradients.",yr:'2025',at:'mean'},
+ {sec:'table',m:['m3d'],t:"If your aim involves a derived quantity (for example speed from distance and time), you must calculate its values. All the processed data counts, including gradients.",yr:'2025',at:'mean'},
  {sec:'table',m:['m3d'],t:"When you calculate a gradient, use two points on your line of best fit, not values from your data table.",yr:'2025 2026',at:'grad'},
  {sec:'graph',m:['m4a'],t:"Make a scatter graph. Some candidates joined their points with straight line segments, which is a line graph and does not get the mark.",yr:'2025 2026',at:'axes'},
  {sec:'graph',m:['m4b'],t:"Use a scale that is linear over the whole range and check no values are missed. Non-linear scales lose the scale mark and make it impossible to give the plotting mark too.",yr:'2025 2026',at:'scale'},
@@ -186,8 +186,8 @@ const CR=[
  {sec:'graph',m:['m4a'],t:"There are no marks for graphing data from a website, a book or a simulation: graph your own experimental data.",yr:'2025'},
  {sec:'comparison',m:['m3e'],t:"Find your own internet or book data to compare with yours. It must be comparable to your experimental data. Your teacher cannot give you data or point you to a source.",yr:'2025'},
  {sec:'comparison',m:['m3f'],t:"Give enough detail for someone else to find it: the full web address for a website, or the title, author, page number and edition number or ISBN for a book. Put the reference beside the data, or cite it clearly and reference it later.",yr:'2025 2026'},
- {sec:'comparison',m:['m5'],t:"Do not claim more than the sources show. 'Both sources show that pressure is directly proportional to temperature' loses the mark if one of them does not show that.",yr:'2025 2026'},
- {sec:'conclusion',m:['m6'],t:"When your aim is a relationship, say what the relationship is, for example 'for a fixed mass of gas at constant temperature, pressure is inversely proportional to volume'. Saying it 'worked' is not enough.",yr:'2025 2026'},
+ {sec:'comparison',m:['m5'],t:"Do not claim more than the sources show. 'Both sources show that stopping distance is directly proportional to speed' loses the mark if one of them does not show that.",yr:'2025 2026'},
+ {sec:'conclusion',m:['m6'],t:"When your aim is a relationship, say what the relationship is, for example 'for a fixed mass, acceleration is directly proportional to the unbalanced force'. Saying it 'worked' is not enough.",yr:'2025 2026'},
  {sec:'conclusion',m:['m6'],t:"Your conclusion must be supported by ALL the data in your report. If your results and the source disagree, say so, for example 'The internet value was 4180 but my experiment gave 5600'.",yr:'2025 2026'},
  {sec:'conclusion',m:['m6'],t:"If your aim was to find a value, mention the value from your source as well as the one you found.",yr:'2025'},
  {sec:'evaluation',m:['m7'],t:"Only some candidates identified a factor that would have had a significant effect. Many simply wrote 'repeat more' or 'take more data points' with no evidence in their results that it would help. Statements like these are unlikely to score.",yr:'2024 2025 2026'},
@@ -201,7 +201,7 @@ const crFor=f=>CR.filter(f);
 const SECTIONS=[
 {id:'title',name:'Title',icon:'🏷️',marks:'1 mark',blurb:'Write a title that says what the experiment is about, in as few words as possible.',
  steps:[
- {t:'mcq',q:"A student measures the pressure of a trapped gas as its volume is changed. Which is the best title?",opts:["Physics assignment","Gas experiment","An investigation of how the pressure of a gas depends on its volume","Pressure"],ans:2,why:"It names both quantities and tells you what was done. 'Physics assignment' and 'Gas experiment' say nothing about what was investigated, and 'Pressure' names only one quantity."},
+ {t:'mcq',q:"A student releases a trolley from different heights on a slope and measures how far it slides along a carpet. Which is the best title?",opts:["Physics assignment","Trolley experiment","An investigation of how the release height of a trolley affects its stopping distance","Stopping distance"],ans:2,why:"It names both quantities and tells you what was done. 'Physics assignment' and 'Gas experiment' say nothing about what was investigated, and 'Stopping distance' names only one quantity."},
  {t:'mcq',q:"Which title tells you the most about an experiment where a student hangs weights on a spring and measures how far it stretches?",opts:["Springs","An investigation to determine the relationship between the force applied to a spring and its extension","Hooke's law experiment, 2025","My results"],ans:1,why:"It names the two quantities (force and extension) and the object (a spring). 'Hooke's law experiment' sounds fine, but a reader who does not know Hooke's law learns nothing."},
  {t:'write',q:"Write a title for this experiment.",scen:['gas','lv','hooke'],boxes:[["Your title","e.g. An investigation of…"]],
   hint:(sc,tx)=>[{ok:sc.titleKw.every(g=>g.some(w=>tx.toLowerCase().includes(w))),m:'Names both quantities from the experiment'},{ok:tx.trim().split(/\s+/).length>=4&&tx.trim().split(/\s+/).length<=22,m:'Short but informative (about 4 to 20 words)'},{ok:!/^\s*(physics|assignment|experiment|my)\b/i.test(tx),m:"Not a vague label like 'Physics assignment'"}],
@@ -210,12 +210,12 @@ const SECTIONS=[
 {id:'aim',name:'Aim',icon:'🎯',marks:'1 mark',blurb:'Write an aim that says what you are trying to find out: a relationship or a value, not a yes/no question.',
  steps:[
  {t:'sort',q:"Would this aim score the mark? Decide, then read why.",labels:['Would score','Would not score'],items:[
-  {txt:"To determine the relationship between the voltage across a resistor and the current through it.",a:0,why:"States what is being determined and names both quantities."},
-  {txt:"To find out if voltage affects current in a resistor.",a:1,why:"Can be answered yes or no. At N5 your aim should be about a relationship between two quantities."},
-  {txt:"To determine the specific heat capacity of aluminium.",a:0,why:"Determining a value is a suitable aim."},
-  {txt:"To investigate Ohm's law. (The experiment used a filament lamp.)",a:1,why:"The aim does not match the experiment: a filament lamp does not obey Ohm's law, so the aim and the experiment disagree."},
+  {txt:"To determine the relationship between the unbalanced force on a trolley and its acceleration.",a:0,why:"States what is being determined and names both quantities."},
+  {txt:"To find out if the mass of a trolley affects how far it slides.",a:1,why:"Can be answered yes or no. At N5 your aim should be about a relationship between two quantities."},
+  {txt:"To determine the specific latent heat of fusion of ice.",a:0,why:"Determining a value is a suitable aim."},
+  {txt:"To investigate Hooke's law. (The experiment used an elastic band.)",a:1,why:"The aim does not match the experiment: an elastic band does not stretch in proportion to the force, so the aim and the experiment disagree."},
   {txt:"To find out how mass affects weight.",a:1,why:"Below N5 level. Weight = mass × gravitational field strength is covered before N5, so it is not a suitable investigation."},
-  {txt:"To verify the relationship between the pressure and volume of a fixed mass of gas at constant temperature.",a:0,why:"'Verify' is a suitable verb for testing a law, and it names the quantities and the conditions."},
+  {txt:"To verify that the total momentum of two trolleys is the same before and after a collision.",a:0,why:"'Verify' is a suitable verb for testing a law, and it names the quantity being tested."},
   {txt:"To see what happens when you stretch a spring.",a:1,why:"Too vague: which quantities, and what will you find out?"},
   {txt:"To determine how the extension of a spring depends on the force applied to it.",a:0,why:"Names the two quantities and the kind of finding (how one depends on the other)."}]},
  {t:'write',q:"Write an aim for this experiment. Your teacher would not write it for you, so do your own thinking.",scen:['gas','lv','hooke'],boxes:[["Your aim","To determine…"]],
@@ -241,14 +241,14 @@ const SECTIONS=[
  ]},
 {id:'table',name:'Tables and data',icon:'📋',marks:'3 marks (3b, 3c, 3d)',blurb:'Record raw data with repeats, give every column a heading with a unit, and calculate averages correctly.',
  steps:[
- {t:'mcq',q:"Which is the best heading for a column of current readings?",opts:["Current","Current (A)","Current in the circuit is 0.20 A","I"],ans:1,why:"A quantity and a unit in brackets, with the unit kept out of the cells. Every column needs this, including the repeats and the average."},
+ {t:'mcq',q:"Which is the best heading for a column of extension readings?",opts:["Extension","Extension (mm)","Extension of the spring is 25 mm","x"],ans:1,why:"A quantity and a unit in brackets, with the unit kept out of the cells. Every column needs this, including the repeats and the average."},
  {t:'mcq',q:"A student times a trolley with a stopwatch, then calculates speed. Which can go in the raw data table?",opts:["The speeds only","The times only","Neither: raw data is never allowed","Both, but not the stopwatch times"],ans:1,why:"You can only take in RAW data: the readings straight from your instruments. The speeds are calculated, so they show how you used the data, but the times are the raw data."},
  {t:'mcq',q:"What is the best way to get repeated readings?",opts:["Take the same reading three times in a row","Repeat the whole experiment three times, resetting everything each time","Take one reading and multiply by three","Only repeat the readings that look wrong"],ans:1,why:"Repeating the full experiment catches problems that taking the same reading three times in a row would hide."},
  {t:'table',q:"Practise building a results table. The raw readings are filled in: give each column a proper heading and work out the average (and any other calculated column).",practice:true}
  ]},
 {id:'graph',name:'Graphs',icon:'📈',marks:'4 marks (4a to 4d)',blurb:'Choose the axes, pick scales, label and plot points, draw a line of best fit and use its gradient.',
  steps:[
- {t:'mcq',q:"A student measures the pressure P and volume V of a gas and finds P gets smaller as V gets bigger. Which graph should they plot to test inverse proportion?",opts:["P against V","P against 1/V","V against P²","P against V, joined dot to dot"],ans:1,why:"If P is inversely proportional to V then P is directly proportional to 1/V, so P against 1/V is a straight line through the origin."},
+ {t:'mcq',q:"A student finds that the time taken to travel a fixed distance gets smaller as the speed gets bigger. Which graph should they plot to test inverse proportion?",opts:["t against v","t against 1/v","v against t²","t against v, joined dot to dot"],ans:1,why:"If t is inversely proportional to v then t is directly proportional to 1/v, so t against 1/v is a straight line through the origin."},
  {t:'mcq',q:"The points on your graph look as if they follow a straight line. What do you draw?",opts:["Join each point to the next with a ruler","A freehand wavy line through the points","A ruler line of best fit with about as many points above as below","A line from the first point to the last point"],ans:2,why:"The line of best fit is what you analyse, so it must balance the points. If the points curve, draw a smooth freehand curve instead."},
  {t:'mcq',q:"For a direct proportion, what should your line of best fit do?",opts:["Always start at the first point","Go through the origin","Go through every point","Be as steep as possible"],ans:1,why:"Direct proportion means that when one quantity is zero, so is the other, so the line passes through the origin. But only draw it there if your points support it: forcing a line through the origin when they do not loses the line mark."},
  {t:'graph',q:"Practise the whole graph: axes, scales, labels, plotting, line and gradient.",practice:true}
@@ -266,11 +266,11 @@ const SECTIONS=[
  ]},
 {id:'conclusion',name:'Conclusion',icon:'✅',marks:'1 mark',blurb:'State what you found out, answer your aim, and give the evidence from your data.',
  steps:[
- {t:'sort',q:"The aim was to determine the relationship between the voltage across a resistor and the current through it. The graph of current against voltage is a straight line through the origin. Would this conclusion score?",labels:['Would score','Would not score'],items:[
-  {txt:"My results show that the current is directly proportional to the voltage, because my graph of current against voltage is a straight line through the origin.",a:0,why:"States the relationship and gives evidence from the graph."},
-  {txt:"The current increases when the voltage increases.",a:1,why:"This is not specific enough: it could be many relationships. It does not say directly proportional and gives no evidence."},
-  {txt:"My experiment worked and I proved Ohm's law.",a:1,why:"No relationship is stated and there is no evidence from the data."},
-  {txt:"The gradient of my graph was 0.0045 A/V, so the resistance of the resistor was 220 Ω.",a:1,why:"The aim was a relationship, so the conclusion must state the relationship. A value alone would only be right for an aim that asked for a value."}]},
+ {t:'sort',q:"The aim was to determine the relationship between the unbalanced force on a trolley and its acceleration. The graph of acceleration against force is a straight line through the origin. Would this conclusion score?",labels:['Would score','Would not score'],items:[
+  {txt:"My results show that the acceleration is directly proportional to the unbalanced force, because my graph of acceleration against force is a straight line through the origin.",a:0,why:"States the relationship and gives evidence from the graph."},
+  {txt:"The acceleration increases when the force increases.",a:1,why:"This is not specific enough: it could be many relationships. It does not say directly proportional and gives no evidence."},
+  {txt:"My experiment worked and I proved Newton's second law.",a:1,why:"No relationship is stated and there is no evidence from the data."},
+  {txt:"The gradient of my graph was 0.5 m/s² per newton, so the mass of the trolley was 2.0 kg.",a:1,why:"The aim was a relationship, so the conclusion must state the relationship. A value alone would only be right for an aim that asked for a value."}]},
  {t:'write',q:"Write a conclusion for this experiment. Imagine your graph was a straight line through the origin (and, if the aim is a value, that the gradient gave you a value of your own).",scen:['gas','lv','hooke'],useRel:true,boxes:[["Your conclusion","My results show…"]],
   hint:(sc,tx)=>sc.aimType==='value'?[{ok:/\d/.test(tx)&&/J\s*\/?\s*kg|J kg/i.test(tx),m:'Gives the value you found with its unit'},{ok:/source|data book|databook|book|internet|textbook|published|accepted|2\.26/i.test(tx),m:'Mentions the value from the source as well as your own'},{ok:/because|since|graph|gradient|straight line|origin/i.test(tx),m:'Gives evidence from the data (the graph or gradient)'}]:[{ok:/proportional/i.test(tx),m:"States the relationship (uses 'proportional')"},{ok:/because|since|graph|straight line|origin/i.test(tx),m:'Gives evidence from the data'}],
   checks:["My conclusion answers my aim.","I stated the relationship (or the value) clearly.","I gave evidence: the shape of the graph, or the calculation."]}
