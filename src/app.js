@@ -389,3 +389,4 @@ function pProgress(m){
  m.append(at,h('div',{html:PIO.html()}));
 }
 route();
+initGlossary();

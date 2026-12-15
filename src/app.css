@@ -61,3 +61,8 @@ details.cr ul{margin:8px 0 2px}.cr .yr{color:var(--mute);font-size:.8rem;white-s
 .marker h4.lbl{font:700 12px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:#5b6577;margin:14px 0 4px}
 .marker ul.q{list-style:none;padding-left:0}.marker ul.q li{position:relative;padding-left:32px;margin:8px 0}
 .marker ul.q li:before{content:'?';position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#dff1ec;color:#1b6b57;font-weight:700;font-size:13px;text-align:center;line-height:22px}
+
+.gl{border-bottom:1.5px dotted #1b6b57;cursor:help;border-radius:2px}.gl:hover,.gl:focus{background:#e6f4ef;outline:none}
+#gltip{position:fixed;z-index:1000;max-width:320px;background:#fff;border:1px solid #9fb8c0;border-left:4px solid #1b6b57;border-radius:8px;padding:10px 12px;box-shadow:0 6px 20px rgba(20,40,60,.2);font-size:14px;line-height:1.45;color:#14282C;pointer-events:none}
+#gltip[hidden]{display:none}#gltip b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#1b6b57;margin-bottom:3px}
+#gltip p{margin:3px 0}#gltip .ex{color:#46596a}#gltip .exl{font-weight:700}

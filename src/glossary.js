@@ -1,0 +1,82 @@
+/* Hover (or tap, or tab to) a key word to see a working definition and an example. Words are found in the page text after each
+   screen is drawn; the first time a word appears in each box it gets a dotted underline. Examples avoid the experiments students
+   are offered for their own assignments. */
+const GLOSSARY=[
+ {t:'factor',re:'a factors?|factors?|factor that',d:'Something about the experiment that could change your results, apart from the thing you are testing. A good factor is specific to your experiment, and you can say what it did to your results.',e:'A trolley rolls on a carpet: the carpet is a factor, because its roughness changes the friction and so the stopping distance. “Human error” is not a factor.'},
+ {t:'reliability',re:'reliab(?:le|ility)',d:'How close repeated measurements are to each other. Results are reliable if you get nearly the same value each time you repeat.',e:'Three drops of a ball give bounce heights of 41 cm, 42 cm and 41 cm: reliable. 30 cm, 41 cm and 52 cm: not reliable.'},
+ {t:'accuracy',re:'accura(?:te|cy)',d:'How close a measurement is to the true (or accepted) value.',e:'Water boils at 100 °C. A thermometer that reads 96 °C is not accurate, even if it always reads 96.'},
+ {t:'precision',re:'precis(?:e|ion)',d:'How finely an instrument can measure: more decimal places, or smaller divisions, mean more precision.',e:'A stopwatch reading 2.37 s is more precise than a clock reading 2 s.'},
+ {t:'independent variable',re:'independent variables?',d:'The quantity you choose and change on purpose. It usually goes on the x-axis.',e:'Releasing a trolley from different heights: the height is the independent variable.'},
+ {t:'dependent variable',re:'dependent variables?',d:'The quantity you measure because it changes when you change the independent variable. It usually goes on the y-axis.',e:'Releasing a trolley from different heights: the speed at the bottom is the dependent variable.'},
+ {t:'control variable',re:'control variables?|controlled variables?',d:'A quantity you keep the same, so that it cannot affect the result.',e:'Using the same ramp, the same trolley and the same release method every time.'},
+ {t:'raw data',re:'raw (?:data|readings?|results?)',d:'The readings exactly as you read them from the instrument, before any calculation.',e:'The time on the stopwatch for each run is raw data. The mean of three runs is not.'},
+ {t:'mean',re:'mean values?|the mean|mean of|averages?|the means',d:'The sum of the readings divided by how many readings there are.',e:'3.1 s, 3.0 s and 3.2 s: (3.1 + 3.0 + 3.2) ÷ 3 = 3.1 s.'},
+ {t:'derived value',re:'derived (?:values?|quantit(?:y|ies))',d:'A value you work out from your measurements, for example to make a straight-line graph.',e:'Measuring the distance d and plotting 1 ÷ d: the 1 ÷ d column is a derived value.'},
+ {t:'repeat',re:'repeats?|repeated|repeating',d:'Doing the whole measurement again, not just reading the same thing twice. Repeats let you spot a rogue result and find a mean.',e:'Releasing the ball three separate times from 40 cm and measuring each bounce.'},
+ {t:'anomalous result',re:'anomal(?:y|ous)(?: results?| values?| readings?)?|outliers?|rogue (?:results?|values?|readings?)',d:'A result that does not fit the pattern of the others, often because of a mistake.',e:'Bounce heights of 41, 42 and 63 cm: the 63 cm is anomalous.'},
+ {t:'scatter graph',re:'scatter graphs?',d:'A graph where each pair of values is plotted as a small cross, and the points are not joined up. A line of best fit is drawn through them.',e:'Plotting stopping distance against release height as separate small crosses.'},
+ {t:'line of best fit',re:'lines? of best fit|best[- ]fit lines?',d:'A smooth line (straight if the points look straight) that follows the trend of the points, with about as many points above it as below. It does not join the dots.',e:'Six points rising steadily: lay a ruler so that three are above the ruler and three below, and draw along it.'},
+ {t:'gradient',re:'gradients?',d:'How steep a line is: the rise divided by the run, measured with a large triangle on the line of best fit (not using points from your table).',e:'A line rising 6.0 cm over a run of 2.0 N has a gradient of 3.0 cm per N.'},
+ {t:'directly proportional',re:'directly proportional|direct proportion',d:'When one quantity doubles the other doubles. The graph is a straight line through the origin.',e:'A spring that stretches 2 cm for 1 N and 4 cm for 2 N.'},
+ {t:'inversely proportional',re:'inversely proportional|inverse proportion',d:'When one quantity doubles the other halves. A graph of one against 1 ÷ the other is a straight line through the origin.',e:'Doubling the speed halves the time to cover the same distance.'},
+ {t:'linear relationship',re:'linear relationships?',d:'The graph is a straight line, but it need not pass through the origin.',e:'A graph of length against temperature that is straight but starts above zero.'},
+ {t:'scale reading uncertainty',re:'scale reading uncertaint(?:y|ies)|reading uncertaint(?:y|ies)',d:'How much a single reading could be out because of the instrument’s scale. For an analogue scale it is half the smallest division. For a digital display it is the smallest digit.',e:'A metre stick marked in mm: reading uncertainty ± 0.5 mm. A digital timer showing 0.01 s: ± 0.01 s.'},
+ {t:'random uncertainty',re:'random uncertaint(?:y|ies)',d:'The spread in repeated readings: (maximum − minimum) ÷ number of readings.',e:'Readings of 10, 12 and 11 cm: (12 − 10) ÷ 3 = 0.67 cm.'},
+ {t:'absolute uncertainty',re:'absolute uncertaint(?:y|ies)',d:'The uncertainty written with the same unit as the quantity, with ± in front.',e:'A length of 25.0 ± 0.5 cm: the absolute uncertainty is 0.5 cm.'},
+ {t:'percentage uncertainty',re:'percentage uncertaint(?:y|ies)',d:'The uncertainty as a percentage of the value: (uncertainty ÷ value) × 100.',e:'0.5 cm in 25.0 cm is (0.5 ÷ 25.0) × 100 = 2 %.'},
+ {t:'systematic error',re:'systematic (?:errors?|offsets?)|zero errors?|offsets?',d:'A mistake that pushes every reading the same way, so repeating does not remove it.',e:'A balance that reads 5 g with nothing on it makes every mass 5 g too big.'},
+ {t:'underlying physics',re:'underlying physics',d:'The physics ideas, relationships and explanations that lie behind your experiment, in your own words.',e:'For a spring: Hooke’s law, what the symbols mean, why the extension is proportional to the force, and what the graph should look like.'},
+ {t:'evaluative statement',re:'evaluative statements?',d:'A statement that judges your investigation: what affected your results and why, backed by evidence.',e:'“The ruler was read from above, so the heights were too large. Reading at eye level would stop this.”'},
+ {t:'justification',re:'justif(?:y|ied|ication)',d:'The reason that backs up a statement, using evidence from your own results or method.',e:'“…because the three repeats at 40 cm differed by 6 cm.”'},
+ {t:'citation',re:'cit(?:e|ation|ations|ed)',d:'A mark in the text, such as [1], that shows where a fact or a piece of data came from.',e:'“The accepted value is 3.0 × 10⁸ m s⁻¹ [1].”'},
+ {t:'reference',re:'references?',d:'The full details of a source, listed at the end, so that someone else can find it. A website needs the full page address and the date accessed.',e:'[1] https://www.example.org/physics/page (accessed 14 January 2027).'},
+ {t:'source',re:'(?:second|internet|literature) sources?|sources? data',d:'A book, journal or web page that gives data or information for your investigation.',e:'A data table from a textbook that you can compare with your own results.'},
+ {t:'aim',re:'aims?',d:'A statement of the purpose of your investigation: what you are trying to find out.',e:'“To determine the relationship between the release height of a trolley and its stopping distance.”'},
+ {t:'conclusion',re:'conclusions?',d:'What you found out, answering your aim, and supported by all the data in your report.',e:'“The graph is a straight line through the origin, so stopping distance is directly proportional to release height.”'},
+ {t:'scale (graph)',re:'(?:suitable |graph )scales?|scales? (?:on|for) the (?:axes|axis)',d:'The numbers marked along each axis. It should be even, easy to read and use most of the paper.',e:'Points up to 47 cm: use an axis up to 50 cm in steps of 5 cm, not 0 to 100.'},
+ {t:'anomalous',re:'zzz-never-matches',d:'',e:''}
+].filter(g=>g.d);
+const GL_RE=GLOSSARY.map((g,i)=>({i,re:new RegExp('\\b(?:'+g.re+')\\b','i')}));
+function glossify(root){
+ const SKIP='button,textarea,input,select,svg,script,style,.gl,.opt,a,[contenteditable],h1,h2,.badge,.pill,.mk,.marks,#gltip,summary';
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
+  if(!n.nodeValue.trim()||n.parentElement.closest(SKIP))return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT}});
+ const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ const used=new WeakMap();
+ const blockOf=n=>n.parentElement.closest('.step,.card,details.markcard,.tile')||root;
+ nodes.forEach(n=>{
+  const blk=blockOf(n);let set=used.get(blk);if(!set){set=new Set([...blk.querySelectorAll('.gl')].map(x=>+x.dataset.g));used.set(blk,set)}
+  let txt=n.nodeValue;
+  while(true){
+   let best=null;
+   for(const g of GL_RE){if(set.has(g.i))continue;const m=g.re.exec(txt);if(m&&(!best||m.index<best.m.index||m.index===best.m.index&&m[0].length>best.m[0].length))best={g,m}}
+   if(!best)break;
+   const {g,m}=best;set.add(g.i);
+   const before=txt.slice(0,m.index),after=txt.slice(m.index+m[0].length);
+   const span=document.createElement('span');span.className='gl';span.tabIndex=0;span.dataset.g=g.i;span.textContent=m[0];
+   const par=n.parentNode;par.insertBefore(document.createTextNode(before),n);par.insertBefore(span,n);
+   n.nodeValue=after;txt=after;
+  }
+ });
+}
+function initGlossary(){
+ const view=document.getElementById('view');let tip=document.getElementById('gltip');
+ if(!tip){tip=document.createElement('div');tip.id='gltip';tip.setAttribute('role','tooltip');tip.hidden=true;document.body.append(tip)}
+ const show=el=>{const g=GLOSSARY[+el.dataset.g];tip.innerHTML='';
+  const b=document.createElement('b');b.textContent=g.t;const d=document.createElement('p');d.textContent=g.d;const e=document.createElement('p');e.className='ex';
+  const l=document.createElement('span');l.textContent='Example: ';l.className='exl';e.append(l,document.createTextNode(g.e));tip.append(b,d,e);
+  tip.hidden=false;const r=el.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;
+  let x=Math.min(Math.max(8,r.left),window.innerWidth-tw-8),y=r.bottom+6;if(y+th>window.innerHeight-8)y=Math.max(8,r.top-th-6);
+  tip.style.left=x+'px';tip.style.top=y+'px';tip.dataset.for=el.dataset.g;el.setAttribute('aria-describedby','gltip')};
+ const hide=()=>{tip.hidden=true;document.querySelectorAll('.gl[aria-describedby]').forEach(x=>x.removeAttribute('aria-describedby'))};
+ document.addEventListener('mouseover',ev=>{const el=ev.target.closest&&ev.target.closest('.gl');if(el)show(el);else if(!ev.target.closest('#gltip')&&!tip.hidden&&document.activeElement.className!=='gl')hide()});
+ document.addEventListener('focusin',ev=>{const el=ev.target.closest&&ev.target.closest('.gl');if(el)show(el)});
+ document.addEventListener('focusout',ev=>{if(ev.target.closest&&ev.target.closest('.gl'))hide()});
+ document.addEventListener('click',ev=>{const el=ev.target.closest&&ev.target.closest('.gl');if(el){ev.preventDefault();tip.hidden&&tip.dataset.for===el.dataset.g?show(el):show(el)}else if(!ev.target.closest('#gltip'))hide()});
+ document.addEventListener('keydown',ev=>{if(ev.key==='Escape')hide()});
+ window.addEventListener('scroll',hide,{passive:true});
+ let busy=false,timer=null;
+ const run=()=>{busy=true;try{glossify(view)}finally{busy=false}};
+ new MutationObserver(()=>{if(busy)return;clearTimeout(timer);timer=setTimeout(run,60)}).observe(view,{childList:true,subtree:true,characterData:false});
+ run();
+}
