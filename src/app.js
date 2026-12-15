@@ -7,9 +7,10 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let CK=(new URLSearchParams(location.search).get('course'))||(function(){try{return localStorage.getItem('assignmentHelper.course')}catch(e){return null}})()||'n5';
 if(!COURSES[CK])CK='n5';
 const DATA={n5:{SCEN,MARKS,SECTIONS,CR,CR_SRC,EVAL_BANK,EVAL_MARK,EVAL_FIND,PHYS_BANK,PHYS_MARK,PHYS_POINTS},higher:HDATA};
+DATA.s3=Object.assign({},DATA.n5,S3DATA);
 function useCourse(k){({SCEN,MARKS,SECTIONS,CR,CR_SRC,EVAL_BANK,EVAL_MARK,EVAL_FIND,PHYS_BANK,PHYS_MARK,PHYS_POINTS}=DATA[k])}
 useCourse(CK);
-const dk=(s,i)=>(CK==='higher'?'h_':'')+s.id+':'+i;
+const dk=(s,i)=>(CK==='higher'?'h_':CK==='s3'?'s3_':'')+s.id+':'+i;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const TABS=[['start','Start here'],['marks','Marks map'],['practice','Practise a section'],['lab','Full virtual assignment'],['progress','My progress']];
@@ -71,6 +72,7 @@ function pStartH(m){
 }
 function pStart(m){
  if(CK==='higher')return pStartH(m);
+ if(CK==='s3')return pStartS3(m);
  m.append(
  h('div',{class:'card hero'},h('h2',null,'Physics Assignment Helper'),
   h('p',null,'Practise each part of the assignment write-up on made-up experiments, then try a full practice assignment using a virtual experiment. All of it is for practice before your real assignment.')),
@@ -100,6 +102,28 @@ function pStart(m){
   tile('#marks','🗺️','Marks map','See what each of the '+COURSES[CK].total+' marks is for, and rate yourself on each one.'),
   tile('#practice','✍️','Practise a section','Title, aim, physics, description, tables, graphs, comparing, conclusion and evaluation, with scaffolds that guide you step by step.'),
   tile('#lab','🧪','Full virtual assignment','Run a virtual experiment, then write up the whole report in stages, and mark yourself out of '+COURSES[CK].total+'.'),
+  tile('#progress','💾','My progress','See what you have done, and save or move your progress between devices.')));
+}
+function pStartS3(m){
+ m.append(
+ h('div',{class:'card hero'},h('h2',null,'S3 Physics Practical Helper'),
+  h('p',null,'Practise the parts of a physics experiment write-up: a title, an aim, variables, tables, graphs, a conclusion and an evaluation. Then try a whole practice experiment on a virtual experiment.')),
+ h('div',{class:'card warn'},h('h3',null,'Use this to practise'),
+  h('ul',{class:'pr'},
+   h('li',null,'Your own practical work and your own write-up are your own: your teacher is there to help you learn how, and the real results must come from your own experiment.'),
+   h('li',null,'Data from the virtual experiments is made up and is for practice only.'))),
+ h('div',{class:'card'},h('h3',null,'The steps of every physics investigation'),
+  h('ol',{class:'pr'},
+   h('li',null,h('b',null,'Aim: '),'write down what you are trying to find out.'),
+   h('li',null,h('b',null,'Method: '),'name what you change (independent variable), what you measure (dependent variable) and what you keep the same (control variables).'),
+   h('li',null,h('b',null,'Results: '),'measure two variables at least 5 times, repeat each measurement and put the data in a table with the average.'),
+   h('li',null,h('b',null,'Graph: '),'plot your averages and draw a line of best fit, then use it to find what you need.'),
+   h('li',null,h('b',null,'Conclusion: '),'state clearly what you found out.'),
+   h('li',null,h('b',null,'Evaluation: '),'say what affected the accuracy of your measurements, and how you could reduce its effect.'))),
+ h('div',{class:'hub'},
+  tile('#marks','🗺️','Marks map','See what each of the '+COURSES[CK].total+' marks is for and rate yourself on each one.'),
+  tile('#practice','✍️','Practise a section','Title, aim, variables, method, tables, graphs, conclusion and evaluation, with scaffolds that guide you step by step.'),
+  tile('#lab','🧪','Full virtual practice','Run a virtual experiment, write up the whole report in stages, and mark yourself out of '+COURSES[CK].total+'.'),
   tile('#progress','💾','My progress','See what you have done, and save or move your progress between devices.')));
 }
 function tile(href,ic,t,p){return h('a',{class:'tile',href},h('div',{class:'ic','aria-hidden':'true'},ic),h('h2',null,t),h('p',null,p),h('span',{class:'go'},'Open →'))}
@@ -251,8 +275,8 @@ function pLab(m){
   const g=h('div',{class:'hub'});
   Object.values(SCEN).forEach(sc=>g.append(h('button',{class:'tile',onclick:()=>{FA={sc,seed:Math.floor(Math.random()*1e9),stage:0,txt:{},log:{},res:{},marks:{}};FA.lab=newLab(sc,FA.seed);route()}},h('h2',null,sc.name),h('p',null,sc.ctx),h('span',{class:'go'},'Start →'))));
   m.append(g);return}
- const fa=FA,sc=fa.sc,HI=CK==='higher';
- const ST=HI?['Title and aim','Underlying physics','Summary of the approach','Run the experiment','Table and uncertainties','Graph','Analysis','Second source','Conclusion','Evaluation','Mark yourself']
+ const fa=FA,sc=fa.sc,HI=CK==='higher',S3=CK==='s3';
+ const ST=S3?['Title and aim','Method and variables','Run the experiment','Table','Graph','Conclusion','Evaluation','Mark yourself']:HI?['Title and aim','Underlying physics','Summary of the approach','Run the experiment','Table and uncertainties','Graph','Analysis','Second source','Conclusion','Evaluation','Mark yourself']
   :['Aim and title','Underlying physics','Description','Run the experiment','Table','Graph','Compare with a source','Conclusion','Evaluation','Mark yourself'];
  m.append(h('div',{class:'card'},h('div',{class:'row'},h('h2',null,'Full virtual assignment: '+sc.name),h('button',{class:'btn ghost sm',onclick:()=>{if(confirm('Leave this practice? Your work in it will be lost.')){FA=null;route()}}},'Leave this practice')),
   h('div',{class:'stepper'},ST.map((t,i)=>h('span',{class:'sp '+(i===fa.stage?'cur':i<fa.stage?'ok':''),title:t},(i+1)+'. '+t))),
@@ -294,7 +318,16 @@ function pLab(m){
     h('div',{class:'row'},back(),nb))};
  const sSel=()=>selfMark(fa,sc);
  let stg;
- if(!HI){
+ if(S3){
+  stg=[
+  ()=>{const a=wr(W.aim),t=wr(W.title);return h('div',null,h('h3',null,'Write your title and aim'),h('p',{class:'mute'},'Look at the experiment above. No one will write these for you.'),
+   writeStage('title',[['Title','An investigation of…',2]],t.hint,t.checks),writeStage('aim',[['Aim','To determine…',2]],a.hint,a.checks),next())},
+  ()=>{const v=wr(W.variables),p=wr(W.procedure);return h('div',null,h('h3',null,'Method and variables'),writeStage('vars',v.boxes,v.hint,v.checks),h('p',{class:'mute'},'Now describe the experiment in 3 to 4 sentences.'),writeStage('proc',sc.proc.map(q=>[q,'1 or 2 sentences']),p.hint,p.checks),next())},
+  sRun,sTbl(false),sGr,
+  ()=>{const s=wr(W.conclusion);return h('div',null,h('h3',null,'Conclusion'),h('p',{class:'mute'},aimLine(sc)),writeStage('conc',[['Your conclusion','My results show…',3]],s.hint,s.checks),next())},
+  ()=>{const s=wr(W.evaluation);return h('div',null,h('h3',null,'Evaluation'),h('p',{class:'mute'},fa.res.finalPct!=null?'Your calculated value was '+Math.round(fa.res.finalPct)+'% away from the value built into the experiment. Think about what could have caused that.':''),writeStage('eval',s.manual,s.hint,s.checks),next('Mark myself →'))},
+  sSel];
+ }else if(!HI){
   stg=[
   ()=>{const a=wr(W.aim),t=wr(W.title);return h('div',null,h('h3',null,'Write your title and aim'),h('p',{class:'mute'},'Look at the experiment above. No one will write these for you.'),
    writeStage('title',[['Title','An investigation of…',2]],t.hint,t.checks),writeStage('aim',[['Aim','To determine…',2]],a.hint,a.checks),next())},
@@ -327,7 +360,7 @@ function pLab(m){
    writeStage('eval',s.manual,s.hint,s.checks),next('Mark myself →'))},
   sSel];
  }
- const SEC=HI?[['aim','title'],['physics'],['approach'],[],['table','uncert'],['graph'],['analysis'],['source'],['conclusion'],['evaluation'],[]]:[['aim','title'],['physics'],['procedure'],['table'],['table'],['graph'],['comparison'],['conclusion'],['evaluation'],[]];
+ const SEC=S3?[['aim','title'],['procedure'],[],['table'],['graph'],['conclusion'],['evaluation'],[]]:HI?[['aim','title'],['physics'],['approach'],[],['table','uncert'],['graph'],['analysis'],['source'],['conclusion'],['evaluation'],[]]:[['aim','title'],['physics'],['procedure'],['table'],['table'],['graph'],['comparison'],['conclusion'],['evaluation'],[]];
  const ins=crBox(CR.filter(x=>SEC[fa.stage].includes(x.sec)),'Before you start this stage: what the SQA course reports say',false);
  if(ins)body.append(ins);
  body.append(stg[fa.stage]());
@@ -345,6 +378,9 @@ function selfMark(fa,sc){
    h3d:(t.comp&&(t.comp[0]||'').length>30)?1:0,h3e:(t.comp&&/(accessed|cited|p\.\s*\d)/i.test(t.comp[1]||'')&&(t.comp[1]||'').length>25)?1:0,
    h4a:gr.scale?1:0,h4b:gr.labels?1:0,h4c:(gr.plot&&gr.line)?1:0,h5:(tr.unc&&tr.read&&tr.calcU)?2:((tr.unc||tr.read)?1:0),
    h6:(r.gradFinal!=null&&t.ana&&/gradient/i.test(t.ana[0]||''))?1:0,h7:(t.conc&&/(proportional|linear|\d)/i.test(t.conc[0]||'')&&/(source|literature|data|handout|website)/i.test(t.conc[0]||''))?1:0};
+ }else if(CK==='s3'){
+  noAuto=['s11'];
+  sugg={s1:(t.title&&t.title[0]&&t.title[0].length>10)?1:0,s2:(t.aim&&/determin|verify/i.test(t.aim[0]||''))?1:0,s3:((t.proc||[]).join('').length>60&&(t.vars||[]).join('').length>20)?1:0,s4:nGood>=5?1:0,s5:tr.head?1:0,s6:(tr.mean&&tr.calc)?1:0,s7:(gr.scale&&gr.labels)?1:0,s8:(gr.plot&&gr.line)?1:0,s9:r.gradFinal!=null?1:0,s10:(t.conc&&/proportional|relationship|directly/i.test(t.conc[0]||''))?1:0,s11:0};
  }else{
   noAuto=['m7','m8'];
   sugg={title:(t.title&&t.title[0]&&t.title[0].length>10)?1:0,aim:(t.aim&&/determin|verify/i.test(t.aim[0]||''))?1:0,phys,
@@ -359,7 +395,7 @@ function selfMark(fa,sc){
   return h('div',{class:'mkrow'},h('div',{class:'grow'},h('b',null,k.code+' '),k.title,h('div',{class:'mute'},k.wants[0])),h('label',null,sel,' / '+k.marks))});
  setTimeout(upd,0);
  return h('div',null,h('h3',null,'Mark your practice report'),
-  h('p',{class:'mute'},'Be the marker. Some marks are filled in from what the checks found, but you must decide each one honestly: change any mark that you think is wrong. '+(HI?'The evaluation (8) and a clear report with an informative title (9) are for you to judge. For the raw data mark (3b), you took readings at '+nGood+' values with at least 3 readings each: was that enough?':'Marks 7 (evaluation) and 8 (report easy to follow) are for you to judge.')),
+  h('p',{class:'mute'},'Be the marker. Some marks are filled in from what the checks found, but you must decide each one honestly: change any mark that you think is wrong. '+(CK==='s3'?'Mark 11 (evaluation) is for you to judge. For the raw data mark (4), you took readings at '+nGood+' values with at least 3 readings each: was that enough?':HI?'The evaluation (8) and a clear report with an informative title (9) are for you to judge. For the raw data mark (3b), you took readings at '+nGood+' values with at least 3 readings each: was that enough?':'Marks 7 (evaluation) and 8 (report easy to follow) are for you to judge.')),
   h('div',{class:'card'},h('b',null,'Worked-through results: '),'Your final answer from the graph was '+(r.gradFinal!=null?sig3(r.gradFinal)+' '+sc.sim.final.unit:'not completed')+'. The value built into the experiment was '+sig3(sc.sim.truth(fa.lab.p))+' '+sc.sim.final.unit+'.'),
   rows,h('div',{class:'row total'},'Your mark: ',tot),
   h('div',{class:'row'},h('button',{class:'btn',onclick:()=>{S.attempts.push({d:new Date().toISOString().slice(0,10),sc:sc.id,score:fa.score,c:CK});save();dlReport(fa,sc);alert('Saved to My progress. Your practice report has been downloaded.')}},'Save my mark and download my practice report'),
@@ -367,10 +403,11 @@ function selfMark(fa,sc){
 }
 function dlReport(fa,sc){
  const t=fa.txt,L=[];const j=k=>(t[k]||[]).join('\n');
- L.push('PRACTICE REPORT (virtual experiment: '+sc.name+')','','TITLE',j('title'),'','AIM',j('aim'),'','UNDERLYING PHYSICS',j('phys'),'',CK==='higher'?'SUMMARY OF THE APPROACH':'DESCRIPTION OF THE EXPERIMENT',j('proc'),'','RAW DATA ('+sc.iv.name+', '+sc.dv.name+')');
+ L.push('PRACTICE REPORT (virtual experiment: '+sc.name+')','','TITLE',j('title'),'','AIM',j('aim'),'',CK==='s3'?'VARIABLES':'UNDERLYING PHYSICS',CK==='s3'?j('vars'):j('phys'),'',CK==='higher'?'SUMMARY OF THE APPROACH':'DESCRIPTION OF THE EXPERIMENT',j('proc'),'','RAW DATA ('+sc.iv.name+', '+sc.dv.name+')');
  Object.keys(fa.log).map(Number).sort((a,b)=>a-b).forEach(k=>L.push(sc.iv.sym+' = '+ivTxt(sc,k)+' '+sc.iv.unit+':  '+fa.log[k].join(', ')+' '+sc.dv.unit));
  if(CK==='higher'&&t.ana)L.push('','ANALYSIS',j('ana'));
- L.push('',CK==='higher'?'SECOND SOURCE, COMPARISON AND REFERENCE':'COMPARISON WITH A SOURCE',j('comp'),'','CONCLUSION',j('conc'),'','EVALUATION',j('eval'),'','Self-marked: '+fa.score+' / '+COURSES[CK].total);
+ if(CK!=='s3')L.push('',CK==='higher'?'SECOND SOURCE, COMPARISON AND REFERENCE':'COMPARISON WITH A SOURCE',j('comp'));
+ L.push('','CONCLUSION',j('conc'),'','EVALUATION',j('eval'),'','Self-marked: '+fa.score+' / '+COURSES[CK].total);
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.join('\n')],{type:'text/plain'}));a.download='practice-report-'+sc.id+'.txt';document.body.appendChild(a);a.click();a.remove();
 }
 

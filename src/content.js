@@ -5,7 +5,8 @@
 
 const COURSES={
  n5:{name:'National 5 Physics',short:'National 5',ready:true,total:20,scaled:28,time:'1 hour 30 minutes'},
- higher:{name:'Higher Physics',short:'Higher',ready:true,total:20,scaled:33,time:'2 hours',H:true}
+ higher:{name:'Higher Physics',short:'Higher',ready:true,total:20,scaled:33,time:'2 hours',H:true},
+ s3:{name:'S3 Physics',short:'S3',ready:true,total:12,scaled:null,time:null,S3:true}
 };
 
 /* ---------- Practice experiments. Each one is used for the section practice AND the virtual lab. ---------- */

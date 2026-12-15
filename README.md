@@ -14,3 +14,7 @@ The virtual lab never tells students how many readings to take.
 
 Structure inspired by Kwantum's assignment helpers; all content and code written for this site.
 Live at https://mc-dermott.github.io/assignment-helper/ (GitHub Pages, main branch).
+
+## S3 version
+
+`src/content_s3.js` holds a simplified S3 course (title, aim, variables, method, tables, graphs, conclusion, evaluation; 12 practice marks that are our own allocation, as S3 has no SQA marks). Experiments: spring (force and extension), toy car (distance and time) and bouncing ball. It reuses the N5 sections and tools, so edits to those flow through to S3.

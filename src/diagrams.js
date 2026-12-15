@@ -24,6 +24,19 @@ const DIAGS={
   '<rect x="330" y="40" width="14" height="170" fill="#fff"/>'+[0,1,2,3,4,5,6,7,8].map(i=>'<path d="M330 '+(48+i*20)+' h8"/>').join('')+tx(395,52,'metre stick','start')+
   '<path d="M258 142 H330" stroke="#c0392b" stroke-dasharray="4 3"/>'+tx(400,118,'pointer on the bottom of the spring:','start')+tx(400,134,'the length is read from the metre stick','start')+
   tx(400,170,'extension = new length − original length','start'),640),
+ car:()=>DG(
+  '<rect x="40" y="150" width="560" height="14" fill="#d9c9a8"/>'+tx(320,190,'long, straight table')+
+  '<path d="M80 100 V150" stroke="#c0392b" stroke-width="3"/>'+tx(80,92,'start line')+
+  '<rect x="195" y="124" width="60" height="26" rx="5" fill="#c8d6e5"/><circle cx="210" cy="152" r="6" fill="#444"/><circle cx="240" cy="152" r="6" fill="#444"/>'+tx(225,116,'toy car')+
+  '<path d="M300 140 V158" stroke-width="3"/><path d="M380 140 V158" stroke-width="3"/><path d="M460 140 V158" stroke-width="3"/>'+tx(380,132,'tape marks: one at each time called out')+
+  '<rect x="80" y="205" width="440" height="14" fill="#fff"/>'+[0,1,2,3,4,5,6,7,8].map(i=>'<path d="M'+(80+i*55)+' 205 v8"/>').join('')+tx(300,240,'metre stick along the table: distance from the start line to each tape mark')+
+  tx(540,110,'stopwatch','middle')+'<circle cx="540" cy="140" r="20" fill="#fff"/><path d="M540 140 v-10 M540 140 l8 6"/>',640),
+ bounce:()=>DG(
+  '<rect x="60" y="215" width="400" height="12" fill="#bbb"/>'+tx(260,244,'hard, flat floor')+
+  '<rect x="90" y="20" width="14" height="195" fill="#fff"/>'+[0,1,2,3,4,5,6,7,8,9].map(i=>'<path d="M90 '+(30+i*18)+' h8"/>').join('')+tx(75,18,'metre stick on the wall','start')+
+  '<circle cx="210" cy="55" r="14" fill="#e74c3c"/>'+tx(235,52,'ball released from here','start')+tx(235,68,'(drop height h, measured from the floor to the bottom of the ball)','start')+
+  '<path d="M210 75 V190" stroke-dasharray="4 3"/><circle cx="210" cy="201" r="14" fill="#e74c3c"/>'+
+  '<path d="M260 201 q30 -60 60 -50" stroke-dasharray="4 3"/>'+tx(330,150,'bounce height b: read the highest point','start')+tx(330,166,'(from the floor to the bottom of the ball)','start'),640),
  slits:()=>DG(
   '<rect x="30" y="85" width="140" height="60" fill="#e8e8e8"/>'+tx(100,80,'laser and holder')+
   '<rect x="120" y="95" width="6" height="40" fill="#333"/>'+tx(122,162,'double slit slide','middle')+tx(122,176,'(slits 0.25 mm apart),','middle')+tx(122,190,'inside the holder','middle')+
