@@ -104,7 +104,7 @@ function done(s,i){if(!S.done[s.id+':'+i]){S.done[s.id+':'+i]=1;save()}}
 function renderStep(s,st,i){
  const c=h('div',{class:'step'},h('div',{class:'stephead'},h('span',{class:'badge'},'Step '+(i+1)),S.done[s.id+':'+i]?h('span',{class:'pill done'},'done ✓'):null));
  const mark=()=>{done(s,i);const p=c.querySelector('.stephead');if(!p.querySelector('.pill'))p.append(h('span',{class:'pill done'},'done ✓'))};
- ({mcq:sMcq,sort:sSort,write:sWrite,factor:sFactor,table:sTable,graph:sGraph}[st.t])(c,st,mark);
+ ({mcq:sMcq,sort:sSort,write:sWrite,table:sTable,graph:sGraph,evalL1:sEvalL1,evalL2:sEvalL2,evalL3:sEvalL3,evalMark:sEvalMark,physL1:sPhysL1,physL2:sPhysL2,physL3:sPhysL3,physMark:sPhysMark}[st.t])(c,st,mark);
  return c;
 }
 function sMcq(c,st,mark){
@@ -159,7 +159,7 @@ function sWrite(c,st,mark){
     out.append(h('h4',null,'What a strong answer includes: tick each point you covered'),h('div',{class:'pts'},items.map(p=>h('label',{class:'pt'},h('input',{type:'checkbox',onchange:upd}),h('span',null,p)))),cnt);upd()}
    if(st.checks)out.append(h('h4',null,'Ask yourself'),h('div',{class:'pts'},st.checks.map(p=>h('label',{class:'pt'},h('input',{type:'checkbox'}),h('span',null,p)))));
    mark()}},'Check my answer');
-  holder.append(tas,h('div',{class:'row'},chkBtn),out);
+  holder.append(...tas,h('div',{class:'row'},chkBtn),out);
  }
  draw();
 }
@@ -213,7 +213,7 @@ function pLab(m){
  const stg=[
   ()=>{const a=W.aim.steps[1],t=W.title.steps[2];return h('div',null,h('h3',null,'Write your title and aim'),h('p',{class:'mute'},'Look at the experiment above. No one will write these for you.'),
    writeStage('title',[['Title','An investigation of…',2]],t.hint,t.checks),writeStage('aim',[['Aim','To determine…',2]],a.hint,a.checks),next())},
-  ()=>h('div',null,h('h3',null,'Underlying physics'),writeStage('phys',sc.phys.boxes,null,W.physics.steps[2].checks,sc.phys.pts),next()),
+  ()=>h('div',null,h('h3',null,'Underlying physics'),writeStage('phys',sc.phys.boxes,null,W.physics.steps.find(x=>x.t==='write').checks,sc.phys.pts),next()),
   ()=>h('div',null,h('h3',null,'Brief description of the experiment'),writeStage('proc',sc.proc.map(q=>[q,'1 or 2 sentences']),W.procedure.steps[1].hint,W.procedure.steps[1].checks),next()),
   ()=>{let ok=false;const nb=h('button',{class:'btn',disabled:true,onclick:()=>{fa.stage++;route()}},'Continue to the table →');
    const lp=labPanel(fa.lab,fa.log,g5=>{ok=g5;nb.disabled=!g5});return h('div',null,h('h3',null,'Run the experiment'),lp,h('div',{class:'row'},h('button',{class:'btn ghost',onclick:()=>{fa.stage--;route()}},'← Back'),nb))},
@@ -229,7 +229,7 @@ function pLab(m){
     h('div',{class:'row'},h('button',{class:'btn ghost',onclick:()=>{fa.stage--;route()}},'← Back'),nb))},
   ()=>{const s=W.comparison.steps[1];return h('div',null,h('h3',null,'Compare with a second source'),h('div',{class:'ctx'},sc.source),writeStage('comp',[["Your comparison with the source","My graph shows…"],["Your reference for the source","Author, title, page or the full web address"]],s.hint,s.checks),next())},
   ()=>{const s=W.conclusion.steps[1];return h('div',null,h('h3',null,'Conclusion'),h('p',{class:'mute'},aimLine(sc)),writeStage('conc',[['Your conclusion','My results show…',3]],s.hint,s.checks),next())},
-  ()=>{const s=W.evaluation.steps[2];return h('div',null,h('h3',null,'Evaluation'),h('p',{class:'mute'},fa.res.finalPct!=null?'Your calculated value was '+Math.round(fa.res.finalPct)+'% away from the value built into the experiment. Think about what could have caused that.':''),
+  ()=>{const s=W.evaluation.steps.find(x=>x.t==='write');return h('div',null,h('h3',null,'Evaluation'),h('p',{class:'mute'},fa.res.finalPct!=null?'Your calculated value was '+Math.round(fa.res.finalPct)+'% away from the value built into the experiment. Think about what could have caused that.':''),
    writeStage('eval',s.manual,s.hint,s.checks),next('Mark myself →'))},
   ()=>selfMark(fa,sc)
  ];

@@ -129,6 +129,10 @@ details.cr summary{cursor:pointer;font-weight:700;color:#7a4b00}
 details.cr ul{margin:8px 0 2px}.cr .yr{color:var(--mute);font-size:.8rem;white-space:nowrap}
 .gstage details.cr{margin:4px 0 8px;font-size:.92rem}
 
+.lvhead{margin:8px 0}.cq{margin:12px 0}
+.rate{margin:6px 0 10px}.rate .btn{margin-right:6px}
+.reveal{margin:8px 0}
+
 </style>
 </head>
 <body>
@@ -394,11 +398,13 @@ const SECTIONS=[
   hint:(sc,tx)=>{const t=tx.toLowerCase();return [{ok:sc.aimKw.slice(1).every(g=>g.some(w=>t.includes(w))),m:'Names both quantities from the experiment'},{ok:/determin|verify/.test(t),m:"Uses 'determine' or 'verify'"},{ok:!/^\s*to\s+(find out|see|check|test)\s+(if|whether)/.test(t),m:'Not a yes/no question'},{ok:/relationship|depends|dependence|how /.test(t)||/value|specific|constant/.test(t),m:'Says what you will find out (a relationship or a value)'}]},
   checks:["Does it say what I am changing and what I am measuring?","Could it be answered with a plain 'yes' or 'no'?","Does it match the experiment I would actually do?"]}
  ]},
-{id:'physics',name:'Underlying physics',icon:'⚛️',marks:'3 marks',blurb:'Show you understand the physics behind the experiment: define, give the rule with symbols, predict the graph and explain why.',
+{id:'physics',name:'Underlying physics',icon:'⚛️',marks:'3 marks',blurb:'Show you understand the physics: define the quantities, give the rule with symbols and units, and explain why. Four levels, a marking section, then a virtual experiment.',
  steps:[
- {t:'mcq',q:"A student writes about the pressure of a gas. Which sentence shows the most understanding?",opts:["When the volume goes down the pressure goes up.","When the volume is smaller, the particles hit the container walls more often, so there is a bigger force on each square metre of wall and the pressure is greater.","Pressure and volume are related by a gas law.","Pressure is measured in kilopascals."],ans:1,why:"It explains why. The first just restates the pattern, the third names a law without saying anything, and the fourth is a fact that does not link to the aim. Markers want the reason behind the pattern."},
- {t:'mcq',q:"A student defines a quantity and gives an equation. Which is the better way to give the equation?",opts:["E = cmΔT","Eh = cmΔT, where Eh is the energy in joules, c is the specific heat capacity in J/kg/°C, m is the mass in kg and ΔT is the temperature change in °C.","The energy is found using a formula that involves mass and temperature.","Eh = cmΔT (this is in the data booklet)"],ans:1,why:"Every symbol is named and has its unit. This is what the 3/3 exemplars did."},
- {t:'write',q:"Write the underlying physics for this experiment, one box at a time. Write in your own words: do not write anything you do not understand.",scen:['gas','lv','hooke'],useBoxes:true,
+ {t:'physL1',q:'Level 1: choose the correct statement for each part of the underlying physics.',need:3},
+ {t:'physL2',q:'Level 2: choose the rule, then write one other part yourself and mark it.',need:3},
+ {t:'physL3',q:'Level 3: write all three parts yourself, one at a time, and mark them.',need:2},
+ {t:'physMark',q:'Marking: how much understanding does each answer show?'},
+ {t:'write',q:"Level 4: write the underlying physics for one of the virtual experiments. Write in your own words: do not write anything you do not understand.",scen:['gas','lv','hooke'],useBoxes:true,
   checksFrom:'phys',
   checks:["Every symbol in my equations is named and has a unit.","What I wrote is about this experiment, not general background.","I explained WHY the pattern happens, not only what it is."]}
  ]},
@@ -445,19 +451,13 @@ const SECTIONS=[
   hint:(sc,tx)=>sc.aimType==='value'?[{ok:/\d/.test(tx)&&/J\s*\/?\s*kg|J kg/i.test(tx),m:'Gives the value you found with its unit'},{ok:/source|data book|databook|book|internet|textbook|published|accepted|2\.26/i.test(tx),m:'Mentions the value from the source as well as your own'},{ok:/because|since|graph|gradient|straight line|origin/i.test(tx),m:'Gives evidence from the data (the graph or gradient)'}]:[{ok:/proportional/i.test(tx),m:"States the relationship (uses 'proportional')"},{ok:/because|since|graph|straight line|origin/i.test(tx),m:'Gives evidence from the data'}],
   checks:["My conclusion answers my aim.","I stated the relationship (or the value) clearly.","I gave evidence: the shape of the graph, or the calculation."]}
  ]},
-{id:'evaluation',name:'Evaluation',icon:'🧐',marks:'2 marks',blurb:'Name one specific factor that affected your results, then say what was or could be done about it.',
+{id:'evaluation',name:'Evaluation',icon:'🧐',marks:'2 marks',blurb:'Name one specific factor that affected your results, say what it did to them, and say what was or could be done about it. Levels 1 to 3, a marking section, then a virtual experiment.',
  steps:[
- {t:'sort',q:"These evaluations are from SQA candidate evidence. How many marks do you think they got?",labels:['0 marks','1 mark','2 marks'],items:[
-  {txt:"I placed paper with carbon paper on top on the floor so the ball left a dot, because it was hard to see exactly where the ball bearing landed.",a:2,why:"A specific factor (hard to see where it landed) and a fix that deals with it."},
-  {txt:"The wire heating up could change its resistance, so I disconnected the battery after each reading and waited for it to cool.",a:2,why:"Specific, significant factor with a fix that deals with that exact problem."},
-  {txt:"The thermometer measured the water temperature, not the air in the flask, so I would put the thermometer inside the flask.",a:2,why:"A specific factor (assumes water and air are at the same temperature) and a matching fix."},
-  {txt:"Accuracy would be improved by more repeated measurements.",a:0,why:"The repeated readings already showed insignificant variation, so more repeats would not have a significant effect."},
-  {txt:"Use a more accurate voltmeter.",a:0,why:"The voltmeter's accuracy would not significantly change the result, so no valid factor was named."},
-  {txt:"The protractor was only read to the nearest half degree, so use a digital protractor.",a:1,why:"The factor is valid, but the fix confuses accuracy with precision, so only the first mark."},
-  {txt:"The stated values of the resistors may not be accurate, so I would measure each resistance with an ohmmeter and use those.",a:2,why:"Specific factor (nominal values drift or are inaccurate) and a fix."},
-  {txt:"There could be human error in the readings, which makes the results less accurate.",a:0,why:"'Human error' names no actual factor, so neither mark is available."}]},
- {t:'factor',q:"Pick the factors that would score for this experiment. Choose each one: you will be told whether it names a significant factor.",scen:['gas','lv','hooke']},
- {t:'write',q:"Now write your own evaluation: a factor, why it matters, and the improvement.",scen:['gas','lv','hooke'],manual:[["The factor (one specific thing that affected your results)","e.g. 'The…'"],["Why it matters (how did it change your readings?)","e.g. 'This means that…'"],["What you did or would do about it","e.g. 'I could…'"]],
+ {t:'evalL1',q:'Level 1: choose the factor, then its effect, then how to control it.',need:4},
+ {t:'evalL2',q:'Level 2: choose the factor from a list, then write the effect or the control yourself.',need:3},
+ {t:'evalL3',q:'Level 3: write the factor, the effect and the control yourself, one part at a time.',need:3},
+ {t:'evalMark',q:'Marking: be the examiner. Decide which marks each of these evaluations earns.'},
+ {t:'write',q:"Level 4: now write a full evaluation for one of the virtual experiments, then compare it with the checks.",scen:['gas','lv','hooke'],manual:[["The factor (one specific thing that affected your results)","e.g. 'The…'"],["Why it matters (how did it change your readings?)","e.g. 'This means that…'"],["What you did or would do about it","e.g. 'I could…'"]],
   hint:(sc,tx)=>[{ok:!/human error/i.test(tx),m:"Does not rely on 'human error'"},{ok:/would|could|should|to reduce|so that|instead/i.test(tx),m:'Says what to do about it'}],
   checks:["The factor is specific to this experiment.","I said how it affects the results.","My fix deals with that exact problem.","I did not just suggest more repeats or better equipment without a reason."]}
  ]}
@@ -725,6 +725,319 @@ function graphTool(o){
  return root;
 }
 
+/* Example banks for the levelled Evaluation and Underlying physics practice.
+   Deliberately NOT based on the experiments the teacher offers to students: keep it that way.
+   Evaluation item: n name, ctx, f factor, fX plausible but insignificant factor, eff effect on the results, effX wrong effect, fix control, fixX control that does not deal with the factor. */
+
+const GEN_F=[
+ {t:"There might have been human error when taking the readings.",why:"'Human error' does not name an actual factor: it does not say which measurement, or how it went wrong."},
+ {t:"The equipment may not have been very good.",why:"Too vague. Which equipment, and how did it change the results?"},
+ {t:"I should have taken more repeat readings.",why:"Only a factor if your repeats varied a lot. 'Repeat more' with no evidence in the results does not score."},
+ {t:"I should have used a more accurate measuring instrument.",why:"Only a factor if the instrument really limited the results, and you can say why. This one does not."}];
+const GEN_E=[
+ {t:"It would have no effect on the results.",why:"A factor that has no effect is not a significant factor."},
+ {t:"It would make the results more accurate.",why:"A problem like this makes the results less accurate or less reliable, not more."},
+ {t:"It only affects the repeat readings and not the average.",why:"A significant factor changes the results themselves."}];
+const GEN_C=[
+ {t:"Repeat the experiment more times and take an average.",why:"Repeating does not remove a problem that is built into the method."},
+ {t:"Be more careful when taking the readings.",why:"This does not change the method, so a marker cannot see what you would do differently."},
+ {t:"Use a more accurate measuring instrument.",why:"This does not deal with the factor you chose."}];
+
+const EVAL_BANK=[
+ {n:"Range of a ball bearing leaving a ramp",ctx:"A ball bearing rolls down a ramp and off the edge of a bench. The student measures the range: the horizontal distance from the bench to where it lands on the floor.",
+  f:"It is hard to see exactly where the ball bearing lands because it bounces and rolls.",fX:"The ramp was made of wood.",
+  eff:"The measured ranges are uncertain, so the repeat readings are scattered.",effX:"Every range is too long by the same amount.",
+  fix:"Put paper with carbon paper on top of it on the floor, so the ball leaves a dot where it first lands.",fixX:"Use a heavier ball bearing."},
+ {n:"Acceleration of a trolley pulled by a falling weight",ctx:"A trolley on a bench is pulled along by a weight hanging over a pulley. A light gate measures the trolley's acceleration for different weights.",
+  f:"Friction between the trolley's wheels and the track, and in the pulley, acts against the pulling force.",fX:"The light gate was a few millimetres to one side of the track.",
+  eff:"The acceleration is smaller than expected, because the unbalanced force is less than the weight pulling.",effX:"The acceleration is larger than expected, because friction helps the weight pull.",
+  fix:"Tilt the track slightly so the downhill force on the trolley balances the friction, and put a little oil on the pulley.",fixX:"Use a longer track so that the trolley accelerates for longer."},
+ {n:"Stopping distance of a trolley released down a slope",ctx:"A trolley is released from different heights on a slope and slides along a carpet until it stops. The stopping distance is measured with a metre stick.",
+  f:"The trolley is released by hand, and sometimes it gets a small push as it is let go.",fX:"The metre stick was slightly worn at one end.",
+  eff:"The speed at the bottom of the slope is different from the speed expected for that height, so the stopping distances are scattered.",effX:"All the stopping distances are too short by the same amount.",
+  fix:"Hold the trolley against a fixed stop and release it by lifting the stop out of the way, in the same way every time.",fixX:"Use a longer piece of carpet."},
+ {n:"Refraction of light in a glass block",ctx:"A ray box shines a beam into a glass block. The student draws the rays on paper and measures the angles with a protractor.",
+  f:"The beam from the ray box is wide and fuzzy, so it is hard to mark the middle of it.",fX:"The paper was slightly creased.",
+  eff:"The angles drawn are uncertain by several degrees, so repeat measurements of the same angle vary.",effX:"All the angles are too small by the same amount.",
+  fix:"Use a ray box with a single narrow slit, and mark the beam with small dots as far apart as possible.",fixX:"Use a thicker glass block."},
+ {n:"Cooling of hot water in a beaker",ctx:"A student pours hot water into a beaker and records its temperature every minute for 20 minutes, to see how the temperature falls with time.",
+  f:"The water near the surface cools faster than the water lower down, so the temperature depends on where the thermometer is.",fX:"The beaker was made of glass.",
+  eff:"The temperature readings do not show the temperature of all of the water, so they are uncertain.",effX:"The water cools more slowly than it should.",
+  fix:"Stir the water gently before every reading.",fixX:"Use a taller beaker."},
+ {n:"Specific latent heat of fusion of ice",ctx:"An electric heater melts ice in a funnel, and the water that drips into a beaker is weighed. The energy supplied by the heater is compared with the mass of ice melted.",
+  f:"Some of the ice also melts because of heat from the room, not just from the heater.",fX:"The funnel was made of plastic.",
+  eff:"More ice melts than the heater alone would melt, so the value calculated for the latent heat is too small.",effX:"Less ice melts than expected, so the value calculated for the latent heat is too large.",
+  fix:"Set up a second funnel with ice but no heater, and subtract the mass of water it collects.",fixX:"Use a more powerful heater."},
+ {n:"Speed of sound from an echo",ctx:"A student stands 50 m from a wall, claps, and uses a stopwatch to time how long it takes for the echo to return. The speed is calculated from distance divided by time.",
+  f:"The time is only about 0.3 s, and the student's reaction time in starting and stopping the stopwatch is a large fraction of that.",fX:"The wall was made of brick.",
+  eff:"The time measured could be wrong by a large percentage, so the calculated speed is very uncertain.",effX:"The speed calculated is always much too high.",
+  fix:"Clap in time with the echoes, time 20 claps together and divide by 20.",fixX:"Stand closer to the wall."},
+ {n:"Density of an irregular stone",ctx:"A student finds the volume of a stone by lowering it into water in a measuring cylinder and reading how far the water level rises. The density is calculated from its mass and volume.",
+  f:"Small air bubbles stuck to the stone, so the water level rose more than it should.",fX:"The measuring cylinder was made of plastic.",
+  eff:"The volume measured is too large, so the calculated density is too small.",effX:"The volume measured is too small, so the calculated density is too large.",
+  fix:"Tap the cylinder and brush the stone to remove the bubbles before reading the water level.",fixX:"Use a taller measuring cylinder."},
+ {n:"Absorption of beta radiation by aluminium",ctx:"A Geiger-Müller tube counts the beta particles passing through aluminium sheets of different thickness placed between a source and the tube.",
+  f:"Background radiation from the surroundings was also counted but was not subtracted.",fX:"The aluminium sheets were slightly bent.",
+  eff:"Every count rate is too high, and the error matters most for thick sheets where few particles get through.",effX:"Every count rate is too low.",
+  fix:"Measure the count rate with the source removed and subtract it from every reading.",fixX:"Use thicker sheets."},
+ {n:"Count rate of a radioactive source",ctx:"A student counts the particles detected in 10 seconds with the source at different distances from the detector, and repeats each reading three times.",
+  f:"Radioactive decay is random, so a count over only 10 seconds varies by a large percentage.",fX:"The source was held in a clamp.",
+  eff:"The three repeats at each distance are very different from each other, so the count rate is uncertain.",effX:"The count rate is always too low.",
+  fix:"Count for a much longer time, such as a minute, and divide by the time to find the count rate.",fixX:"Use a counter with a bigger display."},
+ {n:"Brightness of a lamp at different distances",ctx:"A light meter measures how bright a lamp is at different distances from it, in a classroom with the lights on.",
+  f:"Light from the windows and ceiling lights is also reaching the light meter.",fX:"The light meter had a white case.",
+  eff:"Every reading is too high, and the error is largest at long distances where the lamp's own light is weak.",effX:"The readings are too low at short distances.",
+  fix:"Do the experiment in a darkened room, or take a reading with the lamp off and subtract it from each reading.",fixX:"Take readings at more distances."},
+ {n:"Stretching an elastic band",ctx:"A student hangs weights from an elastic band and measures its length each time a weight is added, then each time a weight is taken off again.",
+  f:"The elastic band does not return to its original length straight away, so its unloaded length keeps changing.",fX:"The weights were not all exactly the same shape.",
+  eff:"The extensions measured later in the experiment start from a longer band, so they are not reliable.",effX:"The extensions get smaller as more weights are added.",
+  fix:"Leave the band to recover between readings, and measure its unloaded length again before each reading.",fixX:"Use heavier weights."},
+ {n:"Friction on a block pulled along a bench",ctx:"A student pulls a wooden block along a bench with a newton balance and reads the force on the balance, for blocks of different mass.",
+  f:"The balance is read while the block is speeding up and slowing down, so the reading keeps changing.",fX:"The bench was slightly dusty.",
+  eff:"The force read is not the friction force: it is sometimes too large because part of it is accelerating the block.",effX:"The force read is too small because the balance stretches.",
+  fix:"Pull the block slowly at a steady speed and read the balance only while it is steady.",fixX:"Use a longer bench."},
+ {n:"Energy released by a burning fuel",ctx:"A spirit burner heats water in a metal can. The student weighs the burner before and after, and measures the temperature rise of the water to find the energy released per gram of fuel.",
+  f:"Much of the heat from the flame escapes into the air instead of reaching the water.",fX:"The burner was weighed with its lid on.",
+  eff:"The temperature rise is smaller than it should be, so the energy per gram of fuel calculated is too small.",effX:"The temperature rise is larger than it should be, so the energy per gram of fuel calculated is too large.",
+  fix:"Put a draught shield round the flame and the can, and place the can close to the flame.",fixX:"Heat more water."},
+ {n:"Comparing insulating materials",ctx:"A student wraps beakers of hot water in different materials and measures how far the temperature falls in 10 minutes, to find which material insulates best.",
+  f:"Different amounts of water, at different starting temperatures, were used for each material.",fX:"The beakers were all labelled with letters.",
+  eff:"The differences in cooling cannot be put down to the material, so the comparison is not fair.",effX:"All the beakers cool at exactly the same rate.",
+  fix:"Use the same mass of water at the same starting temperature in every beaker, and time every test for the same length of time.",fixX:"Test more materials."},
+ {n:"Voltage from a lemon cell",ctx:"A student pushes pairs of different metal strips into a lemon and measures the voltage between them with a voltmeter, for several pairs of metals.",
+  f:"The surface of the metal strips was dirty or oxidised, which changes how well the metals react with the lemon juice.",fX:"The voltmeter leads were different colours.",
+  eff:"The voltages measured are lower than they should be, and are different each time the same metals are used.",effX:"The voltages measured are higher than they should be.",
+  fix:"Clean each strip with sandpaper before every reading.",fixX:"Use bigger lemons."},
+ {n:"Strength of an electromagnet",ctx:"A student counts how many steel pins an electromagnet can pick up as more turns of wire are wound on, using the same battery all the way through.",
+  f:"The battery voltage fell as it was used, so the current in the coil dropped during the experiment.",fX:"The pins were all the same size.",
+  eff:"Readings taken later pick up fewer pins than they should, so the effect of the number of turns is hidden.",effX:"Readings taken later pick up more pins than they should.",
+  fix:"Use a power supply set to a constant voltage, or a fresh battery, and switch off between readings.",fixX:"Use thicker wire for the coil."},
+ {n:"Wavelength of water waves",ctx:"A student measures the wavelength of ripples in a ripple tank by looking at the wave pattern and holding a ruler beside the tank.",
+  f:"The waves keep moving, so the positions of the wave crests change while they are being measured.",fX:"The tank was filled with tap water.",
+  eff:"The wavelength is uncertain, because each measurement catches the crests in slightly different positions.",effX:"The wavelength measured is always too long.",
+  fix:"Use a stroboscope to freeze the pattern, or photograph the waves with a ruler in the picture and measure from the photo.",fixX:"Make the waves bigger."}
+];
+
+/* Marking: does each evaluation earn the factor mark and the control mark? m1 = factor mark, m2 = second mark (needs the first). */
+const EVAL_MARK=[
+ {txt:"Some of the ice melted from heat in the room, so my value for the latent heat was too small. I would set up a second funnel with ice and no heater and subtract the water it collected.",m1:1,m2:1,why:"A specific factor with a significant effect, and a control that deals with exactly that factor."},
+ {txt:"The ray from the ray box was wide, so it was hard to find the middle of it. I would use a narrower slit.",m1:1,m2:1,why:"The factor is specific to the experiment and the control deals with it. It is short, and that is fine."},
+ {txt:"I should have taken more readings to make my results more accurate.",m1:0,m2:0,why:"No factor is named, and nothing says the readings varied. 'More readings' on its own does not score."},
+ {txt:"Human error when using the stopwatch made my results less accurate.",m1:0,m2:0,why:"'Human error' is not a factor: it does not say what went wrong or how it changed the results."},
+ {txt:"The water at the top of the beaker cooled faster than the water at the bottom. I would use a more accurate thermometer.",m1:1,m2:0,why:"The factor is valid, but a more accurate thermometer does not deal with it (the problem is where the water is, not how well the thermometer reads)."},
+ {txt:"Air bubbles stuck to the stone, so the volume was too big and the density too small. I tapped the stone to remove them before reading the water level.",m1:1,m2:1,why:"Specific factor, its effect on the result, and what was done about it."},
+ {txt:"I would use a better stopwatch next time.",m1:0,m2:0,why:"No factor was named, so there is nothing for the second mark to be based on. You cannot get the second mark without the first."},
+ {txt:"The battery went flat during the experiment, so the electromagnet got weaker. If I did it again I would be more careful.",m1:1,m2:0,why:"The factor is valid, but 'be more careful' does not say what would be done differently."},
+ {txt:"The test was not fair because I used different amounts of water. Next time I would use the same amount of water at the same starting temperature every time.",m1:1,m2:1,why:"The uncontrolled variable is named and the control deals with it directly."},
+ {txt:"The thermometer was slow to settle, so I would measure the temperature more accurately.",m1:0,m2:0,why:"Vague: nothing says how the slow thermometer changed the results, and 'more accurately' is not something you can do."}
+];
+
+/* Underlying physics bank. Each part has one correct statement (c) and two plausible wrong ones (x). */
+const PHYS_BANK=[
+ {n:"Stopping distance of a trolley and its speed",ctx:"A trolley is released from different heights on a slope and slides along a carpet until it stops. The speed at the bottom and the stopping distance are measured.",
+  aim:"To determine how the stopping distance of a trolley depends on its speed.",
+  A:{c:"Speed is the distance travelled each second (v = d ÷ t), in metres per second. The stopping distance is how far the trolley travels after it starts to slow until it stops, in metres.",x:["Speed is how fast the speed is changing, in metres per second squared. The stopping distance is how long it takes to stop, in seconds.","Speed is the force pushing the trolley forward, in newtons. The stopping distance is the mass of the trolley multiplied by its speed."]},
+  B:{c:"The kinetic energy of the trolley is Ek = ½mv², where Ek is in joules, m is the mass in kilograms and v is the speed in metres per second. The work done to stop it is Ew = Fd, where F is the stopping force in newtons and d is the distance in metres.",x:["Ek = mv, where Ek is in joules, m is the mass in kilograms and v is the speed, so doubling the speed doubles the kinetic energy.","Ek = ½mv² and Ew = Ft, where t is the time in seconds, so the stopping distance is the force multiplied by the time."]},
+  C:{c:"To stop, all the kinetic energy has to be removed by the work done by the stopping force, so ½mv² = Fd. This means d is directly proportional to v²: doubling the speed gives four times the stopping distance. A graph of stopping distance against v² should be a straight line through the origin.",x:["A faster trolley has more kinetic energy, so the stopping distance doubles when the speed doubles. A graph of stopping distance against speed is a straight line through the origin.","A faster trolley has more energy so it takes longer to stop. The graph of stopping distance against speed will go up."]}},
+ {n:"Acceleration of a trolley and the unbalanced force",ctx:"A trolley is pulled along a bench by weights hanging over a pulley, and its acceleration is measured with a light gate for different pulling forces.",
+  aim:"To determine the relationship between the acceleration of a trolley and the unbalanced force acting on it.",
+  A:{c:"Acceleration is the change in speed each second (a = (v − u) ÷ t), in m/s². The unbalanced force is what is left when all the forces on the trolley are added together, taking direction into account.",x:["Acceleration is the speed of the trolley, in m/s. The unbalanced force is the weight of the trolley.","Acceleration is the distance travelled each second, in m/s². The unbalanced force is the biggest force acting on the trolley."]},
+  B:{c:"F = ma, where F is the unbalanced force in newtons, m is the mass in kilograms and a is the acceleration in m/s².",x:["F = m ÷ a, where F is the unbalanced force in newtons, m is the mass and a is the acceleration.","F = ma, where F is the weight in newtons, m is the mass and a is the speed in m/s."]},
+  C:{c:"For a fixed mass, a = F ÷ m, so the acceleration is directly proportional to the unbalanced force: doubling the force doubles the acceleration. A graph of acceleration against unbalanced force should be a straight line through the origin, with a gradient of 1 ÷ m.",x:["A bigger force means the trolley moves faster, so the acceleration is bigger. The graph of acceleration against force is a curve.","A bigger force accelerates the trolley more. The relationship between acceleration and force is that they are related by F = ma."]}},
+ {n:"Frequency and wavelength of sound",ctx:"A student uses a signal generator and loudspeaker at different frequencies, and measures the wavelength of the sound in air.",
+  aim:"To determine the relationship between the frequency and the wavelength of sound waves in air.",
+  A:{c:"Frequency is the number of waves produced each second, in hertz (Hz). Wavelength is the distance between a point on one wave and the same point on the next wave, in metres.",x:["Frequency is the distance between two waves, in metres. Wavelength is the number of waves each second.","Frequency is how loud the sound is, in decibels. Wavelength is how high the pitch is."]},
+  B:{c:"v = fλ, where v is the wave speed in metres per second, f is the frequency in hertz and λ is the wavelength in metres.",x:["v = f ÷ λ, where v is the wave speed in metres per second, f is the frequency in hertz and λ is the wavelength in metres.","v = fλ, where v is the frequency, f is the wave speed and λ is the wavelength."]},
+  C:{c:"Sound travels at a constant speed in air, so v = fλ means λ = v ÷ f: the wavelength is inversely proportional to the frequency. A graph of wavelength against 1 ÷ frequency should be a straight line through the origin, and its gradient is the speed of sound.",x:["Higher frequency waves have longer wavelengths, so a graph of wavelength against frequency is a straight line through the origin.","Frequency and wavelength are related by the equation v = fλ, so a graph of wavelength against frequency will show the relationship."]}},
+ {n:"Mass and volume of a material",ctx:"A student measures the mass of different volumes of water using a measuring cylinder and a balance.",
+  aim:"To determine the relationship between the mass and the volume of a liquid.",
+  A:{c:"Density is the mass per unit volume of a material (ρ = m ÷ V). Mass is measured in kilograms and volume in cubic metres, so density is in kilograms per cubic metre.",x:["Density is how heavy an object feels. It is measured in newtons.","Density is the volume per unit mass of a material, in cubic metres per kilogram."]},
+  B:{c:"m = ρV, where m is the mass in kilograms, ρ is the density in kg/m³ and V is the volume in m³.",x:["ρ = V ÷ m, where ρ is the density in kg/m³, V is the volume and m is the mass.","m = ρ ÷ V, where m is the mass in kilograms, ρ is the density and V is the volume."]},
+  C:{c:"A liquid has the same density whatever the amount, so m = ρV means the mass is directly proportional to the volume: twice the volume has twice the mass, because there are twice as many particles of the same mass. A graph of mass against volume should be a straight line through the origin, with a gradient equal to the density.",x:["A bigger sample has a bigger volume and weighs more, so the mass goes up when the volume goes up. The graph of mass against volume will be a curve.","Dense materials are heavier. The graph will show the density because density = mass ÷ volume."]}},
+ {n:"Specific latent heat of fusion of ice",ctx:"An electric heater melts ice in a funnel, and the mass of water collected in a beaker is measured at different times.",
+  aim:"To determine the specific latent heat of fusion of ice.",
+  A:{c:"The specific latent heat of fusion is the energy needed to change 1 kg of a solid into a liquid at its melting point, with no change in temperature.",x:["The specific latent heat of fusion is the energy needed to raise the temperature of 1 kg of ice by 1 °C.","The specific latent heat of fusion is the energy needed to change 1 kg of a liquid into a gas."]},
+  B:{c:"E = mLf, where E is the energy in joules, m is the mass of ice that melts in kilograms and Lf is the specific latent heat of fusion in J/kg. The energy from the heater is E = Pt, where P is the power in watts and t is the time in seconds.",x:["E = Lf ÷ m, where E is the energy in joules, m is the mass of ice in kilograms and Lf is in J/kg. The energy from the heater is E = Pt.","E = mLf, where E is the energy in joules, m is the mass of ice in kilograms and Lf is in J/kg. The energy from the heater is E = P ÷ t."]},
+  C:{c:"While the ice melts the temperature stays at 0 °C, because the energy supplied breaks the bonds holding the particles in the solid instead of making them move faster. Since E = Pt and E = mLf, the mass of ice melted is directly proportional to the time, so a graph of mass against time is a straight line through the origin with a gradient of P ÷ Lf.",x:["The heater makes the ice hotter and hotter until it melts, so the temperature of the ice rises steadily. The graph of mass melted against time is a curve.","The ice melts because the heater supplies energy. The graph of mass against time will show how the ice melts over time."]}},
+ {n:"Half-life of a radioactive source",ctx:"A student measures the count rate from a short-lived radioactive source over several hours, after subtracting the background count.",
+  aim:"To determine the half-life of a radioactive source.",
+  A:{c:"Activity is the number of nuclei that decay each second, in becquerels (Bq). The half-life is the time taken for the activity of a source to fall to half of its original value.",x:["Activity is the energy released each second, in joules. The half-life is half of the time the source takes to stop decaying.","Activity is the dose absorbed by the body. The half-life is the time for a source to lose half of its mass."]},
+  B:{c:"Activity A = N ÷ t, where A is in becquerels, N is the number of decays and t is the time in seconds. After each half-life the activity has halved: 100%, 50%, 25%, 12.5%.",x:["A = N × t, where A is in becquerels, N is the number of decays and t is the time in seconds, and after each half-life the activity falls by 10%.","A = N ÷ t, where A is in becquerels, and after two half-lives the activity has fallen to zero."]},
+  C:{c:"Decay is random but every nucleus has the same chance of decaying in a given time, so in equal times the activity falls by the same fraction. A graph of activity against time is a curve that falls quickly at first and more slowly later, and the half-life is the time for the activity to fall to half.",x:["The nuclei decay one after another at a steady rate, so the activity falls by the same amount each second, giving a straight line graph of activity against time.","A radioactive source gradually loses its activity. The graph of activity against time shows how the activity falls and the half-life is on the graph."]}},
+ {n:"Speed of a trolley at the bottom of a ramp",ctx:"A trolley is released from different heights on a smooth ramp and its speed at the bottom is measured with a light gate.",
+  aim:"To determine the relationship between the height a trolley is released from and its speed at the bottom of the ramp.",
+  A:{c:"Gravitational potential energy is the energy an object has because of its height, and kinetic energy is the energy it has because it is moving. Both are measured in joules.",x:["Gravitational potential energy is the energy an object has because it is moving. Kinetic energy is the energy it has because of its height.","Gravitational potential energy is the force of gravity on an object, and kinetic energy is the force it exerts when it hits something."]},
+  B:{c:"Ep = mgh, where Ep is in joules, m is the mass in kilograms, g is the gravitational field strength in N/kg and h is the height in metres. Ek = ½mv², where v is the speed in metres per second.",x:["Ep = mgh and Ek = ½mv, where v is the speed in metres per second.","Ep = mg ÷ h and Ek = ½mv², where g = 9.8 m/s."]},
+  C:{c:"If no energy is lost to friction, the loss in potential energy equals the gain in kinetic energy: mgh = ½mv². The mass cancels, so v² = 2gh and v² is directly proportional to h. A graph of v² against h should be a straight line through the origin with a gradient of 2g.",x:["The higher the trolley starts, the more energy it has, so it goes faster. The graph of speed against height will be a straight line through the origin.","The potential energy changes into kinetic energy as the trolley rolls down, so the speed depends on the mass of the trolley as well as the height."]}},
+ {n:"Momentum in a collision",ctx:"Two trolleys collide on a level track and light gates measure the speed of each trolley before and after.",
+  aim:"To verify that the total momentum of two trolleys is the same before and after a collision.",
+  A:{c:"Momentum is mass multiplied by velocity (p = mv), in kg m/s, and it has a direction. The total momentum is found by adding the momentum of each trolley, taking direction into account.",x:["Momentum is mass multiplied by acceleration, in newtons, and it has no direction.","Momentum is the energy of a moving object, in joules, so the total momentum is found by adding the energies."]},
+  B:{c:"When no external force acts, the total momentum before a collision equals the total momentum after it: m₁u₁ + m₂u₂ = m₁v₁ + m₂v₂, where the masses are in kilograms and the velocities in metres per second.",x:["The total momentum before equals the total momentum after, m₁u₁ + m₂u₂ = m₁v₁ + m₂v₂, but only if the trolleys stick together.","The total kinetic energy before equals the total kinetic energy after in every collision: ½m₁u₁² + ½m₂u₂² = ½m₁v₁² + ½m₂v₂²."]},
+  C:{c:"Each trolley pushes on the other with an equal and opposite force for the same time, so the momentum one trolley gains is the momentum the other loses. The total momentum is therefore unchanged, and a graph of total momentum after against total momentum before should be a straight line through the origin with a gradient of 1.",x:["The trolleys lose speed when they collide because of friction, so the momentum after is always less than the momentum before.","Momentum is conserved because energy is conserved, so the momentum before and after must be the same."]}}
+];
+const PHYS_POINTS=["I defined the quantities and gave their units.","I gave the equation(s) with every symbol named and its unit.","I explained WHY the pattern happens, not just what it is.","I said what the graph should look like, and what its gradient means."];
+
+/* Marking: how much understanding does each underlying physics answer show? 1 = limited, 2 = reasonable, 3 = good */
+const PHYS_MARK=[
+ {topic:"Efficiency of a motor lifting a load",txt:"Efficiency is the useful energy output divided by the total energy input, usually written as a percentage: efficiency = Eo ÷ Ei × 100%. The useful output is the gravitational potential energy gained by the load, Ep = mgh, where m is in kilograms, g is 9.8 N/kg and h is in metres. The input is the electrical energy supplied, E = Pt, where P is in watts and t in seconds. Some energy is wasted as heat and sound in the motor and as friction in the pulley, so the efficiency is always less than 100%. A graph of Ep against E should be a straight line through the origin, with a gradient equal to the efficiency.",lvl:3,why:"Defines the quantity, gives the equations with every symbol and unit, explains why the efficiency is less than 100%, and links to what the graph will show."},
+ {topic:"Efficiency of a motor lifting a load",txt:"Efficiency tells you how good a motor is at lifting. It is the useful energy divided by the total energy. The useful energy is the gravitational potential energy, Ep = mgh. Some of the energy is wasted.",lvl:2,why:"The idea is right and there is an equation, but the symbols and units are missing, the wasted energy is not explained, and there is no link to the graph."},
+ {topic:"Efficiency of a motor lifting a load",txt:"A motor lifts a load. The motor uses electricity to do this. The bigger the load, the more energy is needed. Efficiency is how efficient the motor is.",lvl:1,why:"There is no definition or equation. 'Efficiency is how efficient it is' says nothing, so this shows only a limited understanding."},
+ {topic:"Refraction of light in glass",txt:"Refraction is the change in direction of a wave when it changes speed as it passes from one material into another. When light goes from air into glass it slows down and bends towards the normal, and when it comes out it speeds up and bends away from the normal. The angles of incidence and refraction are both measured from the normal. The frequency of the light does not change, so the wavelength gets shorter in glass (v = fλ). This means that the angle of refraction is smaller than the angle of incidence, and it increases as the angle of incidence increases.",lvl:3,why:"Explains why the light bends (it changes speed), uses v = fλ correctly, and links to the pattern the experiment should show."},
+ {topic:"Refraction of light in glass",txt:"When light goes from air into glass it changes speed, so it is refracted. The angle of incidence and the angle of refraction are measured from the normal. The ray bends towards the normal in glass. The bigger the angle of incidence, the bigger the angle of refraction.",lvl:2,why:"Correct and relevant, but it does not explain why the speed changes the direction, and there is no equation or reasoning about wavelength and frequency."},
+ {topic:"Refraction of light in glass",txt:"Refraction is when light bends. Glass is a transparent material. People have studied refraction for hundreds of years. Refraction is used in the lenses in spectacles and cameras.",lvl:1,why:"This is general background. None of it is linked to the aim, and nothing shows an understanding of why light bends."}
+];
+
+/* Levelled practice for Evaluation and Underlying physics (examples come from banks.js). */
+function pick2(a){return shuffle(a).slice(0,2)}
+/* One multiple-choice question. opts: [{t, ok, why}] */
+function choiceQ(parent,prompt,opts,onOk){
+ const box=h('div',{class:'cq'});const fb=h('div');
+ if(prompt)box.append(h('p',{class:'qtext'},prompt));
+ const bs=shuffle(opts).map(o=>{const b=h('button',{class:'opt',onclick:()=>{
+  if(o.ok){bs.forEach(x=>x.disabled=true);b.classList.add('right');fb.innerHTML='';fb.append(h('div',{class:'fb ok'},'✓ '+(o.why||'Correct.')));onOk&&onOk()}
+  else{b.classList.add('wrong');b.disabled=true;fb.innerHTML='';fb.append(h('div',{class:'fb no'},'✗ '+(o.why||'Not quite.')+' Have another go.'))}}},o.t);return b});
+ box.append(h('div',null,bs),fb);parent.append(box);return box;
+}
+/* Runs one example after another. render(item, host, finish) */
+function levelRunner(c,bank,need,mark,render){
+ let q=shuffle(bank),doneN=0;const head=h('div',{class:'lvhead'});const host=h('div');c.append(head,host);
+ const upd=()=>{head.innerHTML='';head.append(h('span',{class:'pill'+(doneN>=need?' done':'')},'Examples completed: '+doneN+' of '+need+(doneN>=need?' ✓':'')))};
+ function show(){host.innerHTML='';if(!q.length)q=shuffle(bank);const it=q.pop();
+  render(it,host,()=>{doneN++;upd();if(doneN>=need)mark();host.append(h('div',{class:'row'},h('button',{class:'btn',onclick:show},'Next example →')))})}
+ upd();show();
+}
+/* "How did you do?" rating: Yes / Partly / No. onRate(score 1, .5, 0) */
+function rateRow(parent,label,onRate){
+ const row=h('div',{class:'rate'},h('span',{class:'mute'},label+' '));let set=false;
+ const bs=[['Yes',1],['Partly',.5],['No',0]].map(([t,v])=>h('button',{class:'btn ghost sm',onclick:()=>{if(set)return;set=true;bs.forEach(b=>b.disabled=true);onRate(v);bs[[1,.5,0].indexOf(v)].classList.add(v===1?'rightb':v===.5?'':'wrongb')}},t));
+ row.append(...bs);parent.append(row);return row;
+}
+const ctxBox=(title,ctx,extra)=>h('div',{class:'ctx'},h('b',null,title+'. '),ctx,extra?h('div',{class:'mute'},extra):null);
+const modelBox=(label,text)=>h('div',{class:'reveal'},h('b',null,label+': '),text);
+
+/* ---------- Evaluation ---------- */
+function sEvalL1(c,st,mark){
+ c.append(h('p',{class:'qtext'},st.q),h('p',{class:'mute'},'Every evaluation has the same parts: the FACTOR that affected the results, its EFFECT on the results, and what you did or could do to CONTROL it. Choose each part in turn.'));
+ levelRunner(c,EVAL_BANK,st.need,mark,(it,host,finish)=>{
+  host.append(ctxBox(it.n,it.ctx));
+  const steps=h('div');host.append(steps);
+  const F=[{t:it.f,ok:true,why:'A specific factor that would affect the results of this experiment.'},{t:it.fX,ok:false,why:'That would not have a significant effect on the results.'},...pick2(GEN_F).map(g=>({t:g.t,ok:false,why:g.why}))];
+  choiceQ(steps,'1. Which factor would affect the results of this experiment?',F,()=>{
+   const E=[{t:it.eff,ok:true,why:'This is what the factor does to the results.'},{t:it.effX,ok:false,why:'Think again about which way this factor changes the readings.'},...pick2(GEN_E).map(g=>({t:g.t,ok:false,why:g.why}))];
+   choiceQ(steps,'2. What effect would this factor have on the results?',E,()=>{
+    const C=[{t:it.fix,ok:true,why:'This deals with exactly that factor.'},{t:it.fixX,ok:false,why:'That would not deal with the factor you chose.'},...pick2(GEN_C).map(g=>({t:g.t,ok:false,why:g.why}))];
+    choiceQ(steps,'3. What could be done to control this factor?',C,()=>{
+     steps.append(h('div',{class:'reveal'},h('b',null,'Your evaluation: '),it.f+' '+it.eff+' To deal with this: '+lc(it.fix)));finish()})})});
+ });
+}
+const lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
+function sEvalL2(c,st,mark){
+ c.append(h('p',{class:'qtext'},st.q),h('p',{class:'mute'},'Choose the factor from the list, then write one other part yourself. An answer is shown for you to mark your own against.'));
+ levelRunner(c,EVAL_BANK,st.need,mark,(it,host,finish)=>{
+  host.append(ctxBox(it.n,it.ctx));const steps=h('div');host.append(steps);
+  const F=[{t:it.f,ok:true,why:'A specific factor that would affect the results of this experiment.'},{t:it.fX,ok:false,why:'That would not have a significant effect on the results.'},...pick2(GEN_F).map(g=>({t:g.t,ok:false,why:g.why}))];
+  choiceQ(steps,'Which factor would affect the results of this experiment?',F,()=>{
+   const eff=Math.random()<.5;
+   const prompt=eff?'Now write what EFFECT this factor would have on the results.':'Now write what could be done to CONTROL this factor.';
+   const ta=h('textarea',{rows:3,placeholder:eff?'This would make…':'To deal with this I could…'});
+   const out=h('div');
+   const show=h('button',{class:'btn',onclick:()=>{
+    if(ta.value.trim().length<8){out.innerHTML='';out.append(h('div',{class:'fb no'},'Write your answer first, then show the answer.'));return}
+    show.disabled=true;out.innerHTML='';
+    out.append(modelBox('An answer to mark yourself against',eff?it.eff:it.fix),h('p',{class:'mute'},'You do not need the same words, but you need the same idea. A good answer is specific to this experiment.'));
+    rateRow(out,'Did your answer include the same idea?',()=>finish())}},'Show the answer');
+   steps.append(h('p',{class:'qtext'},prompt),ta,h('div',{class:'row'},show),out)})});
+}
+function sEvalL3(c,st,mark){
+ c.append(h('p',{class:'qtext'},st.q),h('p',{class:'mute'},'Write the whole evaluation yourself, one part at a time. Then check each part against the answer.'));
+ levelRunner(c,EVAL_BANK,st.need,mark,(it,host,finish)=>{
+  host.append(ctxBox(it.n,it.ctx));
+  const boxes=[['The factor','Write one specific thing about this experiment that could have affected the results.','The factor: '],['The effect','What would this factor do to the results?','This would…'],['The control','What could you do, or what did you do, about it?','To reduce this I could…']];
+  const tas=boxes.map(b=>h('div',null,h('label',{class:'lb'},b[0]),h('textarea',{rows:2,placeholder:b[1]})));
+  const out=h('div');
+  const show=h('button',{class:'btn',onclick:()=>{
+   if(tas.some(t=>t.querySelector('textarea').value.trim().length<5)){out.innerHTML='';out.append(h('div',{class:'fb no'},'Write all three parts first.'));return}
+   show.disabled=true;out.innerHTML='';
+   const keys=[['The factor',it.f],['The effect',it.eff],['The control',it.fix]];const sc={};let n=0;
+   out.append(h('h4',null,'Mark yourself against these answers'));
+   keys.forEach(([l,t],i)=>{out.append(modelBox(l,t));rateRow(out,'Did you include the same idea?',v=>{sc[i]=v;n++;if(n===3)fin()})});
+   const res=h('div',{class:'score'});out.append(res);
+   function fin(){const m1=sc[0]===1?1:0;const m2=(m1&&sc[2]===1)?1:0;
+    res.textContent='Your mark: '+(m1+m2)+' out of 2. '+(m1===0?'The first mark is for a specific factor with a significant effect: without it you cannot get the second.':m2===0?'You have the factor. Make sure your control deals with that exact factor.':'You have a specific factor and a control that deals with it.');
+    out.append(h('div',{class:'tip'},'The effect part is not a separate mark, but it is what makes the factor significant: explain how it changes the results.'));finish()}
+  }},'Show the answers');
+  host.append(...tas,h('div',{class:'row'},show),out);
+ });
+}
+function sEvalMark(c,st,mark){
+ c.append(h('p',{class:'qtext'},st.q),h('div',{class:'tip'},'Marking scheme: 1 mark for identifying a factor that had a significant effect on the results. A second mark for explaining what was done, or could be done, to deal with that factor. You cannot get the second mark if you did not get the first.'));
+ const items=shuffle(EVAL_MARK).slice(0,6);let n=0;
+ items.forEach(it=>{
+  const row=h('div',{class:'sortrow'},h('p',null,'“'+it.txt+'”'));const fb=h('div');
+  const m=h('div');row.append(m,fb);
+  const ask=(label,truth,cb)=>{const r=h('div',{class:'row'},h('span',{class:'mute'},label));const bs=[['Yes',1],['No',0]].map(([t,v])=>h('button',{class:'btn ghost sm',onclick:()=>{bs.forEach(b=>b.disabled=true);const ok=v===truth;bs[v?0:1].classList.add(ok?'rightb':'wrongb');cb(ok,v)}},t));r.append(...bs);m.append(r)};
+  ask('Mark 1: a specific factor with a significant effect?',it.m1,(ok1)=>{
+   ask('Mark 2: a control that deals with that factor?',it.m2,(ok2)=>{
+    fb.append(h('div',{class:'fb '+(ok1&&ok2?'ok':'no')},(ok1&&ok2?'✓ ':'✗ ')+'This answer scores '+(it.m1+it.m2)+' out of 2. '+it.why));n++;if(n===items.length)mark()})});
+  c.append(row)});
+}
+
+/* ---------- Underlying physics ---------- */
+const PW={A:'the quantities (what they are and their units)',B:'the rule or equations, with every symbol named and its unit',C:'the explanation: why the pattern happens and what the graph should look like'};
+function sPhysL1(c,st,mark){
+ c.append(h('p',{class:'qtext'},st.q),h('p',{class:'mute'},'Good underlying physics has three parts: what the quantities are, the rule that links them, and an explanation of WHY. Choose the best statement for each part.'));
+ levelRunner(c,PHYS_BANK,st.need,mark,(it,host,finish)=>{
+  host.append(ctxBox(it.n,it.ctx,'Aim: '+it.aim));const steps=h('div');host.append(steps);
+  const mk=(P,k)=>[{t:P.c,ok:true,why:'Correct.'},...P.x.map(t=>({t,ok:false,why:k==='A'?'This is not right: check what the quantity is, and its unit.':k==='B'?'Check the equation, what each symbol means and its unit.':'This does not give the right reason, or the right graph.'}))];
+  choiceQ(steps,'1. Which statement best describes '+PW.A+'?',mk(it.A,'A'),()=>{
+   choiceQ(steps,'2. Which statement gives '+PW.B+'?',mk(it.B,'B'),()=>{
+    choiceQ(steps,'3. Which statement gives '+PW.C+'?',mk(it.C,'C'),()=>{
+     steps.append(h('div',{class:'reveal'},h('b',null,'The three parts together: '),it.A.c+' '+it.B.c+' '+it.C.c));finish()})})});
+ });
+}
+function sPhysL2(c,st,mark){
+ c.append(h('p',{class:'qtext'},st.q),h('p',{class:'mute'},'Choose the correct rule from the list, then write one other part yourself. An answer is shown for you to mark your own against.'));
+ levelRunner(c,PHYS_BANK,st.need,mark,(it,host,finish)=>{
+  host.append(ctxBox(it.n,it.ctx,'Aim: '+it.aim));const steps=h('div');host.append(steps);
+  const B=[{t:it.B.c,ok:true,why:'Correct: every symbol is right and has its unit.'},...it.B.x.map(t=>({t,ok:false,why:'Check the equation, what each symbol means and its unit.'}))];
+  choiceQ(steps,'Which statement gives the rule linking the quantities?',B,()=>{
+   const useA=Math.random()<.5;const P=useA?it.A:it.C;
+   const prompt=useA?'Now write what the QUANTITIES are, with their units.':'Now explain WHY the pattern happens, and say what the graph should look like.';
+   const ta=h('textarea',{rows:4,placeholder:useA?'… is …':'This happens because…'});const out=h('div');
+   const show=h('button',{class:'btn',onclick:()=>{
+    if(ta.value.trim().length<12){out.innerHTML='';out.append(h('div',{class:'fb no'},'Write your answer first, then show the answer.'));return}
+    show.disabled=true;out.innerHTML='';
+    out.append(modelBox('An answer to mark yourself against',P.c),h('p',{class:'mute'},'You do not need the same words, but you need the same ideas.'));
+    rateRow(out,'Did your answer include the same ideas?',()=>finish())}},'Show the answer');
+   steps.append(h('p',{class:'qtext'},prompt),ta,h('div',{class:'row'},show),out)})});
+}
+function sPhysL3(c,st,mark){
+ c.append(h('p',{class:'qtext'},st.q),h('p',{class:'mute'},'Write the underlying physics yourself, one part at a time. Then mark each part against the answer. Write in your own words: never write anything you do not understand.'));
+ levelRunner(c,PHYS_BANK,st.need,mark,(it,host,finish)=>{
+  host.append(ctxBox(it.n,it.ctx,'Aim: '+it.aim));
+  const bx=[['A. The quantities','What are they, and what are their units?'],['B. The rule','The equation(s), every symbol named, with units.'],['C. The explanation','Why does the pattern happen, and what should the graph look like?']];
+  const tas=bx.map(b=>h('div',null,h('label',{class:'lb'},b[0]),h('textarea',{rows:3,placeholder:b[1]})));const out=h('div');
+  const show=h('button',{class:'btn',onclick:()=>{
+   if(tas.some(t=>t.querySelector('textarea').value.trim().length<8)){out.innerHTML='';out.append(h('div',{class:'fb no'},'Write all three parts first.'));return}
+   show.disabled=true;out.innerHTML='';out.append(h('h4',null,'Mark yourself against these answers'));
+   const sc=[];let n=0;[['A. The quantities',it.A.c],['B. The rule',it.B.c],['C. The explanation',it.C.c]].forEach(([l,t],i)=>{out.append(modelBox(l,t));rateRow(out,'Did you include the same ideas?',v=>{sc[i]=v;n++;if(n===3)fin()})});
+   const res=h('div',{class:'score'});out.append(res);
+   function fin(){const s=sc.reduce((a,b)=>a+b,0);const lvl=s>=2.5?3:s>=1.5?2:1;
+    res.textContent='Your answer shows '+['','limited understanding (1 mark)','reasonable understanding (2 marks)','good understanding (3 marks)'][lvl]+'. '+(lvl<3?'Look at the parts you did not match: the marks go to the explanation of why.':'Well done: you defined, gave the rule and explained why.');finish()}
+  }},'Show the answers');
+  host.append(...tas,h('div',{class:'row'},show),out);
+ });
+}
+function sPhysMark(c,st,mark){
+ c.append(h('p',{class:'qtext'},st.q),h('div',{class:'tip'},'The underlying physics is marked as a whole: good understanding (3 marks), reasonable (2 marks), limited (1 mark). Good answers define the quantities, give the equations with every symbol and unit, explain why, and link to the aim. The physics does not need to be perfect.'));
+ const items=shuffle(PHYS_MARK);let n=0;
+ items.forEach(it=>{
+  const row=h('div',{class:'sortrow'},h('p',{class:'mute'},'Topic: '+it.topic),h('p',null,'“'+it.txt+'”'));const fb=h('div');let done=false;
+  const bs=[[1,'Limited (1)'],[2,'Reasonable (2)'],[3,'Good (3)']].map(([v,t])=>h('button',{class:'btn ghost sm',onclick:()=>{if(done)return;done=true;bs.forEach(b=>b.disabled=true);const ok=v===it.lvl;bs[v-1].classList.add(ok?'rightb':'wrongb');
+   fb.append(h('div',{class:'fb '+(ok?'ok':'no')},(ok?'✓ ':'✗ This shows '+['','limited','reasonable','good'][it.lvl]+' understanding. ')+it.why));n++;if(n===items.length)mark()}},t));
+  row.append(h('div',{class:'row'},bs),fb);c.append(row)});
+}
+
 /* App: pages, scaffolded steps, full virtual-lab assignment, progress. */
 const $=s=>document.querySelector(s);
 const KEY='assignmentHelper.v1';
@@ -831,7 +1144,7 @@ function done(s,i){if(!S.done[s.id+':'+i]){S.done[s.id+':'+i]=1;save()}}
 function renderStep(s,st,i){
  const c=h('div',{class:'step'},h('div',{class:'stephead'},h('span',{class:'badge'},'Step '+(i+1)),S.done[s.id+':'+i]?h('span',{class:'pill done'},'done ✓'):null));
  const mark=()=>{done(s,i);const p=c.querySelector('.stephead');if(!p.querySelector('.pill'))p.append(h('span',{class:'pill done'},'done ✓'))};
- ({mcq:sMcq,sort:sSort,write:sWrite,factor:sFactor,table:sTable,graph:sGraph}[st.t])(c,st,mark);
+ ({mcq:sMcq,sort:sSort,write:sWrite,table:sTable,graph:sGraph,evalL1:sEvalL1,evalL2:sEvalL2,evalL3:sEvalL3,evalMark:sEvalMark,physL1:sPhysL1,physL2:sPhysL2,physL3:sPhysL3,physMark:sPhysMark}[st.t])(c,st,mark);
  return c;
 }
 function sMcq(c,st,mark){
@@ -886,7 +1199,7 @@ function sWrite(c,st,mark){
     out.append(h('h4',null,'What a strong answer includes: tick each point you covered'),h('div',{class:'pts'},items.map(p=>h('label',{class:'pt'},h('input',{type:'checkbox',onchange:upd}),h('span',null,p)))),cnt);upd()}
    if(st.checks)out.append(h('h4',null,'Ask yourself'),h('div',{class:'pts'},st.checks.map(p=>h('label',{class:'pt'},h('input',{type:'checkbox'}),h('span',null,p)))));
    mark()}},'Check my answer');
-  holder.append(tas,h('div',{class:'row'},chkBtn),out);
+  holder.append(...tas,h('div',{class:'row'},chkBtn),out);
  }
  draw();
 }
@@ -940,7 +1253,7 @@ function pLab(m){
  const stg=[
   ()=>{const a=W.aim.steps[1],t=W.title.steps[2];return h('div',null,h('h3',null,'Write your title and aim'),h('p',{class:'mute'},'Look at the experiment above. No one will write these for you.'),
    writeStage('title',[['Title','An investigation of…',2]],t.hint,t.checks),writeStage('aim',[['Aim','To determine…',2]],a.hint,a.checks),next())},
-  ()=>h('div',null,h('h3',null,'Underlying physics'),writeStage('phys',sc.phys.boxes,null,W.physics.steps[2].checks,sc.phys.pts),next()),
+  ()=>h('div',null,h('h3',null,'Underlying physics'),writeStage('phys',sc.phys.boxes,null,W.physics.steps.find(x=>x.t==='write').checks,sc.phys.pts),next()),
   ()=>h('div',null,h('h3',null,'Brief description of the experiment'),writeStage('proc',sc.proc.map(q=>[q,'1 or 2 sentences']),W.procedure.steps[1].hint,W.procedure.steps[1].checks),next()),
   ()=>{let ok=false;const nb=h('button',{class:'btn',disabled:true,onclick:()=>{fa.stage++;route()}},'Continue to the table →');
    const lp=labPanel(fa.lab,fa.log,g5=>{ok=g5;nb.disabled=!g5});return h('div',null,h('h3',null,'Run the experiment'),lp,h('div',{class:'row'},h('button',{class:'btn ghost',onclick:()=>{fa.stage--;route()}},'← Back'),nb))},
@@ -956,7 +1269,7 @@ function pLab(m){
     h('div',{class:'row'},h('button',{class:'btn ghost',onclick:()=>{fa.stage--;route()}},'← Back'),nb))},
   ()=>{const s=W.comparison.steps[1];return h('div',null,h('h3',null,'Compare with a second source'),h('div',{class:'ctx'},sc.source),writeStage('comp',[["Your comparison with the source","My graph shows…"],["Your reference for the source","Author, title, page or the full web address"]],s.hint,s.checks),next())},
   ()=>{const s=W.conclusion.steps[1];return h('div',null,h('h3',null,'Conclusion'),h('p',{class:'mute'},aimLine(sc)),writeStage('conc',[['Your conclusion','My results show…',3]],s.hint,s.checks),next())},
-  ()=>{const s=W.evaluation.steps[2];return h('div',null,h('h3',null,'Evaluation'),h('p',{class:'mute'},fa.res.finalPct!=null?'Your calculated value was '+Math.round(fa.res.finalPct)+'% away from the value built into the experiment. Think about what could have caused that.':''),
+  ()=>{const s=W.evaluation.steps.find(x=>x.t==='write');return h('div',null,h('h3',null,'Evaluation'),h('p',{class:'mute'},fa.res.finalPct!=null?'Your calculated value was '+Math.round(fa.res.finalPct)+'% away from the value built into the experiment. Think about what could have caused that.':''),
    writeStage('eval',s.manual,s.hint,s.checks),next('Mark myself →'))},
   ()=>selfMark(fa,sc)
  ];

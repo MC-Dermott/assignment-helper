@@ -5,7 +5,7 @@ import os
 here=os.path.dirname(os.path.abspath(__file__))
 r=lambda p:open(os.path.join(here,'src',p),encoding='utf-8').read()
 h=r('home_template.html')
-for k,f in [('STYLE','style.css'),('APPCSS','app.css'),('PIO','progress_io.js'),('CONTENT','content.js'),('TOOLS','tools.js'),('APP','app.js')]:
+for k,f in [('STYLE','style.css'),('APPCSS','app.css'),('PIO','progress_io.js'),('CONTENT','content.js'),('TOOLS','tools.js'),('BANKS','banks.js'),('LEVELS','levels.js'),('APP','app.js')]:
     marker=('/*__%s__*/'%k)
     assert marker in h,k
     h=h.replace(marker,r(f))
