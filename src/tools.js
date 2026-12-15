@@ -11,7 +11,7 @@ const headWord=(sc,k)=>({iv:sc.iv.head,dv:sc.dv.head}[k]||'').toLowerCase().spli
 /* Key insight box from the SQA course reports. list = items of CR. */
 function crBox(list,title,open){
  if(!list.length)return null;
- return h('details',{class:'cr',open:open===false?null:true},h('summary',null,'📋 '+(title||'What the SQA course reports say')),
+ return h('details',{class:'cr',open:open===true?true:null},h('summary',null,'📋 '+(title||'What the SQA course reports say')),
   h('ul',{class:'pr'},list.map(x=>h('li',null,x.t,h('span',{class:'yr'},' ('+x.yr+')')))));
 }
 const ivTxt=(sc,x)=>sc.H&&sc.iv.dp!=null?Number(x).toFixed(sc.iv.dp):String(x);
