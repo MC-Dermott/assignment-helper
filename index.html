@@ -76,33 +76,895 @@ details{margin:8px 0}summary{cursor:pointer;font-weight:600}
 .mkrow.ok{border-color:#1b7f4b;background:#f1fbf5}.mkrow.no{border-color:#b3261e;background:#fff4f4}
 footer{text-align:center;color:var(--mute);font-size:.82rem;padding:20px}
 
-.hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:6px 0 10px}
-.soon{border:2px dashed var(--line);border-radius:14px;padding:18px;color:var(--mute);background:var(--card)}
+nav.menu{display:flex;gap:4px;flex-wrap:wrap;margin:0;padding:8px 20px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav.menu a{color:var(--ink);text-decoration:none;padding:7px 14px;border-radius:999px;border:1px solid var(--line);font-size:.93rem}
+nav.menu a:hover{border-color:var(--acc)}
+nav.menu a.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:10px 0}
+a.tile,button.tile{display:block;text-align:left;font:inherit;cursor:pointer;text-decoration:none;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px 18px;transition:border-color .12s,transform .12s}
+a.tile:hover,button.tile:hover{border-color:var(--acc);transform:translateY(-2px)}
+.tile .ic{font-size:1.8rem;line-height:1}.tile h2{margin:6px 0 4px;font-size:1.1rem}.tile p{margin:0 0 8px;color:var(--mute);font-size:.92rem}
+.tile .go{color:var(--acc);font-weight:700;font-size:.93rem}.tile .mk,.mk{display:inline-block;font-size:.75rem;font-weight:700;border-radius:999px;padding:1px 9px;background:var(--accbg);color:var(--acc);margin-bottom:6px}
+.card.warn{border-color:#f3d29b;background:var(--warnbg)}.card.hero{background:#eef3ff}
+.bar{height:10px;border-radius:99px;background:#e6eaf3;overflow:hidden;margin:8px 0}.bar span{display:block;height:100%;background:var(--ok)}
+.markcard{border:1px solid var(--line);border-left:6px solid #c9ced9;border-radius:10px;background:#fff;margin:8px 0;padding:0}
+.markcard.r1{border-left-color:var(--bad)}.markcard.r2{border-left-color:#e0a000}.markcard.r3{border-left-color:var(--ok)}
+.markcard summary{padding:10px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.markcard summary .marks{margin-left:auto}
+.markcard .mb{padding:2px 16px 14px}.mb h4{margin:12px 0 4px}
+.btn.sm,button.btn.sm{padding:5px 11px;font-size:.88rem}
+a.btn{display:inline-block;text-decoration:none}
+button.btn.on{background:var(--acc);color:#fff}
+.stephead{margin-bottom:6px}.stephead .pill{margin-left:6px}
+.sortrow{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;background:#fff}.sortrow p{margin:0 0 6px}
+.rightb{border-color:var(--ok)!important;background:var(--okbg)!important;color:#12562f!important}.wrongb{border-color:var(--bad)!important;background:var(--badbg)!important;color:#7a1a14!important}
+label.lb{display:block;font-weight:600;margin:10px 0 4px}
+textarea{margin-bottom:2px}
+ul.fl{list-style:none;padding:0;margin:8px 0}ul.fl li{padding:5px 10px;border-radius:7px;margin:4px 0}ul.fl li.ok{background:var(--okbg);color:#12562f}ul.fl li.no{background:var(--badbg);color:#7a1a14}
+.pts{margin:6px 0}.pt span{flex:1}
+.score{margin:8px 0}
+.fbbox{margin:6px 0}
+.tscroll{overflow-x:auto}
+table.dt{border-collapse:collapse;margin:8px 0;background:#fff}
+table.dt th,table.dt td{border:1px solid #aab3c5;padding:5px 8px;text-align:center;min-width:90px}
+table.dt th{background:#eef1f8;font-weight:600}
+table.dt input{width:100%;font:inherit;padding:5px;border:1px solid var(--line);border-radius:5px}
+table.dt input.hd{font-size:.82rem}
+input.cell{width:100px;font:inherit;padding:5px 7px;border:1px solid var(--line);border-radius:6px}
+input.good{border-color:var(--ok)!important;background:var(--okbg)}input.bad{border-color:var(--bad)!important;background:var(--badbg)}
+input.wide{flex:1;min-width:220px;font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px}
+.meterwrap{margin:10px 0}.meter{font:700 2.2rem/1.2 ui-monospace,Menlo,monospace;background:#102a1c;color:#6dff9c;border-radius:10px;padding:8px 16px;display:inline-block;min-width:150px;text-align:center}
+.stat{margin:8px 0;font-weight:600}.stat.okk{color:var(--ok)}
+.gstage{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0;background:#fff}.gstage h4{margin:0 0 8px}
+.paper{width:100%;max-width:680px;height:auto;border:1px solid #c9b36b;border-radius:6px;cursor:crosshair;display:block;background:#fffdf5;touch-action:manipulation}
+.board{margin:8px 0}
+.stepper{display:flex;gap:4px;flex-wrap:wrap;margin:10px 0}.sp{font-size:.78rem;padding:3px 9px;border-radius:999px;background:#eef1f8;color:var(--mute)}.sp.cur{background:var(--acc);color:#fff;font-weight:700}.sp.ok{background:var(--okbg);color:var(--ok)}
+.mkrow{justify-content:space-between;align-items:center}.mkrow .grow{flex:1}.mkrow select{width:64px}
+.row.total{font-size:1.2rem;margin:12px 0}
+.ctx{margin:8px 0}
+footer{max-width:860px;margin:0 auto}
+@media(max-width:600px){nav.menu{padding:8px 10px}header{padding:12px}}
+
 </style>
 </head>
 <body>
-<header><h1>Physics Assignment Helper</h1><p id="sub">Help for planning, doing and writing up your assignment</p><div id="courses"></div></header>
-<main>
-<div class="hub" id="hub"></div>
-</main>
+<header><h1>Physics Assignment Helper</h1><p id="sub"></p><div id="courses"></div></header>
+<nav class="menu" id="menu" aria-label="Sections"></nav>
+<main id="view"></main>
+<footer>For practice before your assignment. Not to be used during the research or report stages. Experiments here are simulated: made-up data only.</footer>
 <script>
-/* All the site's content lives here. Edit this file, then run: python3 build.py
-   PLACEHOLDER: Luke will supply the real stages, resources and checklists. */
-const COURSES={
- n5:{name:'National 5 Physics',short:'National 5',sections:[]},
- higher:{name:'Higher Physics',short:'Higher',sections:[]}
+/* Save / move progress: export the browser's saved progress to a file, import it on another device. Shared by both pages. */
+const PIO={
+ keys:['assignmentHelper.v1','assignmentHelper.course'],
+ html(){return '<div class="card"><h2>Save or move my progress</h2><p class="mute">Your progress is stored only in this browser on this device. Download a file to back it up, or to carry it to another device or browser, then load it there. It covers every course. Loading a file replaces the progress already saved on that device.</p><div class="row"><button class="btn" id="pioExp">Download my progress</button><label class="btn ghost" style="cursor:pointer">Load a progress file<input type="file" id="pioImp" accept=".json,application/json" hidden></label></div><div id="pioMsg" class="mute" style="margin-top:8px"></div></div>'},
+ say(t,bad){const m=document.getElementById('pioMsg');if(m){m.textContent=t;m.style.color=bad?'#b3261e':'#1b7f4b'}},
+ wire(){
+  const ex=document.getElementById('pioExp'),im=document.getElementById('pioImp');if(!ex||!im)return;
+  ex.onclick=()=>{
+   const data={};try{PIO.keys.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data[k]=v})}catch(e){return PIO.say('This browser is blocking saved progress, so there is nothing to download.',true)}
+   if(!Object.keys(data).length)return PIO.say('No progress saved in this browser yet.',true);
+   const blob=new Blob([JSON.stringify({app:'assignment-helper-progress',version:1,saved:new Date().toISOString(),data})],{type:'application/json'});
+   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='assignment-helper-progress-'+new Date().toISOString().slice(0,10)+'.json';
+   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+   PIO.say('Downloaded. Keep the file somewhere safe, then use “Load a progress file” on any other device.');
+  };
+  im.onchange=()=>{
+   const f=im.files[0];if(!f)return;if(f.size>5e6)return PIO.say('That file is too big to be a progress file.',true);
+   const rd=new FileReader();
+   rd.onload=()=>{
+    let j;try{j=JSON.parse(rd.result)}catch(e){return PIO.say('That is not a progress file (it could not be read).',true)}
+    if(!j||j.app!=='assignment-helper-progress'||!j.data||typeof j.data!=='object')return PIO.say('That is not a progress file from this site.',true);
+    const ks=Object.keys(j.data).filter(k=>PIO.keys.includes(k));if(!ks.length)return PIO.say('The file contains no progress.',true);
+    for(const k of ks){if(typeof j.data[k]!=='string')return PIO.say('The file looks damaged.',true);if(k.endsWith('.v1')){try{JSON.parse(j.data[k])}catch(e){return PIO.say('The file looks damaged.',true)}}}
+    if(!confirm('Replace the progress saved on this device with the file from '+(j.saved||'').slice(0,10)+'?'))return;
+    try{ks.forEach(k=>localStorage.setItem(k,j.data[k]))}catch(e){return PIO.say('This browser would not save the progress.',true)}
+    location.reload();
+   };
+   rd.readAsText(f);im.value='';
+  };
+ }
 };
 
-const $=s=>document.querySelector(s);
+
+/* All the site's content lives here. Edit this file, then run: python3 build.py
+   Sources: Luke's N5 Guide to Practical Work, Assignment check list, Prep/ evaluation + underlying-physics exemplar summaries,
+   Methods/ folder (ohms_law, specific_heat_capacity...), SQA N5 Physics assignment mark scheme.
+   CHECK: the mark allocation in MARKS below follows the SQA N5 assignment (20 marks); please confirm against your marking instructions. */
+
+const COURSES={
+ n5:{name:'National 5 Physics',short:'National 5',ready:true,total:20,scaled:28,time:'1 hour 30 minutes'},
+ higher:{name:'Higher Physics',short:'Higher',ready:false}
+};
+
+/* ---------- Practice experiments. Each one is used for the section practice AND the virtual lab. ---------- */
+const SCEN={
+ ohm:{id:'ohm',name:"Current and voltage for a resistor",
+  ctx:"A student wants to find out how the current through a fixed resistor depends on the voltage across it. The resistor is connected to a variable d.c. power supply, with an ammeter in series and a voltmeter across the resistor.",
+  apparatus:["variable d.c. power supply","fixed resistor","ammeter (reads in mA)","voltmeter","connecting leads"],
+  iv:{name:'voltage across the resistor',sym:'V',unit:'V',head:'Voltage',vals:[0.5,1,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6],dp:1},
+  dv:{name:'current through the resistor',sym:'I',unit:'mA',head:'Current',dp:1},
+  titleKw:[['current'],['voltage','potential difference','p.d']],
+  aimKw:[['relationship','how','determine','verify'],['current'],['voltage','potential difference']],
+  rel:'direct',
+  sim:{make:r=>{const R=[150,220,330,470,680][Math.floor(r()*5)];return {R}},f:(x,p)=>x/p.R*1000,noise:.015,absn:.05,truth:p=>p.R,
+   gradMeaning:'The gradient of I against V is 1/R, so R = 1000 ÷ gradient (the 1000 converts mA to A).',
+   final:{prompt:'Use your gradient to calculate the resistance of the resistor.',calc:m=>1000/m,unit:'Ω',tol:.1}},
+  source:"Practice source: a textbook states that for a resistor at constant temperature the current is directly proportional to the voltage across it.",
+  relText:"current is directly proportional to voltage",
+  phys:{pts:[
+   "Defines current (charge passing a point each second, I = Q/t) and/or voltage (energy given to each coulomb of charge, V = E/Q).",
+   "States V = IR and says what each symbol is and its unit (V in volts, I in amperes, R in ohms).",
+   "Says that for a fixed resistance at constant temperature, current is directly proportional to voltage, so a graph of I against V is a straight line through the origin.",
+   "Says what the gradient of the graph means (I against V has gradient 1/R).",
+   "Explains why: a bigger voltage gives each charge more energy, so more charge flows each second; the resistance stays the same, so the ratio V/I stays constant.",
+   "Says why other things must be kept constant (e.g. temperature, because a hot resistor changes its resistance)."],
+   boxes:[["Define the quantities you will measure","e.g. what is current? what is voltage?"],["The rule linking them","Write the equation with every symbol named and its unit."],["What the rule predicts for your graph, and why","What shape of graph? What does the gradient mean? Why does the pattern happen?"]]},
+  proc:["Which equipment did you use and how was it connected?","What did you change (independent variable) and how?","What did you measure (dependent variable) and with what?"],
+  factors:[
+   {t:"The resistor warms up as current flows, so its resistance changes during the experiment.",sig:true,why:"A real, specific effect on the readings: resistance rises with temperature, so the later readings would not follow the pattern.",fix:"Switch the supply off between readings and let the resistor cool, or keep the current low."},
+   {t:"The stated (nominal) value of the resistor may not be accurate.",sig:true,why:"If you compare your calculated resistance with the value printed on the resistor, an inaccurate nominal value would explain a difference.",fix:"Measure the resistor with an ohmmeter and use that value instead."},
+   {t:"There might have been human error when reading the meters.",sig:false,why:"'Human error' does not name an actual factor. A marker cannot tell what went wrong or how."},
+   {t:"A more accurate voltmeter should be used.",sig:false,why:"A voltmeter reading to 0.01 V would not significantly change a result built from readings of several volts."},
+   {t:"More repeat readings should be taken.",sig:false,why:"Only a significant factor if your repeats varied a lot. Here the three readings agree within about 1 to 2%, so more repeats would change little."}]},
+ boyle:{id:'boyle',name:"Pressure and volume of a gas",
+  ctx:"A student traps a fixed mass of air in a sealed syringe connected to a pressure sensor. Pushing the plunger changes the volume of the trapped air, and the sensor shows its pressure. The air is left to settle to room temperature before each reading.",
+  apparatus:["syringe with a sealed end","pressure sensor and display (reads in kPa)","short connecting tube"],
+  iv:{name:'volume of the trapped air',sym:'V',unit:'cm³',head:'Volume',vals:[10,15,20,25,30,35,40,45,50],dp:0},
+  dv:{name:'pressure of the trapped air',sym:'P',unit:'kPa',head:'Pressure',dp:0},
+  titleKw:[['pressure'],['volume']],
+  aimKw:[['relationship','how','determine','verify'],['pressure'],['volume']],
+  rel:'inverse',
+  deriv:{head:'1/Volume',unit:'cm⁻³',f:x=>1/x,dp:3},
+  sim:{make:r=>({k:4800+Math.floor(r()*500)}),f:(x,p)=>p.k/x,noise:.012,absn:.5,truth:p=>p.k,
+   gradMeaning:'P is directly proportional to 1/V, so the gradient of P against 1/V is the constant P × V.',
+   final:{prompt:'Use your gradient to find the value of P × V for the trapped air (the constant).',calc:m=>m,unit:'kPa cm³',tol:.1}},
+  source:"Practice source: a textbook states that for a fixed mass of gas at constant temperature, the pressure is inversely proportional to the volume (P1V1 = P2V2).",
+  relText:"pressure is inversely proportional to volume (P × V is constant)",
+  phys:{pts:[
+   "Defines pressure as force per unit area (P = F/A), and says the gas pressure comes from particles colliding with the container walls.",
+   "States the gas law with symbols named and units: P1V1 = P2V2 (or PV = constant) for a fixed mass of gas at constant temperature.",
+   "Explains in terms of kinetic theory: a smaller volume means the particles hit the walls more often, so the force on the walls and the pressure increase.",
+   "Says the temperature is constant so the average speed of the particles does not change, and links this to why the temperature must be kept constant in the experiment.",
+   "Says P and V are inversely proportional, so a graph of P against 1/V is a straight line through the origin.",
+   "Says what the gradient of the P against 1/V graph means (the constant P × V)."],
+   boxes:[["Define the quantities you will measure","e.g. what is pressure? where does the pressure of a gas come from?"],["The rule linking them","Write the equation with every symbol named and its unit."],["Explain the rule using kinetic theory","What happens to the particles when the volume changes, and why does the pressure change?"]]},
+  proc:["Which equipment did you use and how was it connected?","What did you change (independent variable) and how?","What did you measure (dependent variable) and with what?"],
+  factors:[
+   {t:"The air in the tube between the syringe and the sensor is not shown on the syringe scale, so the true volume is a little bigger than the reading.",sig:true,why:"A specific, measurable error in every volume reading (it matters most for small volumes).",fix:"Find the volume of the tube and add it to every syringe reading."},
+   {t:"Compressing the air quickly warms it, so the temperature is not constant.",sig:true,why:"The gas law only applies at constant temperature, so a warm gas gives a pressure that is too high.",fix:"Push the plunger slowly and wait for the air to cool to room temperature before reading."},
+   {t:"The syringe plunger might have been pushed in slightly wrong.",sig:false,why:"Vague. It does not say which measurement was affected or how."},
+   {t:"A digital pressure sensor reading to 0.1 kPa would be better.",sig:false,why:"The pressure readings are hundreds of kPa. A finer sensor would not significantly change the result."},
+   {t:"More repeat readings should be taken.",sig:false,why:"Only worth saying if your repeats varied a lot. Here they agree to within about 1%."}]},
+ hooke:{id:'hooke',name:"Force and extension of a spring",
+  ctx:"A student hangs weights from the end of a spring and uses a metre stick to measure how much longer the spring becomes. The same spring is used every time and it is never stretched beyond its elastic limit.",
+  apparatus:["spring","slotted weights and holder (weight in newtons)","clamp stand","metre stick"],
+  iv:{name:'weight hung from the spring',sym:'F',unit:'N',head:'Weight',vals:[1,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6],dp:1},
+  dv:{name:'extension of the spring',sym:'x',unit:'mm',head:'Extension',dp:0},
+  titleKw:[['force','weight','load','mass'],['extension','stretch','length']],
+  aimKw:[['relationship','how','determine','verify'],['force','weight','load','mass'],['extension','stretch','length']],
+  rel:'direct',
+  sim:{make:r=>({k:25+Math.floor(r()*30)}),f:(x,p)=>x/p.k*1000,noise:.004,absn:1.0,truth:p=>p.k,
+   gradMeaning:'The gradient of extension against force is 1/k (in mm per N), so k = 1000 ÷ gradient in N/m.',
+   final:{prompt:'Use your gradient to calculate the spring constant k of the spring (in N/m).',calc:m=>1000/m,unit:'N/m',tol:.1}},
+  source:"Practice source: a textbook states that for a spring within its elastic limit, the extension is directly proportional to the force applied (F = kx).",
+  relText:"extension is directly proportional to the force applied",
+  phys:{pts:[
+   "Defines force or weight (the weight of a mass is W = mg, measured in newtons) and extension (the increase in length of the spring).",
+   "States the spring law F = kx with symbols named and units (k = spring constant, N/m).",
+   "Says that within the elastic limit the extension is directly proportional to the force, so a graph of extension against force is a straight line through the origin.",
+   "Explains what elastic means (the spring returns to its original length when the force is removed) and what the elastic limit is.",
+   "Says what the gradient of the graph means (extension against force has gradient 1/k).",
+   "Explains why: a bigger force stretches the bonds between the atoms in the spring further apart, by a bigger amount."],
+   boxes:[["Define the quantities you will measure","e.g. what is extension? how is the force on the spring found?"],["The rule linking them","Write the equation with every symbol named and its unit."],["What the rule predicts for your graph, and why","What shape of graph? What happens at the elastic limit?"]]},
+  proc:["Which equipment did you use and how was it set up?","What did you change (independent variable) and how?","What did you measure (dependent variable) and with what?"],
+  factors:[
+   {t:"The metre stick was read by eye from different positions, so parallax changes the reading of the end of the spring.",sig:true,why:"A specific cause that changes the extension readings by a few millimetres, which matters when the extensions are small.",fix:"Fix a pointer to the bottom of the spring and read the ruler with a set square so it is always read at the same angle."},
+   {t:"The unstretched length of the spring was not measured carefully, so every extension is wrong by the same amount.",sig:true,why:"An error in the starting length shifts every extension, so the line would not pass through the origin.",fix:"Measure the length of the spring with only the weight holder on, and subtract this from every length."},
+   {t:"There could have been human error somewhere.",sig:false,why:"Does not name a factor, so cannot be credited."},
+   {t:"A heavier spring should have been used.",sig:false,why:"There is no reason given why the spring was a problem, and no link to the accuracy of the readings."},
+   {t:"A more accurate stopwatch should be used.",sig:false,why:"A stopwatch is not part of this experiment."}]},
+ shc:{id:'shc',name:"Heating a metal block",
+  ctx:"A student heats a 1.00 kg metal block using a 60 W electric immersion heater. The block is wrapped in a layer of insulation. A thermometer in a second hole in the block shows the temperature, and a stopwatch measures the heating time.",
+  apparatus:["1.00 kg metal block with two holes","60 W immersion heater and joulemeter","thermometer","stopwatch","insulation"],
+  iv:{name:'heating time',sym:'t',unit:'s',head:'Time',vals:[60,120,180,240,300,360,420,480,540,600],dp:0},
+  dv:{name:'temperature rise of the block',sym:'ΔT',unit:'°C',head:'Temperature rise',dp:1},
+  titleKw:[['temperature'],['time','energy','heat']],
+  aimKw:[['relationship','how','determine','verify'],['temperature'],['time','energy','heat']],
+  rel:'direct',
+  sim:{make:r=>({c:[385,450,900][Math.floor(r()*3)]}),f:(x,p)=>60*x/(p.c*1.0),noise:.01,absn:.2,truth:p=>p.c,
+   gradMeaning:'The block gains energy E = Pt, and Eh = cmΔT, so ΔT = (P/cm) × t. The gradient of ΔT against t is P/(cm), so c = P ÷ (m × gradient).',
+   final:{prompt:'Use your gradient to calculate the specific heat capacity of the metal (P = 60 W, m = 1.00 kg).',calc:m=>60/(1.0*m),unit:'J/kg/°C',tol:.1}},
+  source:"Practice source: a textbook states that the temperature rise of a block is directly proportional to the energy supplied to it when the mass is constant (Eh = cmΔT).",
+  relText:"temperature rise is directly proportional to heating time",
+  phys:{pts:[
+   "Defines specific heat capacity: the energy needed to raise the temperature of 1 kg of a substance by 1 °C.",
+   "Gives Eh = cmΔT with every symbol named and its unit (Eh in joules, c in J/kg/°C, m in kg, ΔT in °C).",
+   "Gives E = Pt for the energy supplied by the heater, and links the two equations.",
+   "Says the temperature rise is directly proportional to the time, so ΔT against t is a straight line through the origin.",
+   "Says what the gradient of the graph means (ΔT against t has gradient P/(cm)).",
+   "Explains why: more time means more energy supplied to the particles in the block, so they vibrate faster and the temperature rises."],
+   boxes:[["Define the quantities you will measure","e.g. what is specific heat capacity? what does temperature rise mean?"],["The equations that link them","Write them with every symbol named and its unit."],["What the equations predict for your graph, and why","What shape of graph? What does the gradient mean?"]]},
+  proc:["Which equipment did you use and how was it set up?","What did you change (independent variable) and how?","What did you measure (dependent variable) and with what?"],
+  factors:[
+   {t:"Some of the energy from the heater is lost to the air around the block, so the temperature rise is less than it should be.",sig:true,why:"A specific, significant cause: it makes the calculated specific heat capacity too high.",fix:"Wrap the block in thicker insulation, or heat for a shorter time."},
+   {t:"The thermometer was not in good thermal contact with the block, so it read a lower temperature than the block.",sig:true,why:"A specific cause that changes the temperature readings directly.",fix:"Put a few drops of oil in the thermometer hole so heat passes from the block to the thermometer."},
+   {t:"The stopwatch has a reaction-time error.",sig:false,why:"A fraction of a second in a heating time of many minutes is insignificant."},
+   {t:"Human error when reading the thermometer.",sig:false,why:"Does not name an actual factor, so cannot be credited."},
+   {t:"A more accurate mass balance should be used.",sig:false,why:"The mass is given as 1.00 kg, so this would not significantly change the result."}]}
+};
+
+/* ---------- Marks map (N5 assignment, 20 marks) ---------- */
+const MARKS=[
+ {id:'title',code:'Title',marks:1,sec:'Title',title:'An informative title',sect:'title',
+  wants:["Tells a reader what your experiment is about in as few words as possible.","Often just a shorter version of your aim: someone should be able to guess your aim from it."],
+  ask:["Could someone who has never seen your report tell what you investigated?","Does it name the quantities you studied?"],tip:"A title like 'Physics assignment' scores nothing."},
+ {id:'aim',code:'Aim',marks:1,sec:'Aim',title:'An aim that describes the purpose of the investigation',sect:'aim',
+  wants:["A clear statement of what you are trying to find out. Use 'determine' (a relationship or a value) or 'verify' (a law).","At N5 your aim should be about a relationship between two quantities."],
+  ask:["What did you change and what did you measure?","Could your aim be answered with just 'yes' or 'no'? If so, rewrite it.","Does your aim match the experiment you actually did?"],tip:"If your aim is a relationship, your conclusion must state that relationship."},
+ {id:'phys',code:'Physics',marks:3,sec:'Underlying physics',title:'Underlying physics relevant to the aim',sect:'physics',
+  wants:["Marked on the whole report as limited (1), reasonable (2) or good (3) understanding.","Defines the quantities, gives the equations with every symbol named, and explains why the pattern happens.","Everything you write is about your aim, not general background."],
+  ask:["Which rule links your two quantities and what does it predict for your graph?","Can you explain why the pattern happens, not only what it is?","For gas experiments: have you explained it in terms of particle collisions?"],tip:"Never write something you do not understand: it is obvious to a marker. The physics does not need to be perfect, but it does need to be yours."},
+ {id:'m3a',code:'3a',marks:1,sec:'Data',title:'A brief description of the experiment',sect:'procedure',
+  wants:["3 to 4 sentences so a reader can visualise what you did (they do not have to be able to repeat it).","The setup, the independent variable and how you changed it, the dependent variable and how you measured it."],
+  ask:["Have you named the key equipment and said how it was used?","Have you said what you changed and what you measured?"]},
+ {id:'m3b',code:'3b',marks:1,sec:'Data',title:'Sufficient raw data',sect:'table',
+  wants:["At least 5 different values of the independent variable.","Repeats: ideally repeat the whole experiment 3 times, not the same reading 3 times in a row."],
+  ask:["How many different values did you use?","Are your repeats real repeats?"]},
+ {id:'m3c',code:'3c',marks:1,sec:'Data',title:'Raw data in a table with headings and units',sect:'table',
+  wants:["A column for each set of measurements, including each repeat and the average.","Every column heading has a quantity and a unit, usually in brackets, with units kept out of the cells.","Only raw data: the readings straight from your instruments."],
+  ask:["Does every column, including the repeats and the average, have a unit?","Is everything in the table a raw reading or a value you calculated from one?"]},
+ {id:'m3d',code:'3d',marks:1,sec:'Data',title:'Values correctly calculated from the raw data',sect:'table',
+  wants:["Averages and any other calculated values are correct.","Show how you calculated an average at least once (an example calculation)."],
+  ask:["Have you shown one worked example for each calculated column?"]},
+ {id:'m3e',code:'3e',marks:1,sec:'Data',title:'Comparative data from a second source',sect:'comparison',
+  wants:["Data or a result from the internet, a book or a journal that you can compare with your own."],
+  ask:["Is the source about the same relationship or quantity?"]},
+ {id:'m3f',code:'3f',marks:1,sec:'Data',title:'A reference for the source',sect:'comparison',
+  wants:["Enough detail for someone else to find the source again, such as the full web address or book title."],
+  ask:["Could someone find your source from the reference alone?"]},
+ {id:'m4a',code:'4a',marks:1,sec:'Graph',title:'The correct type of graph',sect:'graph',
+  wants:["A scatter graph with a line of best fit.","The independent variable is usually on the x-axis.","Plot a graph that will give a straight line if you are testing direct or inverse proportion (for inverse proportion plot one variable against 1 over the other)."],
+  ask:["Which variable goes on which axis?","If the points follow a straight line, did you use a ruler? If they curve, did you draw the curve freehand?"]},
+ {id:'m4b',code:'4b',marks:1,sec:'Graph',title:'Suitable scales',sect:'graph',
+  wants:["Scales that use as much of the graph paper as possible, with even steps."],
+  ask:["Do your points fill more than half of each axis?"]},
+ {id:'m4c',code:'4c',marks:1,sec:'Graph',title:'Suitable labels and units on the axes',sect:'graph',
+  wants:["Each axis labelled with the quantity and its unit."],ask:["Does each axis have a quantity and a unit?"]},
+ {id:'m4d',code:'4d',marks:1,sec:'Graph',title:'Points plotted accurately, with a best-fit line or curve',sect:'graph',
+  wants:["Points plotted to within half a small square.","A line of best fit that balances the points. Once it is drawn, analyse the line, not the points."],
+  ask:["Does your line have about as many points above it as below?","If your relationship is a direct proportion, does the line go through the origin?"]},
+ {id:'m5',code:'5',marks:1,sec:'Analysis',title:'Experimental data compared with the source data',sect:'comparison',
+  wants:["Say what your graph shows and compare it with your source: 'My graph shows the same as … (source)' or 'is different because …'."],
+  ask:["Have you said whether your results agree with your source?"]},
+ {id:'m6',code:'6',marks:1,sec:'Conclusion',title:'A conclusion related to the aim and supported by the data',sect:'conclusion',
+  wants:["If you measured a value, the final value you calculate from your graph.","If you determined or verified a relationship, state the relationship and the evidence for it (the shape of the graph)."],
+  ask:["Does your conclusion answer your aim?","Have you given evidence, such as 'because my graph is a straight line through the origin'?"]},
+ {id:'m7',code:'7',marks:2,sec:'Evaluation',title:'A factor that affected reliability, accuracy or precision, and what was or could be done about it',sect:'evaluation',
+  wants:["Mark 1: a specific factor that had a significant effect on your results.","Mark 2: what you did, or could do, to reduce that factor. You cannot get the second mark without the first."],
+  ask:["Is it specific to YOUR experiment, not just 'human error'?","Does your fix deal with that exact problem?","Would 'more repeats' help? Only if your repeats actually varied a lot."],tip:"Several candidates scored 0 because they ran out of time and never wrote the evaluation."},
+ {id:'m8',code:'8',marks:1,sec:'Report',title:'A report that can be easily followed',sect:null,
+  wants:["Sections in a logical order with clear headings, calculations shown, and the report easy to follow from start to finish."],
+  ask:["Does every part have a heading?","Are the sections in the order of the experiment?"]}
+];
+
+/* ---------- Practice sections: each is a sequence of scaffolded steps ---------- */
+const SECTIONS=[
+{id:'title',name:'Title',icon:'🏷️',marks:'1 mark',blurb:'Write a title that says what the experiment is about, in as few words as possible.',
+ steps:[
+ {t:'mcq',q:"A student measures the pressure of a trapped gas as its volume is changed. Which is the best title?",opts:["Physics assignment","Gas experiment","An investigation of how the pressure of a gas depends on its volume","Pressure"],ans:2,why:"It names both quantities and tells you what was done. 'Physics assignment' and 'Gas experiment' say nothing about what was investigated, and 'Pressure' names only one quantity."},
+ {t:'mcq',q:"Which title tells you the most about an experiment where a student hangs weights on a spring and measures how far it stretches?",opts:["Springs","An investigation to determine the relationship between the force applied to a spring and its extension","Hooke's law experiment, 2025","My results"],ans:1,why:"It names the two quantities (force and extension) and the object (a spring). 'Hooke's law experiment' sounds fine, but a reader who does not know Hooke's law learns nothing."},
+ {t:'write',q:"Write a title for this experiment.",scen:['ohm','boyle','hooke','shc'],boxes:[["Your title","e.g. An investigation of…"]],
+  hint:(sc,tx)=>[{ok:sc.titleKw.every(g=>g.some(w=>tx.toLowerCase().includes(w))),m:'Names both quantities from the experiment'},{ok:tx.trim().split(/\s+/).length>=4&&tx.trim().split(/\s+/).length<=22,m:'Short but informative (about 4 to 20 words)'},{ok:!/^\s*(physics|assignment|experiment|my)\b/i.test(tx),m:"Not a vague label like 'Physics assignment'"}],
+  checks:["Would a stranger know what was investigated?","Does it name the quantities, not just the topic?","Is it short (a shorter version of the aim)?"]}
+ ]},
+{id:'aim',name:'Aim',icon:'🎯',marks:'1 mark',blurb:'Write an aim that says what you are trying to find out: a relationship or a value, not a yes/no question.',
+ steps:[
+ {t:'sort',q:"Would this aim score the mark? Decide, then read why.",labels:['Would score','Would not score'],items:[
+  {txt:"To determine the relationship between the voltage across a resistor and the current through it.",a:0,why:"States what is being determined and names both quantities."},
+  {txt:"To find out if voltage affects current in a resistor.",a:1,why:"Can be answered yes or no. At N5 your aim should be about a relationship between two quantities."},
+  {txt:"To determine the specific heat capacity of aluminium.",a:0,why:"Determining a value is a suitable aim."},
+  {txt:"To investigate Ohm's law. (The experiment used a filament lamp.)",a:1,why:"The aim does not match the experiment: a filament lamp does not obey Ohm's law, so the aim and the experiment disagree."},
+  {txt:"To find out how mass affects weight.",a:1,why:"Below N5 level. Weight = mass × gravitational field strength is covered before N5, so it is not a suitable investigation."},
+  {txt:"To verify the relationship between the pressure and volume of a fixed mass of gas at constant temperature.",a:0,why:"'Verify' is a suitable verb for testing a law, and it names the quantities and the conditions."},
+  {txt:"To see what happens when you stretch a spring.",a:1,why:"Too vague: which quantities, and what will you find out?"},
+  {txt:"To determine how the extension of a spring depends on the force applied to it.",a:0,why:"Names the two quantities and the kind of finding (how one depends on the other)."}]},
+ {t:'write',q:"Write an aim for this experiment. Your teacher would not write it for you, so do your own thinking.",scen:['ohm','boyle','hooke','shc'],boxes:[["Your aim","To determine…"]],
+  hint:(sc,tx)=>{const t=tx.toLowerCase();return [{ok:sc.aimKw.slice(1).every(g=>g.some(w=>t.includes(w))),m:'Names both quantities from the experiment'},{ok:/determin|verify/.test(t),m:"Uses 'determine' or 'verify'"},{ok:!/^\s*to\s+(find out|see|check|test)\s+(if|whether)/.test(t),m:'Not a yes/no question'},{ok:/relationship|depends|dependence|how /.test(t)||/value|specific|constant/.test(t),m:'Says what you will find out (a relationship or a value)'}]},
+  checks:["Does it say what I am changing and what I am measuring?","Could it be answered with a plain 'yes' or 'no'?","Does it match the experiment I would actually do?"]}
+ ]},
+{id:'physics',name:'Underlying physics',icon:'⚛️',marks:'3 marks',blurb:'Show you understand the physics behind the experiment: define, give the rule with symbols, predict the graph and explain why.',
+ steps:[
+ {t:'mcq',q:"A student writes about the pressure of a gas. Which sentence shows the most understanding?",opts:["When the volume goes down the pressure goes up.","When the volume is smaller, the particles hit the container walls more often, so there is a bigger force on each square metre of wall and the pressure is greater.","Pressure and volume are related by a gas law.","Pressure is measured in kilopascals."],ans:1,why:"It explains why. The first just restates the pattern, the third names a law without saying anything, and the fourth is a fact that does not link to the aim. Markers want the reason behind the pattern."},
+ {t:'mcq',q:"A student defines a quantity and gives an equation. Which is the better way to give the equation?",opts:["E = cmΔT","Eh = cmΔT, where Eh is the energy in joules, c is the specific heat capacity in J/kg/°C, m is the mass in kg and ΔT is the temperature change in °C.","The energy is found using a formula that involves mass and temperature.","Eh = cmΔT (this is in the data booklet)"],ans:1,why:"Every symbol is named and has its unit. This is what the 3/3 exemplars did."},
+ {t:'write',q:"Write the underlying physics for this experiment, one box at a time. Write in your own words: do not write anything you do not understand.",scen:['ohm','boyle','hooke','shc'],useBoxes:true,
+  checksFrom:'phys',
+  checks:["Every symbol in my equations is named and has a unit.","What I wrote is about this experiment, not general background.","I explained WHY the pattern happens, not only what it is."]}
+ ]},
+{id:'procedure',name:'Experiment description',icon:'🔧',marks:'1 mark (3a)',blurb:'Describe what you did in 3 to 4 sentences so a reader can picture the experiment.',
+ steps:[
+ {t:'mcq',q:"Which of these should NOT be in a brief description of your experiment?",opts:["The key equipment and how it was used","The independent variable and how you changed it","The exact list of every reading you took","How the dependent variable was measured"],ans:2,why:"The readings belong in your table. The description is just 3 to 4 sentences that let a reader visualise the experiment. They do not need to be able to repeat it."},
+ {t:'write',q:"Describe this experiment in 3 to 4 sentences, using the three boxes as a guide.",scen:['ohm','boyle','hooke','shc'],useProc:true,
+  hint:(sc,tx)=>{const n=tx.split(/[.!?]+/).filter(s=>s.trim().length>8).length;return [{ok:n>=3&&n<=6,m:'About 3 to 4 sentences in total ('+n+' found)'},{ok:sc.apparatus.some(a=>tx.toLowerCase().includes(a.split(' ')[0].toLowerCase())),m:'Names some of the equipment'}]},
+  checks:["I said what equipment I used and how it was connected or set up.","I said what I changed (independent variable) and how.","I said what I measured (dependent variable) and with what.","I did not list my readings or give the range."]}
+ ]},
+{id:'table',name:'Tables and data',icon:'📋',marks:'3 marks (3b, 3c, 3d)',blurb:'Record raw data with repeats, give every column a heading with a unit, and calculate averages correctly.',
+ steps:[
+ {t:'mcq',q:"Which is the best heading for a column of current readings?",opts:["Current","Current (A)","Current in the circuit is 0.20 A","I"],ans:1,why:"A quantity and a unit in brackets, with the unit kept out of the cells. Every column needs this, including the repeats and the average."},
+ {t:'mcq',q:"A student times a trolley with a stopwatch, then calculates speed. Which can go in the raw data table?",opts:["The speeds only","The times only","Neither: raw data is never allowed","Both, but not the stopwatch times"],ans:1,why:"You can only take in RAW data: the readings straight from your instruments. The speeds are calculated, so they show how you used the data, but the times are the raw data."},
+ {t:'mcq',q:"What is the best way to get repeated readings?",opts:["Take the same reading three times in a row","Repeat the whole experiment three times, resetting everything each time","Take one reading and multiply by three","Only repeat the readings that look wrong"],ans:1,why:"Repeating the full experiment catches problems that taking the same reading three times in a row would hide."},
+ {t:'table',q:"Practise building a results table. The raw readings are filled in: give each column a proper heading and work out the average (and any other calculated column).",practice:true}
+ ]},
+{id:'graph',name:'Graphs',icon:'📈',marks:'4 marks (4a to 4d)',blurb:'Choose the axes, pick scales, label and plot points, draw a line of best fit and use its gradient.',
+ steps:[
+ {t:'mcq',q:"A student measures the pressure P and volume V of a gas and finds P gets smaller as V gets bigger. Which graph should they plot to test inverse proportion?",opts:["P against V","P against 1/V","V against P²","P against V, joined dot to dot"],ans:1,why:"If P is inversely proportional to V then P is directly proportional to 1/V, so P against 1/V is a straight line through the origin."},
+ {t:'mcq',q:"The points on your graph look as if they follow a straight line. What do you draw?",opts:["Join each point to the next with a ruler","A freehand wavy line through the points","A ruler line of best fit with about as many points above as below","A line from the first point to the last point"],ans:2,why:"The line of best fit is what you analyse, so it must balance the points. If the points curve, draw a smooth freehand curve instead."},
+ {t:'mcq',q:"For a direct proportion, what should your line of best fit do?",opts:["Always start at the first point","Go through the origin","Go through every point","Be as steep as possible"],ans:1,why:"Direct proportion means that when one quantity is zero, so is the other, so the line passes through the origin."},
+ {t:'graph',q:"Practise the whole graph: axes, scales, labels, plotting, line and gradient.",practice:true}
+ ]},
+{id:'comparison',name:'Comparing with a source',icon:'🔎',marks:'3 marks (3e, 3f, 5)',blurb:'Compare your results with data from a second source, and give a reference for it.',
+ steps:[
+ {t:'sort',q:"Would this comparison score the mark? Imagine a student whose graph of extension against force was a straight line through the origin.",labels:['Would score','Would not score'],items:[
+  {txt:"My graph shows the same as the graph in my source (Physics Today textbook, p.54): the extension of the spring is directly proportional to the force because both are straight lines through the origin.",a:0,why:"Says what both graphs show and compares them. The reference is identified."},
+  {txt:"My results are good.",a:1,why:"No comparison is made: it does not say what the source shows or whether the results agree."},
+  {txt:"My graph is different from the graph in the source because mine does not go through the origin, so I think my starting length was measured wrongly.",a:0,why:"A difference is also a valid comparison, as long as it is said clearly and the likely reason is given."},
+  {txt:"I looked at the internet and found data.",a:1,why:"Does not say what the data showed, how it compares with yours, or which source it was."}]},
+ {t:'write',q:"A student's results are described below. Write the comparison with the source, then say how you would reference it.",scen:['ohm','boyle','hooke','shc'],useSource:true,
+  hint:(sc,tx)=>[{ok:/same|agree|similar|different|differ|consistent/i.test(tx),m:'Says whether the results agree or differ'},{ok:/because|since|so |which/i.test(tx),m:'Gives a reason or evidence'}],
+  checks:["I said what MY graph shows.","I said what the source shows.","I said whether they are the same or different, and why.","I have a reference someone else could use to find the source."]}
+ ]},
+{id:'conclusion',name:'Conclusion',icon:'✅',marks:'1 mark',blurb:'State what you found out, answer your aim, and give the evidence from your data.',
+ steps:[
+ {t:'sort',q:"The aim was to determine the relationship between the voltage across a resistor and the current through it. The graph of current against voltage is a straight line through the origin. Would this conclusion score?",labels:['Would score','Would not score'],items:[
+  {txt:"My results show that the current is directly proportional to the voltage, because my graph of current against voltage is a straight line through the origin.",a:0,why:"States the relationship and gives evidence from the graph."},
+  {txt:"The current increases when the voltage increases.",a:1,why:"This is not specific enough: it could be many relationships. It does not say directly proportional and gives no evidence."},
+  {txt:"My experiment worked and I proved Ohm's law.",a:1,why:"No relationship is stated and there is no evidence from the data."},
+  {txt:"The gradient of my graph was 0.0045 A/V, so the resistance of the resistor was 220 Ω.",a:1,why:"The aim was a relationship, so the conclusion must state the relationship. A value alone would only be right for an aim that asked for a value."}]},
+ {t:'write',q:"Write a conclusion for this experiment. Imagine your graph was a straight line through the origin (or, for the gas, P against 1/V).",scen:['ohm','boyle','hooke','shc'],useRel:true,boxes:[["Your conclusion","My results show…"]],
+  hint:(sc,tx)=>[{ok:/proportional/i.test(tx),m:"States the relationship (uses 'proportional')"},{ok:/because|since|graph|straight line|origin/i.test(tx),m:'Gives evidence from the data'}],
+  checks:["My conclusion answers my aim.","I stated the relationship (or the value) clearly.","I gave evidence: the shape of the graph, or the calculation."]}
+ ]},
+{id:'evaluation',name:'Evaluation',icon:'🧐',marks:'2 marks',blurb:'Name one specific factor that affected your results, then say what was or could be done about it.',
+ steps:[
+ {t:'sort',q:"These evaluations are from SQA candidate evidence. How many marks do you think they got?",labels:['0 marks','1 mark','2 marks'],items:[
+  {txt:"I placed paper with carbon paper on top on the floor so the ball left a dot, because it was hard to see exactly where the ball bearing landed.",a:2,why:"A specific factor (hard to see where it landed) and a fix that deals with it."},
+  {txt:"The wire heating up could change its resistance, so I disconnected the battery after each reading and waited for it to cool.",a:2,why:"Specific, significant factor with a fix that deals with that exact problem."},
+  {txt:"The thermometer measured the water temperature, not the air in the flask, so I would put the thermometer inside the flask.",a:2,why:"A specific factor (assumes water and air are at the same temperature) and a matching fix."},
+  {txt:"Accuracy would be improved by more repeated measurements.",a:0,why:"The repeated readings already showed insignificant variation, so more repeats would not have a significant effect."},
+  {txt:"Use a more accurate voltmeter.",a:0,why:"The voltmeter's accuracy would not significantly change the result, so no valid factor was named."},
+  {txt:"The protractor was only read to the nearest half degree, so use a digital protractor.",a:1,why:"The factor is valid, but the fix confuses accuracy with precision, so only the first mark."},
+  {txt:"The stated values of the resistors may not be accurate, so I would measure each resistance with an ohmmeter and use those.",a:2,why:"Specific factor (nominal values drift or are inaccurate) and a fix."},
+  {txt:"There could be human error in the readings, which makes the results less accurate.",a:0,why:"'Human error' names no actual factor, so neither mark is available."}]},
+ {t:'factor',q:"Pick the factors that would score for this experiment. Choose each one: you will be told whether it names a significant factor.",scen:['ohm','boyle','hooke','shc']},
+ {t:'write',q:"Now write your own evaluation: a factor, why it matters, and the improvement.",scen:['ohm','boyle','hooke','shc'],manual:[["The factor (one specific thing that affected your results)","e.g. 'The…'"],["Why it matters (how did it change your readings?)","e.g. 'This means that…'"],["What you did or would do about it","e.g. 'I could…'"]],
+  hint:(sc,tx)=>[{ok:!/human error/i.test(tx),m:"Does not rely on 'human error'"},{ok:/would|could|should|to reduce|so that|instead/i.test(tx),m:'Says what to do about it'}],
+  checks:["The factor is specific to this experiment.","I said how it affects the results.","My fix deals with that exact problem.","I did not just suggest more repeats or better equipment without a reason."]}
+ ]}
+];
+
+/* Interactive tools: virtual experiment, table builder, graph tool. Uses SCEN from content.js. */
+const h=(t,a,...c)=>{const e=document.createElement(t);if(a)for(const k in a){const v=a[k];if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k==='html')e.innerHTML=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v===true?'':v)}c.flat(9).forEach(x=>{if(x!=null&&x!==false)e.append(x.nodeType?x:document.createTextNode(x))});return e};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let k=new URLSearchParams(location.search).get('course');if(!COURSES[k])k=Object.keys(COURSES)[0];
-function render(){
- $('#courses').innerHTML=Object.keys(COURSES).map(c=>`<button data-c="${c}" class="${c===k?'on':''}">${esc(COURSES[c].short)}</button>`).join('');
- $('#courses').querySelectorAll('button').forEach(b=>b.onclick=()=>{k=b.dataset.c;history.replaceState(null,'','?course='+k);render()});
- const s=COURSES[k].sections;
- $('#hub').innerHTML=s.length?s.map(x=>`<a class="tile" href="${esc(x.href)}"><h2>${esc(x.title)}</h2><p>${esc(x.text)}</p></a>`).join(''):`<div class="soon"><b>${esc(COURSES[k].name)}</b><br>Content coming soon.</div>`;
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+const sig3=v=>{if(v===0)return '0';return String(+Number(v).toPrecision(3))};
+const meanOf=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const unitRe=(txt,unit)=>txt.includes(unit)&&/[\(\[\/]/.test(txt);
+const headWord=(sc,k)=>({iv:sc.iv.head,dv:sc.dv.head}[k]||'').toLowerCase().split(' ')[0];
+
+/* A virtual experiment: hidden parameters come from the seed, so every run differs. */
+function newLab(sc,seed){
+ const r=mulberry(seed);const p=sc.sim.make(r);
+ return {sc,seed,p,r,
+  measure(x){const f=sc.sim.f(x,p);let v=f*(1+gauss(r)*sc.sim.noise)+gauss(r)*sc.sim.absn*0.35;const d=sc.dv.dp;v=Math.max(0,+v.toFixed(d));return v}};
 }
-render();
+/* Made-up readings for the practice table and graph pages: 6 values, 3 repeats each. */
+function practiceRows(sc,seed){
+ const lab=newLab(sc,seed);const v=sc.iv.vals;const n=6;const pick=[];
+ for(let i=0;i<n;i++)pick.push(v[Math.round(i*(v.length-1)/(n-1))]);
+ return {lab,rows:pick.map(x=>({x,reps:[lab.measure(x),lab.measure(x),lab.measure(x)]}))};
+}
+
+/* ---------- Virtual experiment panel ---------- */
+function labPanel(lab,log,onChange){
+ const sc=lab.sc,root=h('div',{class:'lab'});
+ const sel=h('select',{'aria-label':'Set '+sc.iv.name},sc.iv.vals.map(v=>h('option',{value:v},v+' '+sc.iv.unit)));
+ const disp=h('div',{class:'meter','aria-live':'polite'},'—');
+ const dispL=h('div',{class:'mute'},'Reading will show here');
+ const tbl=h('div',{class:'logbox'});const stat=h('div',{class:'stat'});
+ function draw(){
+  const ks=Object.keys(log).map(Number).sort((a,b)=>a-b);
+  tbl.innerHTML='';
+  if(!ks.length)tbl.append(h('p',{class:'mute'},'No readings yet.'));
+  else{
+   const t=h('table',{class:'dt'},h('thead',null,h('tr',null,h('th',null,sc.iv.head+' ('+sc.iv.unit+')'),h('th',null,sc.dv.head+' readings ('+sc.dv.unit+')'))),
+    h('tbody',null,ks.map(k=>h('tr',null,h('td',null,String(k)),h('td',null,log[k].join(',  '))))));
+   tbl.append(t);
+  }
+  const good=ks.filter(k=>log[k].length>=3).length;
+  stat.textContent='Values with at least 3 readings: '+good+' of the 5 you need.';
+  stat.className='stat '+(good>=5?'okk':'');
+  onChange&&onChange(good>=5);
+ }
+ const take=h('button',{class:'btn',onclick:()=>{const x=+sel.value;const v=lab.measure(x);(log[x]=log[x]||[]).push(v);disp.textContent=v.toFixed(sc.dv.dp);dispL.textContent=sc.dv.head+' ('+sc.dv.unit+') when '+sc.iv.sym+' = '+x+' '+sc.iv.unit;draw()}},'Take a reading');
+ const reset=h('button',{class:'btn ghost',onclick:()=>{if(confirm('Clear all your readings and start again?')){Object.keys(log).forEach(k=>delete log[k]);disp.textContent='—';draw()}}},'Clear all readings');
+ root.append(
+  h('p',{class:'mute'},'Equipment: '+sc.apparatus.join(', ')+'.'),
+  h('div',{class:'row'},h('label',null,'Set the '+sc.iv.name+' to ',sel),take,reset),
+  h('div',{class:'meterwrap'},disp,dispL),
+  h('p',{class:'mute'},'Aim for at least 5 different values, each measured at least 3 times. Choose values spread across the range. Tip: repeat the whole experiment each time, not the same reading three times in a row.'),
+  stat,tbl);
+ draw();return root;
+}
+
+/* ---------- Table builder ---------- */
+function tableBuilder(sc,rows,onResult){
+ const root=h('div',{class:'tb'});
+ const cols=[{k:'iv',kind:'iv'},{k:'r1',kind:'rep',i:0},{k:'r2',kind:'rep',i:1},{k:'r3',kind:'rep',i:2},{k:'mean',kind:'mean'}];
+ if(sc.deriv)cols.push({k:'der',kind:'der'});
+ const hint={iv:sc.iv.head+' ('+sc.iv.unit+')',rep:'e.g. '+sc.dv.head+' reading (…)',mean:'e.g. mean … (…)',der:'e.g. 1/… (…)'};
+ const heads=cols.map(c=>h('input',{type:'text',class:'hd','aria-label':'Heading for column '+(cols.indexOf(c)+1),placeholder:hint[c.kind]}));
+ const trueMean=rows.map(r=>meanOf(r.reps));
+ const meanIn=rows.map(()=>h('input',{type:'text',inputmode:'decimal',class:'cell','aria-label':'Mean'}));
+ const derIn=rows.map(()=>h('input',{type:'text',inputmode:'decimal',class:'cell','aria-label':'Derived value'}));
+ const table=h('table',{class:'dt edit'},
+  h('thead',null,h('tr',null,heads.map(x=>h('th',null,x)))),
+  h('tbody',null,rows.map((r,i)=>h('tr',null,cols.map(c=>{
+    if(c.kind==='iv')return h('td',null,String(r.x));
+    if(c.kind==='rep')return h('td',null,r.reps[c.i].toFixed(sc.dv.dp));
+    if(c.kind==='mean')return h('td',null,meanIn[i]);
+    return h('td',null,derIn[i]);})))));
+ const calc=h('textarea',{rows:2,placeholder:'Show one worked example of how you calculated a mean (e.g. (3.1 + 3.0 + 3.2) ÷ 3 = 3.1)'});
+ const fb=h('div',{class:'fbbox'});
+ const res={head:false,mean:false,der:true,calc:false};
+ const chk=h('button',{class:'btn',onclick:()=>{
+  const out=[];const hv=heads.map(x=>x.value.trim());
+  let hOk=true;
+  cols.forEach((c,i)=>{let ok=false,why='';const t=hv[i],l=t.toLowerCase();
+   if(!t)why='is empty';
+   else if(!unitRe(t,c.kind==='der'?sc.deriv.unit:(c.kind==='iv'?sc.iv.unit:sc.dv.unit)))why='needs a unit in brackets, like (…)';
+   else if(c.kind==='iv'&&!(l.includes(headWord(sc,'iv'))||l.includes(sc.iv.sym.toLowerCase())))why='does not say which quantity it is';
+   else if((c.kind==='rep'||c.kind==='mean')&&!(l.includes(headWord(sc,'dv'))||l.includes(sc.dv.sym.toLowerCase())))why='does not say which quantity it is';
+   else if(c.kind==='mean'&&!/mean|average|avg/.test(l))why="should say it is the mean (average)";
+   else if(c.kind==='der'&&!/1\s*\/|reciprocal|inverse/.test(l))why='should show it is 1 divided by the quantity';
+   else ok=true;
+   if(!ok){hOk=false;out.push({ok:false,m:'Column '+(i+1)+' heading '+why+'.'})}
+   heads[i].className='hd '+(ok?'good':'bad')});
+  if(hOk)out.push({ok:true,m:'Every column has a heading with a quantity and a unit.'});
+  res.head=hOk;
+  let mOk=true,dOk=true,n=0;
+  rows.forEach((r,i)=>{const v=parseFloat(meanIn[i].value.replace(',','.'));const tm=trueMean[i];const tol=Math.max(.012*tm,.5*Math.pow(10,-sc.dv.dp));
+   const ok=!isNaN(v)&&Math.abs(v-tm)<=tol;meanIn[i].className='cell '+(ok?'good':'bad');if(!ok)mOk=false;
+   if(sc.deriv){const tv=sc.deriv.f(r.x);const d=parseFloat(derIn[i].value.replace(',','.'));const okd=!isNaN(d)&&Math.abs(d-tv)<=Math.max(.015*tv,.0006);derIn[i].className='cell '+(okd?'good':'bad');if(!okd)dOk=false}});
+  out.push({ok:mOk,m:mOk?'All the means are correct.':'Some means are not right (check the red cells): add the three readings and divide by 3.'});
+  res.mean=mOk;
+  if(sc.deriv){out.push({ok:dOk,m:dOk?'All the '+sc.deriv.head+' values are correct.':'Some '+sc.deriv.head+' values are not right: calculate 1 ÷ '+sc.iv.head.toLowerCase()+' (to '+sc.deriv.dp+' decimal places).'});res.der=dOk}
+  const cOk=calc.value.trim().length>=8&&/[\/÷+]/.test(calc.value);res.calc=cOk;
+  out.push({ok:cOk,m:cOk?'You showed how you calculated a mean.':'Show one worked example of how you calculated an average: it is needed for the mark.'});
+  fb.innerHTML='';fb.append(h('ul',{class:'fl'},out.map(o=>h('li',{class:o.ok?'ok':'no'},(o.ok?'✓ ':'✗ ')+o.m))));
+  onResult&&onResult(res,res.head&&res.mean&&res.der&&res.calc);
+ }},'Check my table');
+ root.append(h('p',{class:'mute'},'Type a heading (with a unit) over every column. The raw readings are already in. Work out the mean of each row and type it in.'),
+  h('div',{class:'tscroll'},table),calc,h('div',{class:'row'},chk),fb);
+ return {el:root,means:()=>rows.map((r,i)=>({x:r.x,mean:meanOf(r.reps)})),res};
+}
+
+/* ---------- Graph tool ---------- */
+function niceMaxes(dm){
+ const base=[1,1.5,2,2.5,3,4,5,6,8,10];const out=[];
+ const e=Math.pow(10,Math.floor(Math.log10(dm)));
+ [e/10,e,e*10].forEach(d=>base.forEach(b=>out.push(+(b*d).toPrecision(3))));
+ return [...new Set(out)].sort((a,b)=>a-b);
+}
+function scaleOptions(dm){
+ const ns=niceMaxes(dm);const best=ns.find(v=>v>=dm*1.001);
+ const small=[...ns].reverse().find(v=>v<dm*.97);
+ const bi=ns.indexOf(best);const big=ns[Math.min(ns.length-1,bi+3)];const huge=ns[Math.min(ns.length-1,bi+6)];
+ const o=[...new Set([small,best,big,huge])].filter(v=>v!=null).sort((a,b)=>a-b);return o;
+}
+function graphTool(o){
+ const sc=o.sc,lab=o.lab,pts=o.pts;
+ const xKey=sc.rel==='inverse'?'der':'iv',yKey='dv';
+ const lbl=k=>k==='iv'?sc.iv.head+' '+sc.iv.sym+' ('+sc.iv.unit+')':k==='dv'?'Mean '+sc.dv.head.toLowerCase()+' '+sc.dv.sym+' ('+sc.dv.unit+')':k==='der'?sc.deriv.head+' ('+sc.deriv.unit+')':'Reading 1 of '+sc.dv.head.toLowerCase()+' ('+sc.dv.unit+')';
+ const keys=['iv','dv'].concat(sc.deriv?['der']:[]);
+ const xName=k=>k==='der'?'1/'+sc.iv.sym:k==='iv'?sc.iv.sym:sc.dv.sym;
+ const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);const dxm=Math.max(...xs),dym=Math.max(...ys);
+ const st={xmax:null,ymax:null,xl:'',yl:'',plot:[],line:[],mode:'plot',res:{axes:false,labels:false,scale:false,plot:false,line:false,grad:false}};
+ const root=h('div',{class:'gt'});
+ const W=660,H=470,L=74,T=14,PW=560,PH=380,N=20;
+ const cw=PW/N,ch=PH/N;
+ let svg,stages=[],reached=0;
+ function stage(title,body){const c=h('div',{class:'gstage'},h('h4',null,title),body);root.append(c);return c}
+ const fbl=()=>h('div',{class:'fbbox'});
+ const say=(el,list)=>{el.innerHTML='';el.append(h('ul',{class:'fl'},list.map(x=>h('li',{class:x.ok?'ok':'no'},(x.ok?'✓ ':'✗ ')+x.m))))};
+ /* Stage 1 axes */
+ const sx=h('select',null,h('option',{value:''},'choose…'),keys.map(k=>h('option',{value:k},lbl(k)))),
+  sy=h('select',null,h('option',{value:''},'choose…'),keys.map(k=>h('option',{value:k},lbl(k))));
+ const f1=fbl();
+ const b1=h('button',{class:'btn',onclick:()=>{
+  const a=sx.value,b=sy.value;if(!a||!b)return say(f1,[{ok:false,m:'Choose something for both axes.'}]);
+  const ok=a===xKey&&b===yKey;const l=[];
+  if(ok)l.push({ok:true,m:'Correct. '+(sc.rel==='inverse'?'Plotting the pressure against 1 ÷ volume gives a straight line through the origin for an inverse proportion.':'The independent variable is on the x-axis and the measured quantity on the y-axis.')});
+  else if(a===b)l.push({ok:false,m:'You have the same thing on both axes.'});
+  else if(a===yKey&&b===(sc.rel==='inverse'?'iv':xKey))l.push({ok:false,m:'Swapped: the quantity you changed (independent variable) usually goes on the x-axis.'});
+  else if(sc.rel==='inverse'&&a==='iv')l.push({ok:false,m:'This would give a curve. To test an inverse proportion, plot one quantity against 1 over the other so you get a straight line through the origin.'});
+  else l.push({ok:false,m:'Not quite. Think: which quantity did you change, and which did you measure? Use the averages, not one of the repeat readings.'});
+  say(f1,l);st.res.axes=ok;if(ok)reveal(1)}},'Check axes');
+ stage('1. Choose the axes',h('div',null,h('div',{class:'row'},h('label',null,'x-axis: ',sx),h('label',null,'y-axis: ',sy),b1),f1));
+ /* Stage 2 labels */
+ const lx=h('input',{type:'text',placeholder:'x-axis label with unit',class:'wide'}),ly=h('input',{type:'text',placeholder:'y-axis label with unit',class:'wide'}),f2=fbl();
+ const b2=h('button',{class:'btn',onclick:()=>{
+  const xu=sc.rel==='inverse'?sc.deriv.unit:sc.iv.unit,yu=sc.dv.unit;
+  const xo=unitRe(lx.value,xu)&&(lx.value.toLowerCase().includes(headWord(sc,'iv'))||lx.value.toLowerCase().includes(sc.iv.sym.toLowerCase())||/1\s*\//.test(lx.value));
+  const yo=unitRe(ly.value,yu)&&(ly.value.toLowerCase().includes(headWord(sc,'dv'))||ly.value.toLowerCase().includes(sc.dv.sym.toLowerCase()));
+  say(f2,[{ok:xo,m:xo?'x-axis label has a quantity and a unit.':'The x-axis label needs the quantity and its unit in brackets, e.g. '+(sc.rel==='inverse'?'1/'+sc.iv.head.toLowerCase()+' ('+sc.deriv.unit+')':sc.iv.head+' ('+sc.iv.unit+')')},{ok:yo,m:yo?'y-axis label has a quantity and a unit.':'The y-axis label needs the quantity and its unit in brackets.'}]);
+  st.xl=lx.value;st.yl=ly.value;st.res.labels=xo&&yo;draw();if(st.res.labels)reveal(2)}},'Check labels');
+ stage('2. Label the axes',h('div',null,h('div',{class:'row'},lx,ly),h('div',{class:'row'},b2),f2));
+ /* Stage 3 scales */
+ const xo=scaleOptions(dxm),yo=scaleOptions(dym);
+ const mkSel=arr=>h('select',null,h('option',{value:''},'choose…'),arr.map(v=>h('option',{value:v},sig3(v))));
+ const smx=mkSel(xo),smy=mkSel(yo),f3=fbl();
+ const b3=h('button',{class:'btn',onclick:()=>{
+  const a=+smx.value,b=+smy.value;if(!a||!b)return say(f3,[{ok:false,m:'Choose a maximum for both axes.'}]);
+  const chkAx=(m,dm,nm)=>m<dm?{ok:false,m:'The '+nm+'-axis only goes up to '+sig3(m)+', but your largest value is '+sig3(dm)+': some points would be off the paper.'}:dm<.6*m?{ok:false,m:'The '+nm+'-axis goes up to '+sig3(m)+' but your biggest value is only '+sig3(dm)+'. Use more of the paper (your points should fill at least about 60% of each axis).'}:{ok:true,m:'The '+nm+'-axis scale ('+sig3(m)+') fits all the points and uses most of the paper.'};
+  const r1=chkAx(a,dxm,'x'),r2=chkAx(b,dym,'y');say(f3,[r1,r2]);
+  st.xmax=a;st.ymax=b;st.res.scale=r1.ok&&r2.ok;st.plot=[];st.line=[];draw();if(st.res.scale)reveal(3)}},'Check scales');
+ stage('3. Choose the scales (each axis starts at 0 and has 20 equal divisions)',h('div',null,h('div',{class:'row'},h('label',null,'x-axis maximum ',smx),h('label',null,'y-axis maximum ',smy),b3),f3));
+ /* Stage 4 plot + 5 line */
+ const board=h('div',{class:'board'});
+ const f4=fbl(),f5=fbl();
+ const modePlot=h('button',{class:'btn on',onclick:()=>setMode('plot')},'Plot points'),modeLine=h('button',{class:'btn ghost',onclick:()=>setMode('line')},'Draw line with ruler'),
+  clr=h('button',{class:'btn ghost',onclick:()=>{st.plot=[];st.line=[];draw()}},'Clear points and line');
+ function setMode(m){st.mode=m;modePlot.className='btn '+(m==='plot'?'on':'ghost');modeLine.className='btn '+(m==='line'?'on':'ghost');if(m==='line')st.line=[];draw()}
+ const b4=h('button',{class:'btn',onclick:()=>{
+  if(!st.xmax)return;
+  const tx=.65*cw,ty=.65*ch;let miss=[];const used=new Set();
+  const tp=pts.map(p=>[L+p.x/st.xmax*PW,T+PH-p.y/st.ymax*PH]);
+  tp.forEach((q,i)=>{const j=st.plot.findIndex((s,k)=>!used.has(k)&&Math.abs(s[0]-q[0])<=tx&&Math.abs(s[1]-q[1])<=ty);if(j<0)miss.push(i);else used.add(j)});
+  const extra=st.plot.length-used.size;
+  const ok=miss.length===0&&extra===0;
+  const l=[];
+  if(ok)l.push({ok:true,m:'All '+pts.length+' points are plotted accurately (within about half a small square).'});
+  else{ if(st.plot.length<pts.length)l.push({ok:false,m:'You have plotted '+st.plot.length+' points and there are '+pts.length+'.'});
+   if(miss.length)l.push({ok:false,m:miss.length+' point(s) are missing or not accurate enough. The values are '+pts.map(p=>'('+sig3(p.x)+', '+sig3(p.y)+')').join('  ')+'.'});
+   if(extra>0)l.push({ok:false,m:extra+' point(s) are not at any data value: click a point again to remove it.'})}
+  say(f4,l);st.res.plot=ok;if(ok)reveal(4)}},'Check my points');
+ const b5=h('button',{class:'btn',onclick:()=>{
+  if(st.line.length<2)return say(f5,[{ok:false,m:'Click two places on the paper to draw your line, then check it.'}]);
+  const a=st.line[0],b=st.line[1];const dx=(b[0]-a[0])/PW*st.xmax,dy=-(b[1]-a[1])/PH*st.ymax;
+  if(Math.abs(dx)<1e-9)return say(f5,[{ok:false,m:'Your line is vertical. Try again.'}]);
+  const m=dy/dx;const x1=(a[0]-L)/PW*st.xmax,y1=(T+PH-a[1])/PH*st.ymax;const c=y1-m*x1;
+  const m0=pts.reduce((s,p)=>s+p.x*p.y,0)/pts.reduce((s,p)=>s+p.x*p.x,0);
+  const l=[];const gOk=Math.abs(m-m0)/m0<=.08,cOk=Math.abs(c)<=.05*st.ymax;
+  l.push({ok:gOk,m:gOk?'Your line balances the points well (as many on each side).':(m>m0?'Your line is too steep: most of the points lie below it.':'Your line is not steep enough: most of the points lie above it.')});
+  l.push({ok:cOk,m:cOk?'Your line goes through the origin, as it should for a direct proportion.':'Your line misses the origin (it cuts the y-axis at '+sig3(c)+'). A direct proportion goes through (0, 0).'});
+  say(f5,l);st.res.line=gOk&&cOk;st.slope=m;st.res.lineSlope=m;if(st.res.line)reveal(5)}},'Check my line');
+ const f4w=stage('4. Plot the points (click on the grid; click a point again to remove it)',h('div',null,h('div',{class:'row'},modePlot,modeLine,clr),board,h('div',{class:'row'},b4),f4));
+ const f5w=stage('5. Draw the line of best fit',h('div',null,h('p',{class:'mute'},'Use "Draw line with ruler" and click two places on the paper. The points are scattered a little: draw a straight line with about as many points above it as below.'),h('div',{class:'row'},b5),f5));
+ /* Stage 6 gradient */
+ const rise=h('input',{type:'text',inputmode:'decimal',placeholder:'rise (Δy)',class:'cell'}),run=h('input',{type:'text',inputmode:'decimal',placeholder:'run (Δx)',class:'cell'}),fin=h('input',{type:'text',inputmode:'decimal',placeholder:'answer',class:'cell'}),f6=fbl();
+ const fp=sc.sim.final;
+ const b6=h('button',{class:'btn',onclick:()=>{
+  const ri=parseFloat(rise.value),ru=parseFloat(run.value),fv=parseFloat(fin.value);const l=[];
+  if(isNaN(ri)||isNaN(ru)||!ru)return say(f6,[{ok:false,m:'Enter the rise and the run you read from your line (use two points far apart).'}]);
+  const g=ri/ru;const sOk=Math.abs(g-st.slope)/st.slope<=.08;const big=ru>=.5*st.xmax;
+  l.push({ok:sOk,m:sOk?'Your gradient is '+sig3(g)+' ('+sig3(ri)+' ÷ '+sig3(ru)+'), which matches your line.':'Your rise and run give a gradient of '+sig3(g)+', but your line has a gradient of about '+sig3(st.slope)+'. Read two points on the line itself, not data points.'});
+  l.push({ok:big,m:big?'You used a large triangle, which keeps the gradient accurate.':'Use a bigger triangle: your run should be at least half the length of the x-axis.'});
+  const mine=fp.calc(g);let fOk=false;
+  if(!isNaN(fv)){fOk=Math.abs(fv-mine)/mine<=fp.tol;
+   l.push({ok:fOk,m:fOk?'Your answer, '+sig3(fv)+' '+fp.unit+', is correct for your gradient.':'Your answer does not follow from your gradient. '+sc.sim.gradMeaning})}
+  else l.push({ok:false,m:'Now do the calculation: '+fp.prompt+' '+sc.sim.gradMeaning});
+  if(sOk&&big&&fOk){const t=sc.sim.truth(lab.p);const off=Math.abs(fv-t)/t*100;l.push({ok:true,m:'The hidden true value in this virtual experiment was '+sig3(t)+' '+fp.unit+'. Your value is '+off.toFixed(0)+'% away. '+(off<=8?'A very good result.':'Think about what might have caused the difference: this is what the evaluation is about.')});st.res.grad=true;st.final=fv;st.res.finalPct=off}
+  say(f6,l);if(st.res.grad)finish()}},'Check gradient and answer');
+ const gst=stage('6. Use the gradient',h('div',null,h('p',{class:'mute'},fp.prompt+' '+sc.sim.gradMeaning),h('div',{class:'row'},rise,run,fin,h('span',{class:'mute'},'answer in '+fp.unit)),h('div',{class:'row'},b6),f6));
+ stages=[...root.querySelectorAll('.gstage')];
+ function reveal(n){reached=Math.max(reached,n);vis()}
+ function vis(){stages.forEach((s,i)=>{let show=i<=reached;if(i===3||i===4)show=reached>=3;if(i===5)show=reached>=5;if(i===4)show=reached>=3;s.style.display=show?'':'none'})}
+ /* stage numbering in DOM: 0 axes,1 labels,2 scale,3 plot,4 line,5 gradient. plot and line shown together after scale. */
+ function finish(){o.onDone&&o.onDone(st.res,st)}
+ /* SVG */
+ function fmtT(v){return String(+v.toPrecision(3))}
+ function draw(){
+  board.innerHTML='';
+  svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('class','paper');
+  const add=(t,a,tx)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);if(tx!=null)e.textContent=tx;svg.append(e);return e};
+  add('rect',{x:L,y:T,width:PW,height:PH,fill:'#fffdf5',stroke:'#c9b36b','stroke-width':1});
+  for(let i=0;i<=N;i++){const major=i%4===0;add('line',{x1:L+i*cw,y1:T,x2:L+i*cw,y2:T+PH,stroke:major?'#b99a3a':'#e4d6a0','stroke-width':major?1.1:.6});add('line',{x1:L,y1:T+i*ch,x2:L+PW,y2:T+i*ch,stroke:major?'#b99a3a':'#e4d6a0','stroke-width':major?1.1:.6})}
+  add('line',{x1:L,y1:T,x2:L,y2:T+PH,stroke:'#222','stroke-width':2});add('line',{x1:L,y1:T+PH,x2:L+PW,y2:T+PH,stroke:'#222','stroke-width':2});
+  if(st.xmax&&st.ymax){
+   for(let i=0;i<=5;i++){add('text',{x:L+i*PW/5,y:T+PH+16,'text-anchor':'middle','font-size':12,fill:'#222'},fmtT(st.xmax*i/5));add('text',{x:L-8,y:T+PH-i*PH/5+4,'text-anchor':'end','font-size':12,fill:'#222'},fmtT(st.ymax*i/5))}
+  }
+  add('text',{x:L+PW/2,y:H-8,'text-anchor':'middle','font-size':13,fill:'#222'},st.xl||'x-axis label');
+  const yt=add('text',{x:16,y:T+PH/2,'text-anchor':'middle','font-size':13,fill:'#222',transform:'rotate(-90 16 '+(T+PH/2)+')'},st.yl||'y-axis label');
+  if(st.xmax&&st.ymax){
+   st.plot.forEach(p=>{add('line',{x1:p[0]-5,y1:p[1]-5,x2:p[0]+5,y2:p[1]+5,stroke:'#1a3fa5','stroke-width':2});add('line',{x1:p[0]-5,y1:p[1]+5,x2:p[0]+5,y2:p[1]-5,stroke:'#1a3fa5','stroke-width':2})});
+   if(st.line.length===2){const a=st.line[0],b=st.line[1];const m=(b[1]-a[1])/(b[0]-a[0]);
+    let x1=L,y1=a[1]+m*(L-a[0]),x2=L+PW,y2=a[1]+m*(L+PW-a[0]);
+    const clip=(x,y)=>{if(y<T){x=x+(T-y)/m;y=T}if(y>T+PH){x=x+(T+PH-y)/m;y=T+PH}return [x,y]};
+    [x1,y1]=clip(x1,y1);[x2,y2]=clip(x2,y2);add('line',{x1,y1,x2,y2,stroke:'#c0392b','stroke-width':1.6})}
+   else if(st.line.length===1)add('circle',{cx:st.line[0][0],cy:st.line[0][1],r:4,fill:'#c0392b'});
+  }else add('text',{x:L+PW/2,y:T+PH/2,'text-anchor':'middle','font-size':15,fill:'#8a7a40'},'Choose your scales first');
+  svg.addEventListener('click',e=>{
+   if(!st.xmax||!st.ymax)return;
+   const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());
+   const x=q.x,y=q.y;if(x<L||x>L+PW||y<T||y>T+PH)return;
+   if(st.mode==='plot'){const j=st.plot.findIndex(p=>Math.abs(p[0]-x)<9&&Math.abs(p[1]-y)<9);if(j>=0)st.plot.splice(j,1);else if(st.plot.length<pts.length+3)st.plot.push([x,y])}
+   else{if(st.line.length>=2)st.line=[];st.line.push([x,y])}
+   draw()});
+  board.append(svg);
+ }
+ draw();vis();
+ return root;
+}
+
+/* App: pages, scaffolded steps, full virtual-lab assignment, progress. */
+const $=s=>document.querySelector(s);
+const KEY='assignmentHelper.v1';
+let S={done:{},rate:{},attempts:[]};
+try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.done)S=Object.assign(S,j)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let CK=(new URLSearchParams(location.search).get('course'))||(function(){try{return localStorage.getItem('assignmentHelper.course')}catch(e){return null}})()||'n5';
+if(!COURSES[CK])CK='n5';
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const TABS=[['start','Start here'],['marks','Marks map'],['practice','Practise a section'],['lab','Full virtual assignment'],['progress','My progress']];
+
+/* ---------- routing ---------- */
+function route(){
+ const parts=(location.hash||'#start').slice(1).split('/');const page=parts[0]||'start';
+ $('#courses').innerHTML=Object.keys(COURSES).map(c=>`<button data-c="${c}" class="${c===CK?'on':''}">${esc(COURSES[c].short)}</button>`).join('');
+ $('#courses').querySelectorAll('button').forEach(b=>b.onclick=()=>{CK=b.dataset.c;try{localStorage.setItem('assignmentHelper.course',CK)}catch(e){}route()});
+ $('#sub').textContent=COURSES[CK].name+' · Practise the skills that earn marks in your assignment';
+ $('#menu').innerHTML=TABS.map(t=>`<a href="#${t[0]}" class="${t[0]===page?'on':''}"${t[0]===page?' aria-current="page"':''}>${t[1]}</a>`).join('');
+ const m=$('#view');m.innerHTML='';window.scrollTo(0,0);
+ if(!COURSES[CK].ready){m.append(h('div',{class:'card'},h('h2',null,COURSES[CK].name),h('p',null,'Higher Physics is coming soon. The National 5 version is ready: choose National 5 above.')));PIO.wire();return}
+ const fn={start:pStart,marks:pMarks,practice:pPractice,lab:pLab,progress:pProgress}[page]||pStart;
+ fn(m,parts[1]);PIO.wire&&PIO.wire();
+}
+window.addEventListener('hashchange',route);
+
+const secDone=s=>s.steps.filter((_,i)=>S.done[s.id+':'+i]).length;
+const pillS=(n,t)=>h('span',{class:'pill'+(n>=t?' done':'')},n+'/'+t+(n>=t?' ✓':''));
+
+/* ---------- Start ---------- */
+function pStart(m){
+ m.append(
+ h('div',{class:'card hero'},h('h2',null,'Physics Assignment Helper'),
+  h('p',null,'Practise each part of the assignment write-up on made-up experiments, then try a full practice assignment using a virtual experiment. All of it is for practice before your real assignment.')),
+ h('div',{class:'card warn'},h('h3',null,'Use this before your assignment, never during it'),
+  h('ul',{class:'pr'},
+   h('li',null,'Your assignment is your own work. Your teacher agrees your topic and aim, but cannot give you an aim, data, a table or a model report.'),
+   h('li',null,'You cannot use this site, or anything you write in it, when you write your report: that is done under exam conditions.'),
+   h('li',null,'Data from the virtual experiments is for practice only. Real raw data has to come from your own experiment.'),
+   h('li',null,'Practise on different experiments from the one you will do for your assignment.'))),
+ h('div',{class:'card'},h('h3',null,'The steps of every physics investigation'),
+  h('ol',{class:'pr'},
+   h('li',null,h('b',null,'Aim: '),'write down what you are trying to find out.'),
+   h('li',null,h('b',null,'Measurement: '),'measure two variables at least 5 times, repeat each measurement, and put the data in a table with the average.'),
+   h('li',null,h('b',null,'Analysis: '),'make a graph from your table and use the line of best fit to find what you need.'),
+   h('li',null,h('b',null,'Conclusion: '),'state clearly what you found out.'),
+   h('li',null,h('b',null,'Evaluation: '),'say what affected the accuracy of your measurements and what could be done about it.'))),
+ h('div',{class:'hub'},
+  tile('#marks','🗺️','Marks map','See what each of the '+COURSES[CK].total+' marks is for, and rate yourself on each one.'),
+  tile('#practice','✍️','Practise a section','Title, aim, physics, description, tables, graphs, comparing, conclusion and evaluation, with scaffolds that guide you step by step.'),
+  tile('#lab','🧪','Full virtual assignment','Run a virtual experiment, then write up the whole report in stages, and mark yourself out of '+COURSES[CK].total+'.'),
+  tile('#progress','💾','My progress','See what you have done, and save or move your progress between devices.')));
+}
+function tile(href,ic,t,p){return h('a',{class:'tile',href},h('div',{class:'ic','aria-hidden':'true'},ic),h('h2',null,t),h('p',null,p),h('span',{class:'go'},'Open →'))}
+
+/* ---------- Marks map ---------- */
+function pMarks(m){
+ const tot=MARKS.reduce((s,k)=>s+k.marks,0);
+ const secure=MARKS.filter(k=>S.rate[k.id]===3).reduce((s,k)=>s+k.marks,0);
+ m.append(h('div',{class:'card'},h('h2',null,'Where the '+tot+' marks come from'),
+  h('p',{class:'mute'},'Tap a mark to see what the marker wants. Rate yourself honestly: your ratings are saved. Marks you are secure on so far: ',h('b',null,secure+' of '+tot),'.'),
+  h('div',{class:'bar'},h('span',{style:'width:'+secure/tot*100+'%'}))));
+ let cur='';
+ MARKS.forEach(k=>{
+  if(k.sec!==cur){cur=k.sec;m.append(h('div',{class:'unit'},cur))}
+  const r=S.rate[k.id]||0;
+  const det=h('details',{class:'markcard r'+r},h('summary',null,h('span',{class:'mk'},k.code),' ',k.title,h('span',{class:'marks'},k.marks+(k.marks>1?' marks':' mark'))),
+   h('div',{class:'mb'},h('h4',null,'What the marker wants'),h('ul',{class:'pr'},k.wants.map(w=>h('li',null,w))),
+    h('h4',null,'Ask yourself'),h('ul',{class:'pr'},k.ask.map(w=>h('li',null,w))),
+    k.tip?h('div',{class:'tip'},k.tip):null,
+    h('div',{class:'row'},h('span',{class:'mute'},'How secure am I?'),
+     [[1,'Not yet'],[2,'Getting there'],[3,'Secure']].map(([v,t])=>h('button',{class:'btn '+(r===v?'':'ghost'),onclick:()=>{S.rate[k.id]=v;save();det.open=true;const sc=window.scrollY;route();window.scrollTo(0,sc)}},t)),
+     k.sect?h('a',{class:'btn ghost',href:'#practice/'+k.sect},'Practise this →'):null)));
+  m.append(det);
+ });
+}
+
+/* ---------- Practise a section ---------- */
+function pPractice(m,id){
+ const s=SECTIONS.find(x=>x.id===id);
+ if(!s){
+  m.append(h('div',{class:'card'},h('h2',null,'Practise a section'),h('p',{class:'mute'},'Choose a part of the write-up. Each one takes you through short questions and then lets you try it on a made-up experiment, with checks.')));
+  const g=h('div',{class:'hub'});
+  SECTIONS.forEach(x=>g.append(h('a',{class:'tile',href:'#practice/'+x.id},h('div',{class:'ic','aria-hidden':'true'},x.icon),h('span',{class:'mk'},x.marks),h('h2',null,x.name),h('p',null,x.blurb),pillS(secDone(x),x.steps.length))));
+  m.append(g);return}
+ m.append(h('p',null,h('a',{href:'#practice'},'← All sections')),
+  h('div',{class:'card'},h('h2',null,s.icon+' '+s.name,h('span',{class:'marks'},s.marks)),h('p',{class:'mute'},s.blurb)));
+ s.steps.forEach((st,i)=>m.append(renderStep(s,st,i)));
+ const nx=SECTIONS[SECTIONS.indexOf(s)+1];
+ m.append(h('div',{class:'row'},nx?h('a',{class:'btn',href:'#practice/'+nx.id},'Next: '+nx.name+' →'):h('a',{class:'btn',href:'#lab'},'Next: try a full virtual assignment →')));
+}
+function done(s,i){if(!S.done[s.id+':'+i]){S.done[s.id+':'+i]=1;save()}}
+function renderStep(s,st,i){
+ const c=h('div',{class:'step'},h('div',{class:'stephead'},h('span',{class:'badge'},'Step '+(i+1)),S.done[s.id+':'+i]?h('span',{class:'pill done'},'done ✓'):null));
+ const mark=()=>{done(s,i);const p=c.querySelector('.stephead');if(!p.querySelector('.pill'))p.append(h('span',{class:'pill done'},'done ✓'))};
+ ({mcq:sMcq,sort:sSort,write:sWrite,factor:sFactor,table:sTable,graph:sGraph}[st.t])(c,st,mark);
+ return c;
+}
+function sMcq(c,st,mark){
+ c.append(h('p',{class:'qtext'},st.q));const fb=h('div');let tries=0;
+ const order=shuffle(st.opts.map((o,k)=>k));
+ const opts=order.map((k)=>h('button',{class:'opt',onclick:()=>{tries++;
+  if(k===st.ans){opts.forEach(b=>b.disabled=true);opts[order.indexOf(k)].classList.add('right');fb.innerHTML='';fb.append(h('div',{class:'fb ok'},'✓ Correct. '+st.why));mark()}
+  else{opts[order.indexOf(k)].classList.add('wrong');opts[order.indexOf(k)].disabled=true;fb.innerHTML='';fb.append(h('div',{class:'fb no'},'Not quite: have another look.'))}}},st.opts[k]));
+ c.append(h('div',null,opts),fb);
+}
+function sSort(c,st,mark){
+ c.append(h('p',{class:'qtext'},st.q));let n=0;
+ st.items.forEach(it=>{const fb=h('div');const row=h('div',{class:'sortrow'},h('p',null,'“'+it.txt+'”'));let ans=false;
+  const bs=st.labels.map((l,k)=>h('button',{class:'btn ghost sm',onclick:()=>{if(ans)return;ans=true;bs.forEach(b=>b.disabled=true);const ok=k===it.a;bs[k].classList.add(ok?'rightb':'wrongb');
+   fb.append(h('div',{class:'fb '+(ok?'ok':'no')},(ok?'✓ ':'✗ The answer was “'+st.labels[it.a]+'”. ')+it.why));n++;if(n===st.items.length)mark()}},l));
+  row.append(h('div',{class:'row'},bs),fb);c.append(row)});
+}
+function sFactor(c,st,mark){
+ const scs=st.scen.map(x=>SCEN[x]);let sc=pick(scs);const box=h('div');
+ function draw(){box.innerHTML='';let n=0;const fs=shuffle(sc.factors);
+  box.append(h('div',{class:'ctx'},h('b',null,sc.name+': '),sc.ctx));
+  fs.forEach(f=>{const fb=h('div');let a=false;const row=h('div',{class:'sortrow'},h('p',null,'“'+f.t+'”'));
+   const bs=['Scores a mark','Does not score'].map((l,k)=>h('button',{class:'btn ghost sm',onclick:()=>{if(a)return;a=true;bs.forEach(b=>b.disabled=true);const ok=(k===0)===f.sig;bs[k].classList.add(ok?'rightb':'wrongb');
+    fb.append(h('div',{class:'fb '+(ok?'ok':'no')},(ok?'✓ ':'✗ ')+(f.sig?'This is a significant factor. ':'This would not score. ')+f.why+(f.sig?' A good fix: '+f.fix:'')));n++;if(n===fs.length)mark()}},l));
+   row.append(h('div',{class:'row'},bs),fb);box.append(row)})}
+ c.append(h('p',{class:'qtext'},st.q),h('div',{class:'row'},h('button',{class:'btn ghost sm',onclick:()=>{sc=pick(scs.filter(x=>x!==sc));draw()}},'Try a different experiment')),box);draw();
+}
+/* Write steps */
+function aimLine(sc){return 'Aim: To determine the relationship between the '+sc.dv.name+' and the '+sc.iv.name+'.'}
+function sWrite(c,st,mark){
+ const scs=st.scen.map(x=>SCEN[x]);let sc=pick(scs);const holder=h('div');
+ c.append(h('p',{class:'qtext'},st.q));
+ const pickRow=h('div',{class:'row'},h('span',{class:'mute'},'Experiment:'),scs.map(x=>h('button',{class:'btn ghost sm',onclick:()=>{sc=x;draw()}},x.name)));
+ c.append(pickRow,holder);
+ function draw(){
+  holder.innerHTML='';
+  holder.append(h('div',{class:'ctx'},h('b',null,sc.name+'. '),sc.ctx,(st.useSource||st.useRel||st.manual)?h('div',{class:'mute'},aimLine(sc)):null,
+   st.useSource?h('div',{class:'mute'},'Imagine your graph showed that '+sc.relText+'. '+sc.source):null,
+   st.useRel?h('div',{class:'mute'},'Imagine your graph of '+(sc.rel==='inverse'?sc.dv.sym+' against 1/'+sc.iv.sym:sc.dv.sym+' against '+sc.iv.sym)+' was a straight line through the origin.'):null));
+  let boxes=st.boxes;if(st.useBoxes)boxes=sc.phys.boxes;
+  if(st.useProc)boxes=sc.proc.map(q=>[q,'Write 1 or 2 sentences']);
+  if(st.useSource)boxes=[["Your comparison with the source","My graph shows…"],["Your reference for the source","Author, title, page or the full web address"]];
+  if(st.manual)boxes=st.manual;
+  const tas=boxes.map(b=>h('div',null,h('label',{class:'lb'},b[0]),h('textarea',{placeholder:b[1]||'',rows:3})));
+  const out=h('div'),chkBtn=h('button',{class:'btn',onclick:()=>{
+   const tx=tas.map(t=>t.querySelector('textarea').value).join('\n').trim();
+   if(tx.length<10){out.innerHTML='';out.append(h('div',{class:'fb no'},'Write your answer first, then check it.'));return}
+   out.innerHTML='';
+   if(st.hint){out.append(h('h4',null,'Quick checks'),h('ul',{class:'fl'},st.hint(sc,tx).map(x=>h('li',{class:x.ok?'ok':'no'},(x.ok?'✓ ':'✗ ')+x.m))),h('p',{class:'mute'},'These checks look for key words only. You are the marker for the rest.'))}
+   const items=st.checksFrom==='phys'?sc.phys.pts:null;
+   if(items){const cnt=h('p',{class:'score'},'');const upd=()=>{const n=out.querySelectorAll('.pts input:checked').length;cnt.textContent=n+' of '+items.length+' points covered'+(n>=5?': good understanding.':n>=3?': reasonable. Which points are missing?':': limited so far. Look at the unticked points and add them.')};
+    out.append(h('h4',null,'What a strong answer includes: tick each point you covered'),h('div',{class:'pts'},items.map(p=>h('label',{class:'pt'},h('input',{type:'checkbox',onchange:upd}),h('span',null,p)))),cnt);upd()}
+   if(st.checks)out.append(h('h4',null,'Ask yourself'),h('div',{class:'pts'},st.checks.map(p=>h('label',{class:'pt'},h('input',{type:'checkbox'}),h('span',null,p)))));
+   mark()}},'Check my answer');
+  holder.append(tas,h('div',{class:'row'},chkBtn),out);
+ }
+ draw();
+}
+function sTable(c,st,mark){
+ c.append(h('p',{class:'qtext'},st.q));
+ const keys=['ohm','boyle','hooke','shc'];let sc=SCEN[pick(keys)];const box=h('div');
+ function draw(){box.innerHTML='';const d=practiceRows(sc,Math.floor(Math.random()*1e6));
+  box.append(h('div',{class:'ctx'},h('b',null,sc.name+'. '),sc.ctx),h('p',{class:'mute'},'Independent variable: '+sc.iv.name+' ('+sc.iv.unit+'). Dependent variable: '+sc.dv.name+' ('+sc.dv.unit+').'),
+   tableBuilder(sc,d.rows,(res,all)=>{if(all)mark()}).el)}
+ c.append(h('div',{class:'row'},keys.map(k=>h('button',{class:'btn ghost sm',onclick:()=>{sc=SCEN[k];draw()}},SCEN[k].name))),box);draw();
+}
+function sGraph(c,st,mark){
+ c.append(h('p',{class:'qtext'},st.q));
+ const keys=['ohm','boyle','hooke','shc'];let sc=SCEN[pick(keys)];const box=h('div');
+ function draw(){box.innerHTML='';const d=practiceRows(sc,Math.floor(Math.random()*1e6));
+  const pts=d.rows.map(r=>{const mn=meanOf(r.reps);return {x:sc.rel==='inverse'?+sc.deriv.f(r.x).toFixed(4):r.x,y:+mn.toFixed(sc.dv.dp+1)}});
+  box.append(h('div',{class:'ctx'},h('b',null,sc.name+'. '),sc.ctx),
+   h('p',{class:'mute'},'Mean results: '+d.rows.map(r=>'('+r.x+' '+sc.iv.unit+', '+meanOf(r.reps).toFixed(sc.dv.dp+1)+' '+sc.dv.unit+')').join('   ')+(sc.deriv?'. Remember: for this one you plot against 1 ÷ '+sc.iv.head.toLowerCase()+' ('+sc.deriv.unit+'): '+d.rows.map(r=>sc.deriv.f(r.x).toFixed(3)).join(', ')+'.':'.')),
+   graphTool({sc,lab:d.lab,pts,onDone:()=>mark()}))}
+ c.append(h('div',{class:'row'},keys.map(k=>h('button',{class:'btn ghost sm',onclick:()=>{sc=SCEN[k];draw()}},SCEN[k].name))),box);draw();
+}
+
+/* ---------- Full virtual assignment ---------- */
+let FA=null;
+function pLab(m){
+ if(!FA){
+  m.append(h('div',{class:'card'},h('h2',null,'Full virtual assignment'),
+   h('p',null,'Run a virtual experiment, then write up each section of the report in order. At the end you mark yourself against the '+COURSES[CK].total+' mark points and can download your practice report.'),
+   h('div',{class:'tip'},'Practice only: SQA does not accept data from a simulation, and you cannot use this site in the real report stage. Practise on a different experiment from your real one.')));
+  const g=h('div',{class:'hub'});
+  Object.values(SCEN).forEach(sc=>g.append(h('button',{class:'tile',onclick:()=>{FA={sc,seed:Math.floor(Math.random()*1e9),stage:0,txt:{},log:{},res:{},marks:{}};FA.lab=newLab(sc,FA.seed);route()}},h('h2',null,sc.name),h('p',null,sc.ctx),h('span',{class:'go'},'Start →'))));
+  m.append(g);return}
+ const fa=FA,sc=fa.sc;
+ const ST=['Aim and title','Underlying physics','Description','Run the experiment','Table','Graph','Compare with a source','Conclusion','Evaluation','Mark yourself'];
+ m.append(h('div',{class:'card'},h('div',{class:'row'},h('h2',null,'Full virtual assignment: '+sc.name),h('button',{class:'btn ghost sm',onclick:()=>{if(confirm('Leave this practice? Your work in it will be lost.')){FA=null;route()}}},'Leave this practice')),
+  h('div',{class:'stepper'},ST.map((t,i)=>h('span',{class:'sp '+(i===fa.stage?'cur':i<fa.stage?'ok':''),title:t},(i+1)+'. '+t))),
+  h('div',{class:'ctx'},sc.ctx)));
+ const body=h('div');m.append(body);
+ const next=(label)=>h('div',{class:'row'},fa.stage>0?h('button',{class:'btn ghost',onclick:()=>{fa.stage--;route()}},'← Back'):null,h('button',{class:'btn',onclick:()=>{fa.stage++;route()}},label||'Continue →'));
+ const writeStage=(key,boxes,hint,checks,pts)=>{
+  const tas=boxes.map((b,i)=>{const t=h('textarea',{rows:b[2]||3,placeholder:b[1]||''});t.value=(fa.txt[key]||[])[i]||'';t.oninput=()=>{fa.txt[key]=tas.map(x=>x.querySelector('textarea').value)};return h('div',null,h('label',{class:'lb'},b[0]),t)});
+  const out=h('div');
+  const cb=h('button',{class:'btn ghost',onclick:()=>{const tx=(fa.txt[key]||[]).join('\n');out.innerHTML='';if(tx.trim().length<10)return out.append(h('div',{class:'fb no'},'Write something first.'));
+   if(hint)out.append(h('ul',{class:'fl'},hint(sc,tx).map(x=>h('li',{class:x.ok?'ok':'no'},(x.ok?'✓ ':'✗ ')+x.m))));
+   if(pts){const cnt=h('p',{class:'score'});const upd=()=>{const n=out.querySelectorAll('.pts input:checked').length;fa.res[key+'Pts']=n;cnt.textContent=n+' of '+pts.length+' points covered'};out.append(h('h4',null,'What a strong answer includes: tick the points you covered'),h('div',{class:'pts'},pts.map(p=>h('label',{class:'pt'},h('input',{type:'checkbox',onchange:upd}),h('span',null,p)))),cnt);upd()}
+   if(checks)out.append(h('h4',null,'Ask yourself'),h('div',{class:'pts'},checks.map(p=>h('label',{class:'pt'},h('input',{type:'checkbox'}),h('span',null,p)))))}},'Check my writing');
+  return h('div',null,tas,h('div',{class:'row'},cb),out);
+ };
+ const g=(k,i)=>((fa.txt[k]||[])[i]||'');
+ const W=SECTIONS.reduce((o,s)=>(o[s.id]=s,o),{});
+ const stg=[
+  ()=>{const a=W.aim.steps[1],t=W.title.steps[2];return h('div',null,h('h3',null,'Write your title and aim'),h('p',{class:'mute'},'Look at the experiment above. No one will write these for you.'),
+   writeStage('title',[['Title','An investigation of…',2]],t.hint,t.checks),writeStage('aim',[['Aim','To determine…',2]],a.hint,a.checks),next())},
+  ()=>h('div',null,h('h3',null,'Underlying physics'),writeStage('phys',sc.phys.boxes,null,W.physics.steps[2].checks,sc.phys.pts),next()),
+  ()=>h('div',null,h('h3',null,'Brief description of the experiment'),writeStage('proc',sc.proc.map(q=>[q,'1 or 2 sentences']),W.procedure.steps[1].hint,W.procedure.steps[1].checks),next()),
+  ()=>{let ok=false;const nb=h('button',{class:'btn',disabled:true,onclick:()=>{fa.stage++;route()}},'Continue to the table →');
+   const lp=labPanel(fa.lab,fa.log,g5=>{ok=g5;nb.disabled=!g5});return h('div',null,h('h3',null,'Run the experiment'),lp,h('div',{class:'row'},h('button',{class:'btn ghost',onclick:()=>{fa.stage--;route()}},'← Back'),nb))},
+  ()=>{const ks=Object.keys(fa.log).map(Number).filter(k=>fa.log[k].length>=3).sort((a,b)=>a-b);const rows=ks.map(k=>({x:k,reps:fa.log[k].slice(0,3)}));
+   const nb=h('button',{class:'btn',disabled:!fa.res.tableAll,onclick:()=>{fa.stage++;route()}},'Continue to the graph →');
+   const tb=tableBuilder(sc,rows,(res,all)=>{fa.res.table=res;fa.res.tableAll=all;nb.disabled=false});
+   fa.rows=rows;
+   return h('div',null,h('h3',null,'Build your results table'),h('p',{class:'mute'},'Your first 3 readings at each of your '+rows.length+' values are used. Give every column a heading with a unit and work out the means.'),tb.el,h('div',{class:'row'},h('button',{class:'btn ghost',onclick:()=>{fa.stage--;route()}},'← Back'),nb))},
+  ()=>{const rows=fa.rows||[];const pts=rows.map(r=>{const mn=meanOf(r.reps);return {x:sc.rel==='inverse'?+sc.deriv.f(r.x).toFixed(4):r.x,y:+mn.toFixed(sc.dv.dp+1)}});
+   const nb=h('button',{class:'btn',disabled:!fa.res.graph,onclick:()=>{fa.stage++;route()}},'Continue →');
+   return h('div',null,h('h3',null,'Draw your graph'),h('p',{class:'mute'},'Means: '+rows.map(r=>'('+r.x+', '+meanOf(r.reps).toFixed(sc.dv.dp+1)+')').join('  ')),
+    graphTool({sc,lab:fa.lab,pts,onDone:(res,stt)=>{fa.res.graph=res;fa.res.gradFinal=stt.final;fa.res.finalPct=stt.res.finalPct;nb.disabled=false}}),
+    h('div',{class:'row'},h('button',{class:'btn ghost',onclick:()=>{fa.stage--;route()}},'← Back'),nb))},
+  ()=>{const s=W.comparison.steps[1];return h('div',null,h('h3',null,'Compare with a second source'),h('div',{class:'ctx'},sc.source),writeStage('comp',[["Your comparison with the source","My graph shows…"],["Your reference for the source","Author, title, page or the full web address"]],s.hint,s.checks),next())},
+  ()=>{const s=W.conclusion.steps[1];return h('div',null,h('h3',null,'Conclusion'),h('p',{class:'mute'},aimLine(sc)),writeStage('conc',[['Your conclusion','My results show…',3]],s.hint,s.checks),next())},
+  ()=>{const s=W.evaluation.steps[2];return h('div',null,h('h3',null,'Evaluation'),h('p',{class:'mute'},fa.res.finalPct!=null?'Your calculated value was '+Math.round(fa.res.finalPct)+'% away from the hidden true value. Think about what could have caused that.':''),
+   writeStage('eval',s.manual,s.hint,s.checks),next('Mark myself →'))},
+  ()=>selfMark(fa,sc)
+ ];
+ body.append(stg[fa.stage]());
+}
+function selfMark(fa,sc){
+ const r=fa.res,t=fa.txt,tr=r.table||{},gr=r.graph||{};
+ const phys=r.physPts==null?0:(r.physPts>=5?3:r.physPts>=3?2:r.physPts>=1?1:0);
+ const sugg={title:(t.title&&t.title[0]&&t.title[0].length>10)?1:0,aim:(t.aim&&/determin|verify/i.test(t.aim[0]||''))?1:0,phys,
+  m3a:(t.proc&&t.proc.join('').length>60)?1:0,m3b:Object.keys(fa.log).filter(k=>fa.log[k].length>=3).length>=5?1:0,m3c:tr.head?1:0,m3d:(tr.mean&&tr.calc&&tr.der!==false)?1:0,
+  m3e:(t.comp&&(t.comp[0]||'').length>20)?1:0,m3f:(t.comp&&(t.comp[1]||'').length>8)?1:0,m4a:gr.axes?1:0,m4b:gr.scale?1:0,m4c:gr.labels?1:0,m4d:(gr.plot&&gr.line)?1:0,
+  m5:(t.comp&&/same|differ|agree|similar/i.test(t.comp[0]||''))?1:0,m6:(t.conc&&/proportional/i.test(t.conc[0]||''))?1:0,m7:0,m8:0};
+ const inputs={};const tot=h('span',{class:'score'});
+ const upd=()=>{const n=MARKS.reduce((s,k)=>s+Math.min(k.marks,+inputs[k.id].value||0),0);tot.textContent=n+' / '+COURSES[CK].total;fa.score=n};
+ const rows=MARKS.map(k=>{const sel=h('select',{onchange:upd},Array.from({length:k.marks+1},(_,v)=>h('option',{value:v},v)));
+  sel.value=Math.min(k.marks,k.id==='m7'||k.id==='m8'?0:(sugg[k.id]||0));inputs[k.id]=sel;
+  return h('div',{class:'mkrow'},h('div',{class:'grow'},h('b',null,k.code+' '),k.title,h('div',{class:'mute'},k.wants[0])),h('label',null,sel,' / '+k.marks))});
+ setTimeout(upd,0);
+ return h('div',null,h('h3',null,'Mark your practice report'),
+  h('p',{class:'mute'},'Be the marker. Some marks are filled in from what the checks found, but you must decide each one honestly: change any mark that you think is wrong. Marks 7 (evaluation) and 8 (report easy to follow) are for you to judge.'),
+  h('div',{class:'card'},h('b',null,'Worked-through results: '),'Your final answer from the graph was '+(r.gradFinal!=null?sig3(r.gradFinal)+' '+sc.sim.final.unit:'not completed')+'. The hidden true value was '+sig3(sc.sim.truth(fa.lab.p))+' '+sc.sim.final.unit+'.'),
+  rows,h('div',{class:'row total'},'Your mark: ',tot),
+  h('div',{class:'row'},h('button',{class:'btn',onclick:()=>{S.attempts.push({d:new Date().toISOString().slice(0,10),sc:sc.id,score:fa.score});save();dlReport(fa,sc);alert('Saved to My progress. Your practice report has been downloaded.')}},'Save my mark and download my practice report'),
+   h('button',{class:'btn ghost',onclick:()=>{FA=null;location.hash='#lab';route()}},'Try another experiment')));
+}
+function dlReport(fa,sc){
+ const t=fa.txt,L=[];const j=k=>(t[k]||[]).join('\n');
+ L.push('PRACTICE REPORT (virtual experiment: '+sc.name+')','','TITLE',j('title'),'','AIM',j('aim'),'','UNDERLYING PHYSICS',j('phys'),'','DESCRIPTION OF THE EXPERIMENT',j('proc'),'','RAW DATA ('+sc.iv.name+', '+sc.dv.name+')');
+ Object.keys(fa.log).map(Number).sort((a,b)=>a-b).forEach(k=>L.push(sc.iv.sym+' = '+k+' '+sc.iv.unit+':  '+fa.log[k].join(', ')+' '+sc.dv.unit));
+ L.push('','COMPARISON WITH A SOURCE',j('comp'),'','CONCLUSION',j('conc'),'','EVALUATION',j('eval'),'','Self-marked: '+fa.score+' / '+COURSES[CK].total);
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.join('\n')],{type:'text/plain'}));a.download='practice-report-'+sc.id+'.txt';document.body.appendChild(a);a.click();a.remove();
+}
+
+/* ---------- Progress ---------- */
+function pProgress(m){
+ const tot=SECTIONS.reduce((s,x)=>s+x.steps.length,0),dn=SECTIONS.reduce((s,x)=>s+secDone(x),0);
+ m.append(h('div',{class:'card'},h('h2',null,'My progress'),h('p',null,'Section practice steps completed: ',h('b',null,dn+' of '+tot)),h('div',{class:'bar'},h('span',{style:'width:'+dn/tot*100+'%'}))));
+ const tb=h('div',{class:'card'},h('h3',null,'By section'));
+ SECTIONS.forEach(s=>tb.append(h('div',{class:'tcard'},h('a',{href:'#practice/'+s.id},s.icon+' '+s.name),pillS(secDone(s),s.steps.length))));
+ m.append(tb);
+ const rated=MARKS.filter(k=>S.rate[k.id]);
+ m.append(h('div',{class:'card'},h('h3',null,'Marks map ratings'),h('p',{class:'mute'},rated.length?rated.length+' of '+MARKS.length+' mark points rated; '+MARKS.filter(k=>S.rate[k.id]===3).length+' secure.':'You have not rated yourself yet.'),h('a',{class:'btn ghost',href:'#marks'},'Go to the marks map')));
+ const at=h('div',{class:'card'},h('h3',null,'Full virtual assignments'));
+ if(!S.attempts.length)at.append(h('p',{class:'mute'},'None yet.'));
+ else at.append(h('table',{class:'dt'},h('thead',null,h('tr',null,h('th',null,'Date'),h('th',null,'Experiment'),h('th',null,'Self-marked'))),h('tbody',null,S.attempts.slice().reverse().map(a=>h('tr',null,h('td',null,a.d),h('td',null,SCEN[a.sc]?SCEN[a.sc].name:a.sc),h('td',null,a.score+' / '+COURSES[CK].total))))));
+ m.append(at,h('div',{html:PIO.html()}));
+}
+route();
+
 </script>
 </body>
 </html>

@@ -1,6 +1,274 @@
 /* All the site's content lives here. Edit this file, then run: python3 build.py
-   PLACEHOLDER: Luke will supply the real stages, resources and checklists. */
+   Sources: Luke's N5 Guide to Practical Work, Assignment check list, Prep/ evaluation + underlying-physics exemplar summaries,
+   Methods/ folder (ohms_law, specific_heat_capacity...), SQA N5 Physics assignment mark scheme.
+   CHECK: the mark allocation in MARKS below follows the SQA N5 assignment (20 marks); please confirm against your marking instructions. */
+
 const COURSES={
- n5:{name:'National 5 Physics',short:'National 5',sections:[]},
- higher:{name:'Higher Physics',short:'Higher',sections:[]}
+ n5:{name:'National 5 Physics',short:'National 5',ready:true,total:20,scaled:28,time:'1 hour 30 minutes'},
+ higher:{name:'Higher Physics',short:'Higher',ready:false}
 };
+
+/* ---------- Practice experiments. Each one is used for the section practice AND the virtual lab. ---------- */
+const SCEN={
+ ohm:{id:'ohm',name:"Current and voltage for a resistor",
+  ctx:"A student wants to find out how the current through a fixed resistor depends on the voltage across it. The resistor is connected to a variable d.c. power supply, with an ammeter in series and a voltmeter across the resistor.",
+  apparatus:["variable d.c. power supply","fixed resistor","ammeter (reads in mA)","voltmeter","connecting leads"],
+  iv:{name:'voltage across the resistor',sym:'V',unit:'V',head:'Voltage',vals:[0.5,1,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6],dp:1},
+  dv:{name:'current through the resistor',sym:'I',unit:'mA',head:'Current',dp:1},
+  titleKw:[['current'],['voltage','potential difference','p.d']],
+  aimKw:[['relationship','how','determine','verify'],['current'],['voltage','potential difference']],
+  rel:'direct',
+  sim:{make:r=>{const R=[150,220,330,470,680][Math.floor(r()*5)];return {R}},f:(x,p)=>x/p.R*1000,noise:.015,absn:.05,truth:p=>p.R,
+   gradMeaning:'The gradient of I against V is 1/R, so R = 1000 ÷ gradient (the 1000 converts mA to A).',
+   final:{prompt:'Use your gradient to calculate the resistance of the resistor.',calc:m=>1000/m,unit:'Ω',tol:.1}},
+  source:"Practice source: a textbook states that for a resistor at constant temperature the current is directly proportional to the voltage across it.",
+  relText:"current is directly proportional to voltage",
+  phys:{pts:[
+   "Defines current (charge passing a point each second, I = Q/t) and/or voltage (energy given to each coulomb of charge, V = E/Q).",
+   "States V = IR and says what each symbol is and its unit (V in volts, I in amperes, R in ohms).",
+   "Says that for a fixed resistance at constant temperature, current is directly proportional to voltage, so a graph of I against V is a straight line through the origin.",
+   "Says what the gradient of the graph means (I against V has gradient 1/R).",
+   "Explains why: a bigger voltage gives each charge more energy, so more charge flows each second; the resistance stays the same, so the ratio V/I stays constant.",
+   "Says why other things must be kept constant (e.g. temperature, because a hot resistor changes its resistance)."],
+   boxes:[["Define the quantities you will measure","e.g. what is current? what is voltage?"],["The rule linking them","Write the equation with every symbol named and its unit."],["What the rule predicts for your graph, and why","What shape of graph? What does the gradient mean? Why does the pattern happen?"]]},
+  proc:["Which equipment did you use and how was it connected?","What did you change (independent variable) and how?","What did you measure (dependent variable) and with what?"],
+  factors:[
+   {t:"The resistor warms up as current flows, so its resistance changes during the experiment.",sig:true,why:"A real, specific effect on the readings: resistance rises with temperature, so the later readings would not follow the pattern.",fix:"Switch the supply off between readings and let the resistor cool, or keep the current low."},
+   {t:"The stated (nominal) value of the resistor may not be accurate.",sig:true,why:"If you compare your calculated resistance with the value printed on the resistor, an inaccurate nominal value would explain a difference.",fix:"Measure the resistor with an ohmmeter and use that value instead."},
+   {t:"There might have been human error when reading the meters.",sig:false,why:"'Human error' does not name an actual factor. A marker cannot tell what went wrong or how."},
+   {t:"A more accurate voltmeter should be used.",sig:false,why:"A voltmeter reading to 0.01 V would not significantly change a result built from readings of several volts."},
+   {t:"More repeat readings should be taken.",sig:false,why:"Only a significant factor if your repeats varied a lot. Here the three readings agree within about 1 to 2%, so more repeats would change little."}]},
+ boyle:{id:'boyle',name:"Pressure and volume of a gas",
+  ctx:"A student traps a fixed mass of air in a sealed syringe connected to a pressure sensor. Pushing the plunger changes the volume of the trapped air, and the sensor shows its pressure. The air is left to settle to room temperature before each reading.",
+  apparatus:["syringe with a sealed end","pressure sensor and display (reads in kPa)","short connecting tube"],
+  iv:{name:'volume of the trapped air',sym:'V',unit:'cm³',head:'Volume',vals:[10,15,20,25,30,35,40,45,50],dp:0},
+  dv:{name:'pressure of the trapped air',sym:'P',unit:'kPa',head:'Pressure',dp:0},
+  titleKw:[['pressure'],['volume']],
+  aimKw:[['relationship','how','determine','verify'],['pressure'],['volume']],
+  rel:'inverse',
+  deriv:{head:'1/Volume',unit:'cm⁻³',f:x=>1/x,dp:3},
+  sim:{make:r=>({k:4800+Math.floor(r()*500)}),f:(x,p)=>p.k/x,noise:.012,absn:.5,truth:p=>p.k,
+   gradMeaning:'P is directly proportional to 1/V, so the gradient of P against 1/V is the constant P × V.',
+   final:{prompt:'Use your gradient to find the value of P × V for the trapped air (the constant).',calc:m=>m,unit:'kPa cm³',tol:.1}},
+  source:"Practice source: a textbook states that for a fixed mass of gas at constant temperature, the pressure is inversely proportional to the volume (P1V1 = P2V2).",
+  relText:"pressure is inversely proportional to volume (P × V is constant)",
+  phys:{pts:[
+   "Defines pressure as force per unit area (P = F/A), and says the gas pressure comes from particles colliding with the container walls.",
+   "States the gas law with symbols named and units: P1V1 = P2V2 (or PV = constant) for a fixed mass of gas at constant temperature.",
+   "Explains in terms of kinetic theory: a smaller volume means the particles hit the walls more often, so the force on the walls and the pressure increase.",
+   "Says the temperature is constant so the average speed of the particles does not change, and links this to why the temperature must be kept constant in the experiment.",
+   "Says P and V are inversely proportional, so a graph of P against 1/V is a straight line through the origin.",
+   "Says what the gradient of the P against 1/V graph means (the constant P × V)."],
+   boxes:[["Define the quantities you will measure","e.g. what is pressure? where does the pressure of a gas come from?"],["The rule linking them","Write the equation with every symbol named and its unit."],["Explain the rule using kinetic theory","What happens to the particles when the volume changes, and why does the pressure change?"]]},
+  proc:["Which equipment did you use and how was it connected?","What did you change (independent variable) and how?","What did you measure (dependent variable) and with what?"],
+  factors:[
+   {t:"The air in the tube between the syringe and the sensor is not shown on the syringe scale, so the true volume is a little bigger than the reading.",sig:true,why:"A specific, measurable error in every volume reading (it matters most for small volumes).",fix:"Find the volume of the tube and add it to every syringe reading."},
+   {t:"Compressing the air quickly warms it, so the temperature is not constant.",sig:true,why:"The gas law only applies at constant temperature, so a warm gas gives a pressure that is too high.",fix:"Push the plunger slowly and wait for the air to cool to room temperature before reading."},
+   {t:"The syringe plunger might have been pushed in slightly wrong.",sig:false,why:"Vague. It does not say which measurement was affected or how."},
+   {t:"A digital pressure sensor reading to 0.1 kPa would be better.",sig:false,why:"The pressure readings are hundreds of kPa. A finer sensor would not significantly change the result."},
+   {t:"More repeat readings should be taken.",sig:false,why:"Only worth saying if your repeats varied a lot. Here they agree to within about 1%."}]},
+ hooke:{id:'hooke',name:"Force and extension of a spring",
+  ctx:"A student hangs weights from the end of a spring and uses a metre stick to measure how much longer the spring becomes. The same spring is used every time and it is never stretched beyond its elastic limit.",
+  apparatus:["spring","slotted weights and holder (weight in newtons)","clamp stand","metre stick"],
+  iv:{name:'weight hung from the spring',sym:'F',unit:'N',head:'Weight',vals:[1,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6],dp:1},
+  dv:{name:'extension of the spring',sym:'x',unit:'mm',head:'Extension',dp:0},
+  titleKw:[['force','weight','load','mass'],['extension','stretch','length']],
+  aimKw:[['relationship','how','determine','verify'],['force','weight','load','mass'],['extension','stretch','length']],
+  rel:'direct',
+  sim:{make:r=>({k:25+Math.floor(r()*30)}),f:(x,p)=>x/p.k*1000,noise:.004,absn:1.0,truth:p=>p.k,
+   gradMeaning:'The gradient of extension against force is 1/k (in mm per N), so k = 1000 ÷ gradient in N/m.',
+   final:{prompt:'Use your gradient to calculate the spring constant k of the spring (in N/m).',calc:m=>1000/m,unit:'N/m',tol:.1}},
+  source:"Practice source: a textbook states that for a spring within its elastic limit, the extension is directly proportional to the force applied (F = kx).",
+  relText:"extension is directly proportional to the force applied",
+  phys:{pts:[
+   "Defines force or weight (the weight of a mass is W = mg, measured in newtons) and extension (the increase in length of the spring).",
+   "States the spring law F = kx with symbols named and units (k = spring constant, N/m).",
+   "Says that within the elastic limit the extension is directly proportional to the force, so a graph of extension against force is a straight line through the origin.",
+   "Explains what elastic means (the spring returns to its original length when the force is removed) and what the elastic limit is.",
+   "Says what the gradient of the graph means (extension against force has gradient 1/k).",
+   "Explains why: a bigger force stretches the bonds between the atoms in the spring further apart, by a bigger amount."],
+   boxes:[["Define the quantities you will measure","e.g. what is extension? how is the force on the spring found?"],["The rule linking them","Write the equation with every symbol named and its unit."],["What the rule predicts for your graph, and why","What shape of graph? What happens at the elastic limit?"]]},
+  proc:["Which equipment did you use and how was it set up?","What did you change (independent variable) and how?","What did you measure (dependent variable) and with what?"],
+  factors:[
+   {t:"The metre stick was read by eye from different positions, so parallax changes the reading of the end of the spring.",sig:true,why:"A specific cause that changes the extension readings by a few millimetres, which matters when the extensions are small.",fix:"Fix a pointer to the bottom of the spring and read the ruler with a set square so it is always read at the same angle."},
+   {t:"The unstretched length of the spring was not measured carefully, so every extension is wrong by the same amount.",sig:true,why:"An error in the starting length shifts every extension, so the line would not pass through the origin.",fix:"Measure the length of the spring with only the weight holder on, and subtract this from every length."},
+   {t:"There could have been human error somewhere.",sig:false,why:"Does not name a factor, so cannot be credited."},
+   {t:"A heavier spring should have been used.",sig:false,why:"There is no reason given why the spring was a problem, and no link to the accuracy of the readings."},
+   {t:"A more accurate stopwatch should be used.",sig:false,why:"A stopwatch is not part of this experiment."}]},
+ shc:{id:'shc',name:"Heating a metal block",
+  ctx:"A student heats a 1.00 kg metal block using a 60 W electric immersion heater. The block is wrapped in a layer of insulation. A thermometer in a second hole in the block shows the temperature, and a stopwatch measures the heating time.",
+  apparatus:["1.00 kg metal block with two holes","60 W immersion heater and joulemeter","thermometer","stopwatch","insulation"],
+  iv:{name:'heating time',sym:'t',unit:'s',head:'Time',vals:[60,120,180,240,300,360,420,480,540,600],dp:0},
+  dv:{name:'temperature rise of the block',sym:'ΔT',unit:'°C',head:'Temperature rise',dp:1},
+  titleKw:[['temperature'],['time','energy','heat']],
+  aimKw:[['relationship','how','determine','verify'],['temperature'],['time','energy','heat']],
+  rel:'direct',
+  sim:{make:r=>({c:[385,450,900][Math.floor(r()*3)]}),f:(x,p)=>60*x/(p.c*1.0),noise:.01,absn:.2,truth:p=>p.c,
+   gradMeaning:'The block gains energy E = Pt, and Eh = cmΔT, so ΔT = (P/cm) × t. The gradient of ΔT against t is P/(cm), so c = P ÷ (m × gradient).',
+   final:{prompt:'Use your gradient to calculate the specific heat capacity of the metal (P = 60 W, m = 1.00 kg).',calc:m=>60/(1.0*m),unit:'J/kg/°C',tol:.1}},
+  source:"Practice source: a textbook states that the temperature rise of a block is directly proportional to the energy supplied to it when the mass is constant (Eh = cmΔT).",
+  relText:"temperature rise is directly proportional to heating time",
+  phys:{pts:[
+   "Defines specific heat capacity: the energy needed to raise the temperature of 1 kg of a substance by 1 °C.",
+   "Gives Eh = cmΔT with every symbol named and its unit (Eh in joules, c in J/kg/°C, m in kg, ΔT in °C).",
+   "Gives E = Pt for the energy supplied by the heater, and links the two equations.",
+   "Says the temperature rise is directly proportional to the time, so ΔT against t is a straight line through the origin.",
+   "Says what the gradient of the graph means (ΔT against t has gradient P/(cm)).",
+   "Explains why: more time means more energy supplied to the particles in the block, so they vibrate faster and the temperature rises."],
+   boxes:[["Define the quantities you will measure","e.g. what is specific heat capacity? what does temperature rise mean?"],["The equations that link them","Write them with every symbol named and its unit."],["What the equations predict for your graph, and why","What shape of graph? What does the gradient mean?"]]},
+  proc:["Which equipment did you use and how was it set up?","What did you change (independent variable) and how?","What did you measure (dependent variable) and with what?"],
+  factors:[
+   {t:"Some of the energy from the heater is lost to the air around the block, so the temperature rise is less than it should be.",sig:true,why:"A specific, significant cause: it makes the calculated specific heat capacity too high.",fix:"Wrap the block in thicker insulation, or heat for a shorter time."},
+   {t:"The thermometer was not in good thermal contact with the block, so it read a lower temperature than the block.",sig:true,why:"A specific cause that changes the temperature readings directly.",fix:"Put a few drops of oil in the thermometer hole so heat passes from the block to the thermometer."},
+   {t:"The stopwatch has a reaction-time error.",sig:false,why:"A fraction of a second in a heating time of many minutes is insignificant."},
+   {t:"Human error when reading the thermometer.",sig:false,why:"Does not name an actual factor, so cannot be credited."},
+   {t:"A more accurate mass balance should be used.",sig:false,why:"The mass is given as 1.00 kg, so this would not significantly change the result."}]}
+};
+
+/* ---------- Marks map (N5 assignment, 20 marks) ---------- */
+const MARKS=[
+ {id:'title',code:'Title',marks:1,sec:'Title',title:'An informative title',sect:'title',
+  wants:["Tells a reader what your experiment is about in as few words as possible.","Often just a shorter version of your aim: someone should be able to guess your aim from it."],
+  ask:["Could someone who has never seen your report tell what you investigated?","Does it name the quantities you studied?"],tip:"A title like 'Physics assignment' scores nothing."},
+ {id:'aim',code:'Aim',marks:1,sec:'Aim',title:'An aim that describes the purpose of the investigation',sect:'aim',
+  wants:["A clear statement of what you are trying to find out. Use 'determine' (a relationship or a value) or 'verify' (a law).","At N5 your aim should be about a relationship between two quantities."],
+  ask:["What did you change and what did you measure?","Could your aim be answered with just 'yes' or 'no'? If so, rewrite it.","Does your aim match the experiment you actually did?"],tip:"If your aim is a relationship, your conclusion must state that relationship."},
+ {id:'phys',code:'Physics',marks:3,sec:'Underlying physics',title:'Underlying physics relevant to the aim',sect:'physics',
+  wants:["Marked on the whole report as limited (1), reasonable (2) or good (3) understanding.","Defines the quantities, gives the equations with every symbol named, and explains why the pattern happens.","Everything you write is about your aim, not general background."],
+  ask:["Which rule links your two quantities and what does it predict for your graph?","Can you explain why the pattern happens, not only what it is?","For gas experiments: have you explained it in terms of particle collisions?"],tip:"Never write something you do not understand: it is obvious to a marker. The physics does not need to be perfect, but it does need to be yours."},
+ {id:'m3a',code:'3a',marks:1,sec:'Data',title:'A brief description of the experiment',sect:'procedure',
+  wants:["3 to 4 sentences so a reader can visualise what you did (they do not have to be able to repeat it).","The setup, the independent variable and how you changed it, the dependent variable and how you measured it."],
+  ask:["Have you named the key equipment and said how it was used?","Have you said what you changed and what you measured?"]},
+ {id:'m3b',code:'3b',marks:1,sec:'Data',title:'Sufficient raw data',sect:'table',
+  wants:["At least 5 different values of the independent variable.","Repeats: ideally repeat the whole experiment 3 times, not the same reading 3 times in a row."],
+  ask:["How many different values did you use?","Are your repeats real repeats?"]},
+ {id:'m3c',code:'3c',marks:1,sec:'Data',title:'Raw data in a table with headings and units',sect:'table',
+  wants:["A column for each set of measurements, including each repeat and the average.","Every column heading has a quantity and a unit, usually in brackets, with units kept out of the cells.","Only raw data: the readings straight from your instruments."],
+  ask:["Does every column, including the repeats and the average, have a unit?","Is everything in the table a raw reading or a value you calculated from one?"]},
+ {id:'m3d',code:'3d',marks:1,sec:'Data',title:'Values correctly calculated from the raw data',sect:'table',
+  wants:["Averages and any other calculated values are correct.","Show how you calculated an average at least once (an example calculation)."],
+  ask:["Have you shown one worked example for each calculated column?"]},
+ {id:'m3e',code:'3e',marks:1,sec:'Data',title:'Comparative data from a second source',sect:'comparison',
+  wants:["Data or a result from the internet, a book or a journal that you can compare with your own."],
+  ask:["Is the source about the same relationship or quantity?"]},
+ {id:'m3f',code:'3f',marks:1,sec:'Data',title:'A reference for the source',sect:'comparison',
+  wants:["Enough detail for someone else to find the source again, such as the full web address or book title."],
+  ask:["Could someone find your source from the reference alone?"]},
+ {id:'m4a',code:'4a',marks:1,sec:'Graph',title:'The correct type of graph',sect:'graph',
+  wants:["A scatter graph with a line of best fit.","The independent variable is usually on the x-axis.","Plot a graph that will give a straight line if you are testing direct or inverse proportion (for inverse proportion plot one variable against 1 over the other)."],
+  ask:["Which variable goes on which axis?","If the points follow a straight line, did you use a ruler? If they curve, did you draw the curve freehand?"]},
+ {id:'m4b',code:'4b',marks:1,sec:'Graph',title:'Suitable scales',sect:'graph',
+  wants:["Scales that use as much of the graph paper as possible, with even steps."],
+  ask:["Do your points fill more than half of each axis?"]},
+ {id:'m4c',code:'4c',marks:1,sec:'Graph',title:'Suitable labels and units on the axes',sect:'graph',
+  wants:["Each axis labelled with the quantity and its unit."],ask:["Does each axis have a quantity and a unit?"]},
+ {id:'m4d',code:'4d',marks:1,sec:'Graph',title:'Points plotted accurately, with a best-fit line or curve',sect:'graph',
+  wants:["Points plotted to within half a small square.","A line of best fit that balances the points. Once it is drawn, analyse the line, not the points."],
+  ask:["Does your line have about as many points above it as below?","If your relationship is a direct proportion, does the line go through the origin?"]},
+ {id:'m5',code:'5',marks:1,sec:'Analysis',title:'Experimental data compared with the source data',sect:'comparison',
+  wants:["Say what your graph shows and compare it with your source: 'My graph shows the same as … (source)' or 'is different because …'."],
+  ask:["Have you said whether your results agree with your source?"]},
+ {id:'m6',code:'6',marks:1,sec:'Conclusion',title:'A conclusion related to the aim and supported by the data',sect:'conclusion',
+  wants:["If you measured a value, the final value you calculate from your graph.","If you determined or verified a relationship, state the relationship and the evidence for it (the shape of the graph)."],
+  ask:["Does your conclusion answer your aim?","Have you given evidence, such as 'because my graph is a straight line through the origin'?"]},
+ {id:'m7',code:'7',marks:2,sec:'Evaluation',title:'A factor that affected reliability, accuracy or precision, and what was or could be done about it',sect:'evaluation',
+  wants:["Mark 1: a specific factor that had a significant effect on your results.","Mark 2: what you did, or could do, to reduce that factor. You cannot get the second mark without the first."],
+  ask:["Is it specific to YOUR experiment, not just 'human error'?","Does your fix deal with that exact problem?","Would 'more repeats' help? Only if your repeats actually varied a lot."],tip:"Several candidates scored 0 because they ran out of time and never wrote the evaluation."},
+ {id:'m8',code:'8',marks:1,sec:'Report',title:'A report that can be easily followed',sect:null,
+  wants:["Sections in a logical order with clear headings, calculations shown, and the report easy to follow from start to finish."],
+  ask:["Does every part have a heading?","Are the sections in the order of the experiment?"]}
+];
+
+/* ---------- Practice sections: each is a sequence of scaffolded steps ---------- */
+const SECTIONS=[
+{id:'title',name:'Title',icon:'🏷️',marks:'1 mark',blurb:'Write a title that says what the experiment is about, in as few words as possible.',
+ steps:[
+ {t:'mcq',q:"A student measures the pressure of a trapped gas as its volume is changed. Which is the best title?",opts:["Physics assignment","Gas experiment","An investigation of how the pressure of a gas depends on its volume","Pressure"],ans:2,why:"It names both quantities and tells you what was done. 'Physics assignment' and 'Gas experiment' say nothing about what was investigated, and 'Pressure' names only one quantity."},
+ {t:'mcq',q:"Which title tells you the most about an experiment where a student hangs weights on a spring and measures how far it stretches?",opts:["Springs","An investigation to determine the relationship between the force applied to a spring and its extension","Hooke's law experiment, 2025","My results"],ans:1,why:"It names the two quantities (force and extension) and the object (a spring). 'Hooke's law experiment' sounds fine, but a reader who does not know Hooke's law learns nothing."},
+ {t:'write',q:"Write a title for this experiment.",scen:['ohm','boyle','hooke','shc'],boxes:[["Your title","e.g. An investigation of…"]],
+  hint:(sc,tx)=>[{ok:sc.titleKw.every(g=>g.some(w=>tx.toLowerCase().includes(w))),m:'Names both quantities from the experiment'},{ok:tx.trim().split(/\s+/).length>=4&&tx.trim().split(/\s+/).length<=22,m:'Short but informative (about 4 to 20 words)'},{ok:!/^\s*(physics|assignment|experiment|my)\b/i.test(tx),m:"Not a vague label like 'Physics assignment'"}],
+  checks:["Would a stranger know what was investigated?","Does it name the quantities, not just the topic?","Is it short (a shorter version of the aim)?"]}
+ ]},
+{id:'aim',name:'Aim',icon:'🎯',marks:'1 mark',blurb:'Write an aim that says what you are trying to find out: a relationship or a value, not a yes/no question.',
+ steps:[
+ {t:'sort',q:"Would this aim score the mark? Decide, then read why.",labels:['Would score','Would not score'],items:[
+  {txt:"To determine the relationship between the voltage across a resistor and the current through it.",a:0,why:"States what is being determined and names both quantities."},
+  {txt:"To find out if voltage affects current in a resistor.",a:1,why:"Can be answered yes or no. At N5 your aim should be about a relationship between two quantities."},
+  {txt:"To determine the specific heat capacity of aluminium.",a:0,why:"Determining a value is a suitable aim."},
+  {txt:"To investigate Ohm's law. (The experiment used a filament lamp.)",a:1,why:"The aim does not match the experiment: a filament lamp does not obey Ohm's law, so the aim and the experiment disagree."},
+  {txt:"To find out how mass affects weight.",a:1,why:"Below N5 level. Weight = mass × gravitational field strength is covered before N5, so it is not a suitable investigation."},
+  {txt:"To verify the relationship between the pressure and volume of a fixed mass of gas at constant temperature.",a:0,why:"'Verify' is a suitable verb for testing a law, and it names the quantities and the conditions."},
+  {txt:"To see what happens when you stretch a spring.",a:1,why:"Too vague: which quantities, and what will you find out?"},
+  {txt:"To determine how the extension of a spring depends on the force applied to it.",a:0,why:"Names the two quantities and the kind of finding (how one depends on the other)."}]},
+ {t:'write',q:"Write an aim for this experiment. Your teacher would not write it for you, so do your own thinking.",scen:['ohm','boyle','hooke','shc'],boxes:[["Your aim","To determine…"]],
+  hint:(sc,tx)=>{const t=tx.toLowerCase();return [{ok:sc.aimKw.slice(1).every(g=>g.some(w=>t.includes(w))),m:'Names both quantities from the experiment'},{ok:/determin|verify/.test(t),m:"Uses 'determine' or 'verify'"},{ok:!/^\s*to\s+(find out|see|check|test)\s+(if|whether)/.test(t),m:'Not a yes/no question'},{ok:/relationship|depends|dependence|how /.test(t)||/value|specific|constant/.test(t),m:'Says what you will find out (a relationship or a value)'}]},
+  checks:["Does it say what I am changing and what I am measuring?","Could it be answered with a plain 'yes' or 'no'?","Does it match the experiment I would actually do?"]}
+ ]},
+{id:'physics',name:'Underlying physics',icon:'⚛️',marks:'3 marks',blurb:'Show you understand the physics behind the experiment: define, give the rule with symbols, predict the graph and explain why.',
+ steps:[
+ {t:'mcq',q:"A student writes about the pressure of a gas. Which sentence shows the most understanding?",opts:["When the volume goes down the pressure goes up.","When the volume is smaller, the particles hit the container walls more often, so there is a bigger force on each square metre of wall and the pressure is greater.","Pressure and volume are related by a gas law.","Pressure is measured in kilopascals."],ans:1,why:"It explains why. The first just restates the pattern, the third names a law without saying anything, and the fourth is a fact that does not link to the aim. Markers want the reason behind the pattern."},
+ {t:'mcq',q:"A student defines a quantity and gives an equation. Which is the better way to give the equation?",opts:["E = cmΔT","Eh = cmΔT, where Eh is the energy in joules, c is the specific heat capacity in J/kg/°C, m is the mass in kg and ΔT is the temperature change in °C.","The energy is found using a formula that involves mass and temperature.","Eh = cmΔT (this is in the data booklet)"],ans:1,why:"Every symbol is named and has its unit. This is what the 3/3 exemplars did."},
+ {t:'write',q:"Write the underlying physics for this experiment, one box at a time. Write in your own words: do not write anything you do not understand.",scen:['ohm','boyle','hooke','shc'],useBoxes:true,
+  checksFrom:'phys',
+  checks:["Every symbol in my equations is named and has a unit.","What I wrote is about this experiment, not general background.","I explained WHY the pattern happens, not only what it is."]}
+ ]},
+{id:'procedure',name:'Experiment description',icon:'🔧',marks:'1 mark (3a)',blurb:'Describe what you did in 3 to 4 sentences so a reader can picture the experiment.',
+ steps:[
+ {t:'mcq',q:"Which of these should NOT be in a brief description of your experiment?",opts:["The key equipment and how it was used","The independent variable and how you changed it","The exact list of every reading you took","How the dependent variable was measured"],ans:2,why:"The readings belong in your table. The description is just 3 to 4 sentences that let a reader visualise the experiment. They do not need to be able to repeat it."},
+ {t:'write',q:"Describe this experiment in 3 to 4 sentences, using the three boxes as a guide.",scen:['ohm','boyle','hooke','shc'],useProc:true,
+  hint:(sc,tx)=>{const n=tx.split(/[.!?]+/).filter(s=>s.trim().length>8).length;return [{ok:n>=3&&n<=6,m:'About 3 to 4 sentences in total ('+n+' found)'},{ok:sc.apparatus.some(a=>tx.toLowerCase().includes(a.split(' ')[0].toLowerCase())),m:'Names some of the equipment'}]},
+  checks:["I said what equipment I used and how it was connected or set up.","I said what I changed (independent variable) and how.","I said what I measured (dependent variable) and with what.","I did not list my readings or give the range."]}
+ ]},
+{id:'table',name:'Tables and data',icon:'📋',marks:'3 marks (3b, 3c, 3d)',blurb:'Record raw data with repeats, give every column a heading with a unit, and calculate averages correctly.',
+ steps:[
+ {t:'mcq',q:"Which is the best heading for a column of current readings?",opts:["Current","Current (A)","Current in the circuit is 0.20 A","I"],ans:1,why:"A quantity and a unit in brackets, with the unit kept out of the cells. Every column needs this, including the repeats and the average."},
+ {t:'mcq',q:"A student times a trolley with a stopwatch, then calculates speed. Which can go in the raw data table?",opts:["The speeds only","The times only","Neither: raw data is never allowed","Both, but not the stopwatch times"],ans:1,why:"You can only take in RAW data: the readings straight from your instruments. The speeds are calculated, so they show how you used the data, but the times are the raw data."},
+ {t:'mcq',q:"What is the best way to get repeated readings?",opts:["Take the same reading three times in a row","Repeat the whole experiment three times, resetting everything each time","Take one reading and multiply by three","Only repeat the readings that look wrong"],ans:1,why:"Repeating the full experiment catches problems that taking the same reading three times in a row would hide."},
+ {t:'table',q:"Practise building a results table. The raw readings are filled in: give each column a proper heading and work out the average (and any other calculated column).",practice:true}
+ ]},
+{id:'graph',name:'Graphs',icon:'📈',marks:'4 marks (4a to 4d)',blurb:'Choose the axes, pick scales, label and plot points, draw a line of best fit and use its gradient.',
+ steps:[
+ {t:'mcq',q:"A student measures the pressure P and volume V of a gas and finds P gets smaller as V gets bigger. Which graph should they plot to test inverse proportion?",opts:["P against V","P against 1/V","V against P²","P against V, joined dot to dot"],ans:1,why:"If P is inversely proportional to V then P is directly proportional to 1/V, so P against 1/V is a straight line through the origin."},
+ {t:'mcq',q:"The points on your graph look as if they follow a straight line. What do you draw?",opts:["Join each point to the next with a ruler","A freehand wavy line through the points","A ruler line of best fit with about as many points above as below","A line from the first point to the last point"],ans:2,why:"The line of best fit is what you analyse, so it must balance the points. If the points curve, draw a smooth freehand curve instead."},
+ {t:'mcq',q:"For a direct proportion, what should your line of best fit do?",opts:["Always start at the first point","Go through the origin","Go through every point","Be as steep as possible"],ans:1,why:"Direct proportion means that when one quantity is zero, so is the other, so the line passes through the origin."},
+ {t:'graph',q:"Practise the whole graph: axes, scales, labels, plotting, line and gradient.",practice:true}
+ ]},
+{id:'comparison',name:'Comparing with a source',icon:'🔎',marks:'3 marks (3e, 3f, 5)',blurb:'Compare your results with data from a second source, and give a reference for it.',
+ steps:[
+ {t:'sort',q:"Would this comparison score the mark? Imagine a student whose graph of extension against force was a straight line through the origin.",labels:['Would score','Would not score'],items:[
+  {txt:"My graph shows the same as the graph in my source (Physics Today textbook, p.54): the extension of the spring is directly proportional to the force because both are straight lines through the origin.",a:0,why:"Says what both graphs show and compares them. The reference is identified."},
+  {txt:"My results are good.",a:1,why:"No comparison is made: it does not say what the source shows or whether the results agree."},
+  {txt:"My graph is different from the graph in the source because mine does not go through the origin, so I think my starting length was measured wrongly.",a:0,why:"A difference is also a valid comparison, as long as it is said clearly and the likely reason is given."},
+  {txt:"I looked at the internet and found data.",a:1,why:"Does not say what the data showed, how it compares with yours, or which source it was."}]},
+ {t:'write',q:"A student's results are described below. Write the comparison with the source, then say how you would reference it.",scen:['ohm','boyle','hooke','shc'],useSource:true,
+  hint:(sc,tx)=>[{ok:/same|agree|similar|different|differ|consistent/i.test(tx),m:'Says whether the results agree or differ'},{ok:/because|since|so |which/i.test(tx),m:'Gives a reason or evidence'}],
+  checks:["I said what MY graph shows.","I said what the source shows.","I said whether they are the same or different, and why.","I have a reference someone else could use to find the source."]}
+ ]},
+{id:'conclusion',name:'Conclusion',icon:'✅',marks:'1 mark',blurb:'State what you found out, answer your aim, and give the evidence from your data.',
+ steps:[
+ {t:'sort',q:"The aim was to determine the relationship between the voltage across a resistor and the current through it. The graph of current against voltage is a straight line through the origin. Would this conclusion score?",labels:['Would score','Would not score'],items:[
+  {txt:"My results show that the current is directly proportional to the voltage, because my graph of current against voltage is a straight line through the origin.",a:0,why:"States the relationship and gives evidence from the graph."},
+  {txt:"The current increases when the voltage increases.",a:1,why:"This is not specific enough: it could be many relationships. It does not say directly proportional and gives no evidence."},
+  {txt:"My experiment worked and I proved Ohm's law.",a:1,why:"No relationship is stated and there is no evidence from the data."},
+  {txt:"The gradient of my graph was 0.0045 A/V, so the resistance of the resistor was 220 Ω.",a:1,why:"The aim was a relationship, so the conclusion must state the relationship. A value alone would only be right for an aim that asked for a value."}]},
+ {t:'write',q:"Write a conclusion for this experiment. Imagine your graph was a straight line through the origin (or, for the gas, P against 1/V).",scen:['ohm','boyle','hooke','shc'],useRel:true,boxes:[["Your conclusion","My results show…"]],
+  hint:(sc,tx)=>[{ok:/proportional/i.test(tx),m:"States the relationship (uses 'proportional')"},{ok:/because|since|graph|straight line|origin/i.test(tx),m:'Gives evidence from the data'}],
+  checks:["My conclusion answers my aim.","I stated the relationship (or the value) clearly.","I gave evidence: the shape of the graph, or the calculation."]}
+ ]},
+{id:'evaluation',name:'Evaluation',icon:'🧐',marks:'2 marks',blurb:'Name one specific factor that affected your results, then say what was or could be done about it.',
+ steps:[
+ {t:'sort',q:"These evaluations are from SQA candidate evidence. How many marks do you think they got?",labels:['0 marks','1 mark','2 marks'],items:[
+  {txt:"I placed paper with carbon paper on top on the floor so the ball left a dot, because it was hard to see exactly where the ball bearing landed.",a:2,why:"A specific factor (hard to see where it landed) and a fix that deals with it."},
+  {txt:"The wire heating up could change its resistance, so I disconnected the battery after each reading and waited for it to cool.",a:2,why:"Specific, significant factor with a fix that deals with that exact problem."},
+  {txt:"The thermometer measured the water temperature, not the air in the flask, so I would put the thermometer inside the flask.",a:2,why:"A specific factor (assumes water and air are at the same temperature) and a matching fix."},
+  {txt:"Accuracy would be improved by more repeated measurements.",a:0,why:"The repeated readings already showed insignificant variation, so more repeats would not have a significant effect."},
+  {txt:"Use a more accurate voltmeter.",a:0,why:"The voltmeter's accuracy would not significantly change the result, so no valid factor was named."},
+  {txt:"The protractor was only read to the nearest half degree, so use a digital protractor.",a:1,why:"The factor is valid, but the fix confuses accuracy with precision, so only the first mark."},
+  {txt:"The stated values of the resistors may not be accurate, so I would measure each resistance with an ohmmeter and use those.",a:2,why:"Specific factor (nominal values drift or are inaccurate) and a fix."},
+  {txt:"There could be human error in the readings, which makes the results less accurate.",a:0,why:"'Human error' names no actual factor, so neither mark is available."}]},
+ {t:'factor',q:"Pick the factors that would score for this experiment. Choose each one: you will be told whether it names a significant factor.",scen:['ohm','boyle','hooke','shc']},
+ {t:'write',q:"Now write your own evaluation: a factor, why it matters, and the improvement.",scen:['ohm','boyle','hooke','shc'],manual:[["The factor (one specific thing that affected your results)","e.g. 'The…'"],["Why it matters (how did it change your readings?)","e.g. 'This means that…'"],["What you did or would do about it","e.g. 'I could…'"]],
+  hint:(sc,tx)=>[{ok:!/human error/i.test(tx),m:"Does not rely on 'human error'"},{ok:/would|could|should|to reduce|so that|instead/i.test(tx),m:'Says what to do about it'}],
+  checks:["The factor is specific to this experiment.","I said how it affects the results.","My fix deals with that exact problem.","I did not just suggest more repeats or better equipment without a reason."]}
+ ]}
+];
