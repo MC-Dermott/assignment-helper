@@ -128,6 +128,16 @@ function pMarks(m){
 }
 
 /* ---------- Practise a section ---------- */
+/* What the marker looks for and questions to ask yourself, from the marks map, at the top of each practice section */
+function markerBox(s){
+ const ks=MARKS.filter(k=>k.sect===s.id);if(!ks.length)return null;
+ const many=ks.length>1;
+ return h('div',{class:'card marker'},ks.map(k=>h('div',{class:'mkblock'},
+  many?h('div',{class:'mkhead'},h('span',{class:'mk'},k.code),' ',k.title,h('span',{class:'marks'},k.marks+(k.marks>1?' marks':' mark'))):null,
+  h('h4',{class:'lbl'},'What the marker looks for'),h('ul',{class:'pr'},k.wants.map(w=>h('li',null,w))),
+  h('h4',{class:'lbl'},'Ask yourself'),h('ul',{class:'pr q'},k.ask.map(w=>h('li',null,w))),
+  k.tip?h('div',{class:'tip'},k.tip):null)));
+}
 function pPractice(m,id){
  const s=SECTIONS.find(x=>x.id===id);
  if(!s){
@@ -137,6 +147,7 @@ function pPractice(m,id){
   m.append(g);return}
  m.append(h('p',null,h('a',{href:'#practice'},'← All sections')),
   h('div',{class:'card'},h('h2',null,s.icon+' '+s.name,h('span',{class:'marks'},s.marks)),h('p',{class:'mute'},s.blurb)),
+  markerBox(s),
   crBox(CR.filter(x=>x.sec===s.id),'Read this first: what the SQA course reports say'));
  s.steps.forEach((st,i)=>m.append(renderStep(s,st,i)));
  const nx=SECTIONS[SECTIONS.indexOf(s)+1];

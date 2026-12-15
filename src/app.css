@@ -57,3 +57,7 @@ details.cr ul{margin:8px 0 2px}.cr .yr{color:var(--mute);font-size:.8rem;white-s
 
 .diag{margin:8px 0}.diag-svg{width:100%;max-width:640px;height:auto;background:#fff;border:1px solid #d6dbe8;border-radius:8px}
 .lookq{margin:12px 0;padding:10px 12px;border:1px solid #e1e6f0;border-radius:8px}.lookn{font-size:12px;color:#667;margin-bottom:4px}
+.marker .mkblock+.mkblock{border-top:1px solid #e1e6f0;margin-top:14px;padding-top:6px}.marker .mkhead{font-weight:700;margin:6px 0}
+.marker h4.lbl{font:700 12px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:#5b6577;margin:14px 0 4px}
+.marker ul.q{list-style:none;padding-left:0}.marker ul.q li{position:relative;padding-left:32px;margin:8px 0}
+.marker ul.q li:before{content:'?';position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:#dff1ec;color:#1b6b57;font-weight:700;font-size:13px;text-align:center;line-height:22px}
