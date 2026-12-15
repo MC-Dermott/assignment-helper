@@ -25,6 +25,13 @@ const GLOSSARY=[
  {t:'absolute uncertainty',re:'absolute uncertaint(?:y|ies)',d:'The uncertainty written with the same unit as the quantity, with ± in front.',e:'A length of 25.0 ± 0.5 cm: the absolute uncertainty is 0.5 cm.'},
  {t:'percentage uncertainty',re:'percentage uncertaint(?:y|ies)',d:'The uncertainty as a percentage of the value: (uncertainty ÷ value) × 100.',e:'0.5 cm in 25.0 cm is (0.5 ÷ 25.0) × 100 = 2 %.'},
  {t:'systematic error',re:'systematic (?:errors?|offsets?)|zero errors?|offsets?',d:'A mistake that pushes every reading the same way, so repeating does not remove it.',e:'A balance that reads 5 g with nothing on it makes every mass 5 g too big.'},
+ {t:'uncertainty',re:'uncertaint(?:y|ies)',not:/(?:random|reading|absolute|percentage|largest|final)\s+$/i,d:'How much a measured value could differ from the true value. It is written after the value with ±.',e:'A length of 25.0 ± 0.5 cm means the true length is probably between 24.5 cm and 25.5 cm.'},
+ {t:'analogue scale',re:'analogue(?: scales?| instruments?| meters?| readings?)?',d:'An instrument with a pointer or a marked scale that you read against. Its scale reading uncertainty is half the smallest division.',e:'A metre stick marked every 1 mm: reading uncertainty ± 0.5 mm.'},
+ {t:'digital display',re:'digital(?: displays?| instruments?| meters?| readings?)?',d:'An instrument that shows the reading as numbers. Its scale reading uncertainty is one in the last digit that it shows.',e:'A timer showing 2.37 s: reading uncertainty ± 0.01 s.'},
+ {t:'smallest division',re:'smallest (?:scale )?divisions?',d:'The distance between the two closest marks on a scale. Half of it is the scale reading uncertainty for an analogue instrument.',e:'A ruler marked every 1 mm has a smallest division of 1 mm, so the reading uncertainty is 0.5 mm.'},
+ {t:'largest percentage uncertainty',re:'largest percentage uncertaint(?:y|ies)|(?:final|overall) (?:percentage )?uncertaint(?:y|ies)|uncertainty in (?:the|your) final (?:answer|value)',d:'When a result is worked out from several measurements, its percentage uncertainty is the largest of their percentage uncertainties. The absolute uncertainty in the final value is that percentage of the value.',e:'Length 2 %, time 6 %: the final value has a 6 % uncertainty. For a final value of 50 m s⁻¹ that is ± 3 m s⁻¹.'},
+ {t:'significant figures',re:'significant figures?|sig\\.? figs?',d:'The digits of a number that carry meaning, counted from the first non-zero digit. Give a final answer to the same number of significant figures as the least precise quantity you used.',e:'0.00456 and 2.30 each have three significant figures.'},
+ {t:'range',re:'range of (?:values|readings|the independent variable|your values)|wide range',d:'The spread from the smallest to the largest value of the independent variable that you test. A wide range shows the pattern more clearly.',e:'Testing release heights from 10 cm to 60 cm.'},
  {t:'underlying physics',re:'underlying physics',d:'The physics ideas, relationships and explanations that lie behind your experiment, in your own words.',e:'For a spring: Hooke’s law, what the symbols mean, why the extension is proportional to the force, and what the graph should look like.'},
  {t:'evaluative statement',re:'evaluative statements?',d:'A statement that judges your investigation: what affected your results and why, backed by evidence.',e:'“The ruler was read from above, so the heights were too large. Reading at eye level would stop this.”'},
  {t:'justification',re:'justif(?:y|ied|ication)',d:'The reason that backs up a statement, using evidence from your own results or method.',e:'“…because the three repeats at 40 cm differed by 6 cm.”'},
@@ -49,7 +56,7 @@ function glossify(root){
   let txt=n.nodeValue;
   while(true){
    let best=null;
-   for(const g of GL_RE){if(set.has(g.i))continue;const m=g.re.exec(txt);if(m&&(!best||m.index<best.m.index||m.index===best.m.index&&m[0].length>best.m[0].length))best={g,m}}
+   for(const g of GL_RE){if(set.has(g.i))continue;let m=g.re.exec(txt);const nt=GLOSSARY[g.i].not;if(m&&nt){const gr=new RegExp(g.re.source,'ig');m=null;let x;while((x=gr.exec(txt))){if(!nt.test(txt.slice(0,x.index))){m=x;break}if(x[0].length===0)gr.lastIndex++}}if(m&&(!best||m.index<best.m.index||m.index===best.m.index&&m[0].length>best.m[0].length))best={g,m}}
    if(!best)break;
    const {g,m}=best;set.add(g.i);
    const before=txt.slice(0,m.index),after=txt.slice(m.index+m[0].length);
