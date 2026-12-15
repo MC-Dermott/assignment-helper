@@ -1,4 +1,4 @@
-/* Hover (or tap, or tab to) a key word to see a working definition and an example. Words are found in the page text after each
+/* Hover (or tap, or tab to) a key word to see a working definition and an example. Words are found in the page text (not in the example answers students are asked to judge, so they do not hint at the mark) after each
    screen is drawn; the first time a word appears in each box it gets a dotted underline. Examples avoid the experiments students
    are offered for their own assignments. */
 const GLOSSARY=[
@@ -32,6 +32,27 @@ const GLOSSARY=[
  {t:'largest percentage uncertainty',re:'largest percentage uncertaint(?:y|ies)|(?:final|overall) (?:percentage )?uncertaint(?:y|ies)|uncertainty in (?:the|your) final (?:answer|value)',d:'When a result is worked out from several measurements, its percentage uncertainty is the largest of their percentage uncertainties. The absolute uncertainty in the final value is that percentage of the value.',e:'Length 2 %, time 6 %: the final value has a 6 % uncertainty. For a final value of 50 m s⁻¹ that is ± 3 m s⁻¹.'},
  {t:'significant figures',re:'significant figures?|sig\\.? figs?',d:'The digits of a number that carry meaning, counted from the first non-zero digit. Give a final answer to the same number of significant figures as the least precise quantity you used.',e:'0.00456 and 2.30 each have three significant figures.'},
  {t:'range',re:'range of (?:values|readings|the independent variable|your values)|wide range',d:'The spread from the smallest to the largest value of the independent variable that you test. A wide range shows the pattern more clearly.',e:'Testing release heights from 10 cm to 60 cm.'},
+ {t:'quantity',re:'quantit(?:y|ies)',d:'Something you can measure or calculate, which has a unit.',e:'Mass, speed and time are quantities. 5 kg is one value of the quantity mass.'},
+ {t:'relationship',re:'relationships?|equations?',d:'A rule written with symbols that links quantities. In your underlying physics, say what each symbol stands for and give its unit.',e:'p = mv links momentum p (kg m s⁻¹), mass m (kg) and velocity v (m s⁻¹).'},
+ {t:'symbol',re:'symbols?',d:'The letter that stands for a quantity in an equation.',e:'In E = ½mv², E is kinetic energy, m is mass and v is speed.'},
+ {t:'good understanding',re:'(?:good|reasonable|limited) understanding',d:'How the underlying physics is marked, as a whole: limited (1 mark) means you show a little understanding, reasonable (2) means most of it, good (3) means you explain the physics relevant to your aim clearly. It does not have to be perfect or complete.',e:'Limited: lists an equation. Reasonable: also says what the symbols mean. Good: also explains why the pattern happens and what the graph should look like.'},
+ {t:'Higher level',re:'higher[- ]level|at higher',d:'Physics that uses the ideas and relationships of the Higher course, not just N5 or general knowledge.',e:'Using path difference = mλ to explain where the bright fringes are, rather than just saying the waves “spread out”.'},
+ {t:'diffraction',re:'diffract(?:ion|s|ed|ing)?',d:'Waves spreading out as they pass through a gap or round an obstacle. It is most noticeable when the gap is about the same size as the wavelength.',e:'Light passing through a slit 0.1 mm wide spreads out and makes a pattern on a screen.'},
+ {t:'interference',re:'interference|interfere[sd]?',d:'What happens when waves from two sources meet and add together. The result depends on whether they arrive in step.',e:'Sound from two loudspeakers is loud in some places and quiet in others.'},
+ {t:'constructive interference',re:'constructive(?: interference)?',d:'Waves arrive in phase (crest meets crest), so they add to give a bigger amplitude: a maximum.',e:'A bright fringe, or a loud spot between two loudspeakers.'},
+ {t:'destructive interference',re:'destructive(?: interference)?',d:'Waves arrive out of phase (crest meets trough), so they cancel to give a minimum.',e:'A dark fringe, or a quiet spot between two loudspeakers.'},
+ {t:'path difference',re:'path differences?',d:'How much further one wave has travelled than the other to reach the same point. A maximum occurs when it is a whole number of wavelengths (mλ).',e:'A point 3.0 m from one loudspeaker and 3.5 m from the other has a path difference of 0.5 m.'},
+ {t:'coherent',re:'coheren(?:t|ce)',d:'Sources are coherent if their waves have the same frequency and a constant phase difference, so a steady interference pattern forms.',e:'Two slits lit by the same laser act as coherent sources.'},
+ {t:'in phase',re:'in phase|out of phase',d:'Waves are in phase if their crests and troughs line up. Out of phase, a crest lines up with a trough.',e:'Two identical loudspeakers driven by one signal are in phase.'},
+ {t:'wavelength',re:'wavelengths?',d:'The distance between one point on a wave and the next identical point, for example crest to crest. Its symbol is λ and its unit is metres.',e:'Red laser light has a wavelength of about 650 nm.'},
+ {t:'frequency',re:'frequenc(?:y|ies)',d:'The number of waves passing a point each second, in hertz (Hz).',e:'A note of 440 Hz makes 440 waves every second.'},
+ {t:'photon',re:'photons?',d:'A packet of light energy. Its energy is E = hf, so higher frequency light has more energy per photon.',e:'A blue LED emits photons with more energy than a red LED.'},
+ {t:'momentum',re:'momentum',d:'Mass × velocity (p = mv). It is a vector, so it has a direction, and it is measured in kg m s⁻¹.',e:'A 2 kg trolley moving at 3 m s⁻¹ has a momentum of 6 kg m s⁻¹.'},
+ {t:'impulse',re:'impulse',d:'The force multiplied by the time it acts (Ft), which equals the change in momentum.',e:'A force of 20 N for 0.5 s gives an impulse of 10 N s.'},
+ {t:'conservation of momentum',re:'conservation of momentum|momentum is conserved|conserved',d:'In a collision with no external forces, the total momentum before equals the total momentum after.',e:'A trolley of 1 kg at 2 m s⁻¹ hits a stationary 1 kg trolley and they stick: together they move at 1 m s⁻¹.'},
+ {t:'kinetic energy',re:'kinetic energy',d:'The energy an object has because it is moving: Ek = ½mv².',e:'A 2 kg trolley at 3 m s⁻¹ has 9 J of kinetic energy.'},
+ {t:'work done',re:'work done|work is done',d:'The energy transferred by a force moving an object: Ew = Fd.',e:'A 10 N force moves a trolley 2 m: 20 J of work is done.'},
+ {t:'unbalanced force',re:'unbalanced forces?|resultant forces?',d:'The overall force left when the forces on an object do not cancel. It makes the object accelerate: F = ma.',e:'A 12 N pull and 4 N of friction leave an unbalanced force of 8 N.'},
  {t:'underlying physics',re:'underlying physics',d:'The physics ideas, relationships and explanations that lie behind your experiment, in your own words.',e:'For a spring: Hooke’s law, what the symbols mean, why the extension is proportional to the force, and what the graph should look like.'},
  {t:'evaluative statement',re:'evaluative statements?',d:'A statement that judges your investigation: what affected your results and why, backed by evidence.',e:'“The ruler was read from above, so the heights were too large. Reading at eye level would stop this.”'},
  {t:'justification',re:'justif(?:y|ied|ication)',d:'The reason that backs up a statement, using evidence from your own results or method.',e:'“…because the three repeats at 40 cm differed by 6 cm.”'},
@@ -45,7 +66,7 @@ const GLOSSARY=[
 ].filter(g=>g.d);
 const GL_RE=GLOSSARY.map((g,i)=>({i,re:new RegExp('\\b(?:'+g.re+')\\b','i')}));
 function glossify(root){
- const SKIP='button,textarea,input,select,svg,script,style,.gl,.opt,a,[contenteditable],h1,h2,.badge,.pill,.mk,.marks,#gltip,summary';
+ const SKIP='button,textarea,input,select,svg,script,style,.gl,.opt,a,[contenteditable],h1,h2,.badge,.pill,.mk,.marks,#gltip,summary,.sortrow';
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
   if(!n.nodeValue.trim()||n.parentElement.closest(SKIP))return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT}});
  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
