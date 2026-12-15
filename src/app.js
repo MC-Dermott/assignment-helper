@@ -146,7 +146,7 @@ function done(s,i){if(!S.done[dk(s,i)]){S.done[dk(s,i)]=1;save()}}
 function renderStep(s,st,i){
  const c=h('div',{class:'step'},h('div',{class:'stephead'},h('span',{class:'badge'},'Step '+(i+1)),S.done[dk(s,i)]?h('span',{class:'pill done'},'done ✓'):null));
  const mark=()=>{done(s,i);const p=c.querySelector('.stephead');if(!p.querySelector('.pill'))p.append(h('span',{class:'pill done'},'done ✓'))};
- ({mcq:sMcq,sort:sSort,write:sWrite,table:sTable,graph:sGraph,evalL1:sEvalL1,evalL2:sEvalL2,evalL3:sEvalL3,evalMark:sEvalMark,physL1:sPhysL1,physL2:sPhysL2,physL3:sPhysL3,physMark:sPhysMark,evalFind:sEvalFind,evalMarkH:sEvalMarkH,evalL3H:sEvalL3H,uncert:sUncert,calc:sCalc}[st.t])(c,st,mark);
+ ({look:sLook,mcq:sMcq,sort:sSort,write:sWrite,table:sTable,graph:sGraph,evalL1:sEvalL1,evalL2:sEvalL2,evalL3:sEvalL3,evalMark:sEvalMark,physL1:sPhysL1,physL2:sPhysL2,physL3:sPhysL3,physMark:sPhysMark,evalFind:sEvalFind,evalMarkH:sEvalMarkH,evalL3H:sEvalL3H,uncert:sUncert,calc:sCalc}[st.t])(c,st,mark);
  return c;
 }
 function sMcq(c,st,mark){
@@ -156,6 +156,10 @@ function sMcq(c,st,mark){
   if(k===st.ans){opts.forEach(b=>b.disabled=true);opts[order.indexOf(k)].classList.add('right');fb.innerHTML='';fb.append(h('div',{class:'fb ok'},'✓ Correct. '+st.why));mark()}
   else{opts[order.indexOf(k)].classList.add('wrong');opts[order.indexOf(k)].disabled=true;fb.innerHTML='';fb.append(h('div',{class:'fb no'},'Not quite: have another look.'))}}},st.opts[k]));
  c.append(h('div',null,opts),fb);
+}
+function sLook(c,st,mark){
+ c.append(h('p',{class:'qtext'},st.q));let n=0;
+ st.qs.forEach((q,i)=>{const b=h('div',{class:'lookq'},h('div',{class:'lookn'},'Question '+(i+1)+' of '+st.qs.length));c.append(b);sMcq(b,q,()=>{n++;if(n===st.qs.length)mark()})})
 }
 function sSort(c,st,mark){
  c.append(h('p',{class:'qtext'},st.q));let n=0;
