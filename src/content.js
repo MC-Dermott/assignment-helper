@@ -222,13 +222,13 @@ const SECTIONS=[
   hint:(sc,tx)=>{const t=tx.toLowerCase();return [{ok:sc.aimKw.slice(1).every(g=>g.some(w=>t.includes(w))),m:'Names both quantities from the experiment'},{ok:/determin|verify/.test(t),m:"Uses 'determine' or 'verify'"},{ok:!/^\s*to\s+(find out|see|check|test)\s+(if|whether)/.test(t),m:'Not a yes/no question'},{ok:/relationship|depends|dependence|how /.test(t)||/value|specific|constant/.test(t),m:'Says what you will find out (a relationship or a value)'}]},
   checks:["Does it say what I am changing and what I am measuring?","Could it be answered with a plain 'yes' or 'no'?","Does it match the experiment I would actually do?"]}
  ]},
-{id:'physics',name:'Underlying physics',icon:'⚛️',marks:'3 marks',blurb:'Show you understand the physics: define the quantities, give the rule with symbols and units, and explain why. Four levels, a marking section, then a virtual experiment.',
+{id:'physics',name:'Underlying physics',icon:'⚛️',marks:'3 marks',blurb:'Show you understand the physics: define the quantities, give the rule with symbols and units, and explain why. Start by being the examiner, then write it yourself bit by bit through four levels.',
  steps:[
+ {t:'physMark',q:'Start here, be the examiner: how much understanding does each answer show?'},
  {t:'physL1',q:'Level 1: choose the correct statement for each part of the underlying physics.',need:3},
  {t:'physL2',q:'Level 2: choose the rule, then write one other part yourself and mark it.',need:3},
  {t:'physL3',q:'Level 3: write all three parts yourself, one at a time, and mark them.',need:2},
- {t:'physMark',q:'Marking: how much understanding does each answer show?'},
- {t:'write',q:"Level 4: write the underlying physics for one of the virtual experiments. Write in your own words: do not write anything you do not understand.",scen:['gas','lv','hooke'],useBoxes:true,
+  {t:'write',q:"Level 4: write the underlying physics for one of the virtual experiments. Write in your own words: do not write anything you do not understand.",scen:['gas','lv','hooke'],useBoxes:true,
   checksFrom:'phys',
   checks:["Every symbol in my equations is named and has a unit.","What I wrote is about this experiment, not general background.","I explained WHY the pattern happens, not only what it is."]}
  ]},
@@ -275,13 +275,13 @@ const SECTIONS=[
   hint:(sc,tx)=>sc.aimType==='value'?[{ok:/\d/.test(tx)&&/J\s*\/?\s*kg|J kg/i.test(tx),m:'Gives the value you found with its unit'},{ok:/source|data book|databook|book|internet|textbook|published|accepted|2\.26/i.test(tx),m:'Mentions the value from the source as well as your own'},{ok:/because|since|graph|gradient|straight line|origin/i.test(tx),m:'Gives evidence from the data (the graph or gradient)'}]:[{ok:/proportional/i.test(tx),m:"States the relationship (uses 'proportional')"},{ok:/because|since|graph|straight line|origin/i.test(tx),m:'Gives evidence from the data'}],
   checks:["My conclusion answers my aim.","I stated the relationship (or the value) clearly.","I gave evidence: the shape of the graph, or the calculation."]}
  ]},
-{id:'evaluation',name:'Evaluation',icon:'🧐',marks:'2 marks',blurb:'Name one specific factor that affected your results, say what it did to them, and say what was or could be done about it. Levels 1 to 3, a marking section, then a virtual experiment.',
+{id:'evaluation',name:'Evaluation',icon:'🧐',marks:'2 marks',blurb:'Name one specific factor that affected your results, say what it did to them, and say what was or could be done about it. Start by being the examiner, then write it yourself bit by bit through four levels.',
  steps:[
+ {t:'evalMark',q:'Start here, be the examiner. Decide which marks each of these evaluations earns.'},
  {t:'evalL1',q:'Level 1: choose the factor, then its effect, then how to control it.',need:4},
  {t:'evalL2',q:'Level 2: choose the factor from a list, then write the effect or the control yourself.',need:3},
  {t:'evalL3',q:'Level 3: write the factor, the effect and the control yourself, one part at a time.',need:3},
- {t:'evalMark',q:'Marking: be the examiner. Decide which marks each of these evaluations earns.'},
- {t:'write',q:"Level 4: now write a full evaluation for one of the virtual experiments, then compare it with the checks.",scen:['gas','lv','hooke'],manual:[["The factor (one specific thing that affected your results)","e.g. 'The…'"],["Why it matters (how did it change your readings?)","e.g. 'This means that…'"],["What you did or would do about it","e.g. 'I could…'"]],
+  {t:'write',q:"Level 4: now write a full evaluation for one of the virtual experiments, then compare it with the checks.",scen:['gas','lv','hooke'],manual:[["The factor (one specific thing that affected your results)","e.g. 'The…'"],["Why it matters (how did it change your readings?)","e.g. 'This means that…'"],["What you did or would do about it","e.g. 'I could…'"]],
   hint:(sc,tx)=>[{ok:!/human error/i.test(tx),m:"Does not rely on 'human error'"},{ok:/would|could|should|to reduce|so that|instead/i.test(tx),m:'Says what to do about it'}],
   checks:["The factor is specific to this experiment.","I said how it affects the results.","My fix deals with that exact problem.","I did not just suggest more repeats or better equipment without a reason."]}
  ]}
