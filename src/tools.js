@@ -8,6 +8,12 @@ const meanOf=a=>a.reduce((s,x)=>s+x,0)/a.length;
 const unitRe=(txt,unit)=>txt.includes(unit)&&/[\(\[\/]/.test(txt);
 const headWord=(sc,k)=>({iv:sc.iv.head,dv:sc.dv.head}[k]||'').toLowerCase().split(' ')[0];
 
+/* Key insight box from the SQA course reports. list = items of CR. */
+function crBox(list,title,open){
+ if(!list.length)return null;
+ return h('details',{class:'cr',open:open===false?null:true},h('summary',null,'📋 '+(title||'What the SQA course reports say')),
+  h('ul',{class:'pr'},list.map(x=>h('li',null,x.t,h('span',{class:'yr'},' ('+x.yr+')')))));
+}
 /* A virtual experiment: hidden parameters come from the seed, so every run differs. */
 function newLab(sc,seed){
  const r=mulberry(seed);const p=sc.sim.make(r);
@@ -100,7 +106,7 @@ function tableBuilder(sc,rows,onResult){
   fb.innerHTML='';fb.append(h('ul',{class:'fl'},out.map(o=>h('li',{class:o.ok?'ok':'no'},(o.ok?'✓ ':'✗ ')+o.m))));
   onResult&&onResult(res,res.head&&res.mean&&res.der&&res.calc);
  }},'Check my table');
- root.append(h('p',{class:'mute'},'Type a heading (with a unit) over every column. The raw readings are already in. Work out the mean of each row and type it in.'),
+ root.append(crBox(CR.filter(x=>x.at==='head'||x.at==='mean'),'Examiner tips for tables'),h('p',{class:'mute'},'Type a heading (with a unit) over every column. The raw readings are already in. Work out the mean of each row and type it in.'),
   h('div',{class:'tscroll'},table),calc,h('div',{class:'row'},chk),fb);
  return {el:root,means:()=>rows.map((r,i)=>({x:r.x,mean:meanOf(r.reps)})),res};
 }
@@ -130,7 +136,7 @@ function graphTool(o){
  const W=660,H=470,L=74,T=14,PW=560,PH=380,N=20;
  const cw=PW/N,ch=PH/N;
  let svg,stages=[],reached=0;
- function stage(title,body){const c=h('div',{class:'gstage'},h('h4',null,title),body);root.append(c);return c}
+ function stage(title,body,at){const c=h('div',{class:'gstage'},h('h4',null,title),at?crBox(CR.filter(x=>x.at===at),'Examiner tip'):null,body);root.append(c);return c}
  const fbl=()=>h('div',{class:'fbbox'});
  const say=(el,list)=>{el.innerHTML='';el.append(h('ul',{class:'fl'},list.map(x=>h('li',{class:x.ok?'ok':'no'},(x.ok?'✓ ':'✗ ')+x.m))))};
  /* Stage 1 axes */
@@ -146,7 +152,7 @@ function graphTool(o){
   else if(sc.rel==='inverse'&&a==='iv')l.push({ok:false,m:'This would give a curve. To test an inverse proportion, plot one quantity against 1 over the other so you get a straight line through the origin.'});
   else l.push({ok:false,m:'Not quite. Think: which quantity did you change, and which did you measure? Use the averages, not one of the repeat readings.'});
   say(f1,l);st.res.axes=ok;if(ok)reveal(1)}},'Check axes');
- stage('1. Choose the axes',h('div',null,h('div',{class:'row'},h('label',null,'x-axis: ',sx),h('label',null,'y-axis: ',sy),b1),f1));
+ stage('1. Choose the axes',h('div',null,h('div',{class:'row'},h('label',null,'x-axis: ',sx),h('label',null,'y-axis: ',sy),b1),f1),'axes');
  /* Stage 2 labels */
  const lx=h('input',{type:'text',placeholder:'x-axis label with unit',class:'wide'}),ly=h('input',{type:'text',placeholder:'y-axis label with unit',class:'wide'}),f2=fbl();
  const b2=h('button',{class:'btn',onclick:()=>{
@@ -155,7 +161,7 @@ function graphTool(o){
   const yo=unitRe(ly.value,yu)&&(ly.value.toLowerCase().includes(headWord(sc,'dv'))||ly.value.toLowerCase().includes(sc.dv.sym.toLowerCase()));
   say(f2,[{ok:xo,m:xo?'x-axis label has a quantity and a unit.':'The x-axis label needs the quantity and its unit in brackets, e.g. '+(sc.rel==='inverse'?'1/'+sc.iv.head.toLowerCase()+' ('+sc.deriv.unit+')':sc.iv.head+' ('+sc.iv.unit+')')},{ok:yo,m:yo?'y-axis label has a quantity and a unit.':'The y-axis label needs the quantity and its unit in brackets.'}]);
   st.xl=lx.value;st.yl=ly.value;st.res.labels=xo&&yo;draw();if(st.res.labels)reveal(2)}},'Check labels');
- stage('2. Label the axes',h('div',null,h('div',{class:'row'},lx,ly),h('div',{class:'row'},b2),f2));
+ stage('2. Label the axes',h('div',null,h('div',{class:'row'},lx,ly),h('div',{class:'row'},b2),f2),'labels');
  /* Stage 3 scales */
  const xo=scaleOptions(dxm),yo=scaleOptions(dym);
  const mkSel=arr=>h('select',null,h('option',{value:''},'choose…'),arr.map(v=>h('option',{value:v},sig3(v))));
@@ -165,7 +171,7 @@ function graphTool(o){
   const chkAx=(m,dm,nm)=>m<dm?{ok:false,m:'The '+nm+'-axis only goes up to '+sig3(m)+', but your largest value is '+sig3(dm)+': some points would be off the paper.'}:dm<.6*m?{ok:false,m:'The '+nm+'-axis goes up to '+sig3(m)+' but your biggest value is only '+sig3(dm)+'. Use more of the paper (your points should fill at least about 60% of each axis).'}:{ok:true,m:'The '+nm+'-axis scale ('+sig3(m)+') fits all the points and uses most of the paper.'};
   const r1=chkAx(a,dxm,'x'),r2=chkAx(b,dym,'y');say(f3,[r1,r2]);
   st.xmax=a;st.ymax=b;st.res.scale=r1.ok&&r2.ok;st.plot=[];st.line=[];draw();if(st.res.scale)reveal(3)}},'Check scales');
- stage('3. Choose the scales (each axis starts at 0 and has 20 equal divisions)',h('div',null,h('div',{class:'row'},h('label',null,'x-axis maximum ',smx),h('label',null,'y-axis maximum ',smy),b3),f3));
+ stage('3. Choose the scales (each axis starts at 0 and has 20 equal divisions)',h('div',null,h('div',{class:'row'},h('label',null,'x-axis maximum ',smx),h('label',null,'y-axis maximum ',smy),b3),f3),'scale');
  /* Stage 4 plot + 5 line */
  const board=h('div',{class:'board'});
  const f4=fbl(),f5=fbl();
@@ -193,10 +199,10 @@ function graphTool(o){
   const m0=pts.reduce((s,p)=>s+p.x*p.y,0)/pts.reduce((s,p)=>s+p.x*p.x,0);
   const l=[];const gOk=Math.abs(m-m0)/m0<=.08,cOk=Math.abs(c)<=.05*st.ymax;
   l.push({ok:gOk,m:gOk?'Your line balances the points well (as many on each side).':(m>m0?'Your line is too steep: most of the points lie below it.':'Your line is not steep enough: most of the points lie above it.')});
-  l.push({ok:cOk,m:cOk?'Your line goes through the origin, as it should for a direct proportion.':'Your line misses the origin (it cuts the y-axis at '+sig3(c)+'). A direct proportion goes through (0, 0).'});
+  l.push({ok:cOk,m:cOk?'Your line goes through the origin, as it should for a direct proportion.':'Your line misses the origin (it cuts the y-axis at '+sig3(c)+'). A direct proportion goes through (0, 0). (In a real experiment, only draw it through the origin if your points support it.)'});
   say(f5,l);st.res.line=gOk&&cOk;st.slope=m;st.res.lineSlope=m;if(st.res.line)reveal(5)}},'Check my line');
- const f4w=stage('4. Plot the points (click on the grid; click a point again to remove it)',h('div',null,h('div',{class:'row'},modePlot,modeLine,clr),board,h('div',{class:'row'},b4),f4));
- const f5w=stage('5. Draw the line of best fit',h('div',null,h('p',{class:'mute'},'Use "Draw line with ruler" and click two places on the paper. The points are scattered a little: draw a straight line with about as many points above it as below.'),h('div',{class:'row'},b5),f5));
+ const f4w=stage('4. Plot the points (click on the grid; click a point again to remove it)',h('div',null,h('div',{class:'row'},modePlot,modeLine,clr),board,h('div',{class:'row'},b4),f4),'plot');
+ const f5w=stage('5. Draw the line of best fit',h('div',null,h('p',{class:'mute'},'Use "Draw line with ruler" and click two places on the paper. The points are scattered a little: draw a straight line with about as many points above it as below.'),h('div',{class:'row'},b5),f5),'line');
  /* Stage 6 gradient */
  const rise=h('input',{type:'text',inputmode:'decimal',placeholder:'rise (Δy)',class:'cell'}),run=h('input',{type:'text',inputmode:'decimal',placeholder:'run (Δx)',class:'cell'}),fin=h('input',{type:'text',inputmode:'decimal',placeholder:'answer',class:'cell'}),f6=fbl();
  const fp=sc.sim.final;
@@ -212,7 +218,7 @@ function graphTool(o){
   else l.push({ok:false,m:'Now do the calculation: '+fp.prompt+' '+sc.sim.gradMeaning});
   if(sOk&&big&&fOk){const t=sc.sim.truth(lab.p);const off=Math.abs(fv-t)/t*100;l.push({ok:true,m:'The hidden true value in this virtual experiment was '+sig3(t)+' '+fp.unit+'. Your value is '+off.toFixed(0)+'% away. '+(off<=8?'A very good result.':'Think about what might have caused the difference: this is what the evaluation is about.')});st.res.grad=true;st.final=fv;st.res.finalPct=off}
   say(f6,l);if(st.res.grad)finish()}},'Check gradient and answer');
- const gst=stage('6. Use the gradient',h('div',null,h('p',{class:'mute'},fp.prompt+' '+sc.sim.gradMeaning),h('div',{class:'row'},rise,run,fin,h('span',{class:'mute'},'answer in '+fp.unit)),h('div',{class:'row'},b6),f6));
+ const gst=stage('6. Use the gradient',h('div',null,h('p',{class:'mute'},fp.prompt+' '+sc.sim.gradMeaning),h('div',{class:'row'},rise,run,fin,h('span',{class:'mute'},'answer in '+fp.unit)),h('div',{class:'row'},b6),f6),'grad');
  stages=[...root.querySelectorAll('.gstage')];
  function reveal(n){reached=Math.max(reached,n);vis()}
  function vis(){stages.forEach((s,i)=>{let show=i<=reached;if(i===3||i===4)show=reached>=3;if(i===5)show=reached>=5;if(i===4)show=reached>=3;s.style.display=show?'':'none'})}

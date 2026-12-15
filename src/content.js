@@ -164,7 +164,7 @@ const MARKS=[
   wants:["Each axis labelled with the quantity and its unit."],ask:["Does each axis have a quantity and a unit?"]},
  {id:'m4d',code:'4d',marks:1,sec:'Graph',title:'Points plotted accurately, with a best-fit line or curve',sect:'graph',
   wants:["Points plotted to within half a small square.","A line of best fit that balances the points. Once it is drawn, analyse the line, not the points."],
-  ask:["Does your line have about as many points above it as below?","If your relationship is a direct proportion, does the line go through the origin?"]},
+  ask:["Does your line have about as many points above it as below?","If your points support a direct proportion, does your line go through the origin? (Never force it through the origin if they do not.)"]},
  {id:'m5',code:'5',marks:1,sec:'Analysis',title:'Experimental data compared with the source data',sect:'comparison',
   wants:["Say what your graph shows and compare it with your source: 'My graph shows the same as … (source)' or 'is different because …'."],
   ask:["Have you said whether your results agree with your source?"]},
@@ -178,6 +178,47 @@ const MARKS=[
   wants:["Sections in a logical order with clear headings, calculations shown, and the report easy to follow from start to finish."],
   ask:["Does every part have a heading?","Are the sections in the order of the experiment?"]}
 ];
+
+
+/* ---------- Key insights from the SQA N5 Physics course reports (2025 report read in full; 2024 and 2026 findings agree), paraphrased.
+   sec = practice section, m = mark ids it applies to, at = a point in the graph/table tools where it is shown. yr = years flagged. ---------- */
+const CR_SRC="SQA N5 Physics course reports (2025, with the same issues flagged in 2024 and 2026)";
+const CR=[
+ {sec:'title',m:['m8'],t:"Most candidates get the title mark. Do not lose an easy mark with a vague title.",yr:'2025'},
+ {sec:'aim',m:['aim'],t:"An aim that can be answered yes or no (for example 'To find out if voltage affects current in a resistor') is not acceptable at N5.",yr:'2024 2025 2026'},
+ {sec:'aim',m:['aim'],t:"Some aims were below N5 level, such as how mass affects weight, or how the height an object is dropped from affects the time to fall.",yr:'2025 2026'},
+ {sec:'aim',m:['aim'],t:"The aim must match the experiment you actually did. 'To investigate Ohm's law' with a lamp does not. 'How mass affects acceleration' does not if you changed the pulling mass rather than the mass being accelerated.",yr:'2025 2026'},
+ {sec:'aim',m:['aim','m6'],t:"If your aim is a relationship between two quantities, you must establish that relationship (for example direct proportion or a linear relationship) in your conclusion to get the conclusion mark.",yr:'2025'},
+ {sec:'physics',m:['phys'],t:"Few candidates get all 3 marks here. Many show only limited understanding. The marks go to candidates who relate the physics ideas to THEIR topic and explain them in depth.",yr:'2024 2025 2026'},
+ {sec:'physics',m:['phys'],t:"Topics with physics above N5 (light-dependent resistors, thermistors, solar cells) made it hard to show understanding, and so did topics below N5 (the time taken for objects to fall). Some candidates copied word for word from their references.",yr:'2024 2025 2026'},
+ {sec:'procedure',m:['m3a'],t:"Many candidates wrote an overlong description that amounted to a full procedure. You need a brief description: at the very least, what you changed and what you measured. A few did not say either.",yr:'2025 2026'},
+ {sec:'table',m:['m3b'],t:"Give the actual raw results, not just the averages, and make sure you took repeated readings. Both were missed by a few candidates.",yr:'2025 2026'},
+ {sec:'table',m:['m3b'],t:"Include any data needed to check a value you calculate later, such as the mass of the material you heated in a specific heat capacity experiment.",yr:'2025'},
+ {sec:'table',m:['m3b'],t:"Data from a computer simulation is not acceptable as experimental raw data. That is why the virtual experiments here are for practice only.",yr:'2025'},
+ {sec:'table',m:['m3c'],t:"Make sure the heading over your data columns also covers the mean column, and that every column has a unit. A few candidates lost the mark for each.",yr:'2025 2026',at:'head'},
+ {sec:'table',m:['m3c'],t:"Check the prefix on units. Current in tens or hundreds of amps rather than milliamps is an easy mistake to make in an Ohm's law experiment.",yr:'2025',at:'head'},
+ {sec:'table',m:['m3d'],t:"Round correctly and use a sensible number of significant figures. Simple copying errors cost marks, so check every calculation.",yr:'2025 2026',at:'mean'},
+ {sec:'table',m:['m3d'],t:"If your aim involves a derived quantity (for example resistance from current and voltage), you must calculate its values. All the processed data counts, including gradients.",yr:'2025',at:'mean'},
+ {sec:'table',m:['m3d'],t:"When you calculate a gradient, use two points on your line of best fit, not values from your data table.",yr:'2025 2026',at:'grad'},
+ {sec:'graph',m:['m4a'],t:"Make a scatter graph. Some candidates joined their points with straight line segments, which is a line graph and does not get the mark.",yr:'2025 2026',at:'axes'},
+ {sec:'graph',m:['m4b'],t:"Use a scale that is linear over the whole range and check no values are missed. Non-linear scales lose the scale mark and make it impossible to give the plotting mark too.",yr:'2025 2026',at:'scale'},
+ {sec:'graph',m:['m4b'],t:"Choose a scale that makes it easy for a marker to check your plotting accuracy. Use graph paper with major and minor gridlines, not squared paper.",yr:'2025',at:'scale'},
+ {sec:'graph',m:['m4c'],t:"Labels and units for the axes can simply be copied from the headings in your table.",yr:'2025',at:'labels'},
+ {sec:'graph',m:['m4d'],t:"Plot to within half a minor division. Use a small neat × or +, not a large blob, so the marker can see how accurate you were.",yr:'2024 2025 2026',at:'plot'},
+ {sec:'graph',m:['m4d'],t:"Common best-fit mistakes: a straight line when a curve fits better, a line forced through the origin when the points do not support it, a wobbly curve with no consistent trend, and heavy or 'hairy' lines.",yr:'2024 2025 2026',at:'line'},
+ {sec:'graph',m:['m4a'],t:"There are no marks for graphing data from a website, a book or a simulation: graph your own experimental data.",yr:'2025'},
+ {sec:'comparison',m:['m3e'],t:"Find your own internet or book data to compare with yours. It must be comparable to your experimental data. Your teacher cannot give you data or point you to a source.",yr:'2025'},
+ {sec:'comparison',m:['m3f'],t:"Give enough detail for someone else to find it: the full web address for a website, or the title, author, page number and edition number or ISBN for a book. Put the reference beside the data, or cite it clearly and reference it later.",yr:'2025 2026'},
+ {sec:'comparison',m:['m5'],t:"Do not claim more than the sources show. 'Both sources show that pressure is directly proportional to temperature' loses the mark if one of them does not show that.",yr:'2025 2026'},
+ {sec:'conclusion',m:['m6'],t:"When your aim is a relationship, say what the relationship is, for example 'for a fixed mass of gas at constant temperature, pressure is inversely proportional to volume'. Saying it 'worked' is not enough.",yr:'2025 2026'},
+ {sec:'conclusion',m:['m6'],t:"Your conclusion must be supported by ALL the data in your report. If your results and the source disagree, say so, for example 'The internet value was 4180 but my experiment gave 5600'.",yr:'2025 2026'},
+ {sec:'conclusion',m:['m6'],t:"If your aim was to find a value, mention the value from your source as well as the one you found.",yr:'2025'},
+ {sec:'evaluation',m:['m7'],t:"Only some candidates identified a factor that would have had a significant effect. Many simply wrote 'repeat more' or 'take more data points' with no evidence in their results that it would help. Statements like these are unlikely to score.",yr:'2024 2025 2026'},
+ {sec:'evaluation',m:['m7'],t:"You do not have to use the words reliability, accuracy or precision, but if you do, use them correctly.",yr:'2024 2025 2026'},
+ {sec:'evaluation',m:['m7'],t:"Do not copy or memorise example evaluations (including the SQA exemplars). They may not fit your experiment. What you write must be about YOUR procedure.",yr:'2025'},
+ {sec:'title',m:['m8'],t:"Most reports are now clear and concise. Headings help a marker find where to give marks.",yr:'2025'}
+];
+const crFor=f=>CR.filter(f);
 
 /* ---------- Practice sections: each is a sequence of scaffolded steps ---------- */
 const SECTIONS=[
@@ -230,7 +271,7 @@ const SECTIONS=[
  steps:[
  {t:'mcq',q:"A student measures the pressure P and volume V of a gas and finds P gets smaller as V gets bigger. Which graph should they plot to test inverse proportion?",opts:["P against V","P against 1/V","V against P²","P against V, joined dot to dot"],ans:1,why:"If P is inversely proportional to V then P is directly proportional to 1/V, so P against 1/V is a straight line through the origin."},
  {t:'mcq',q:"The points on your graph look as if they follow a straight line. What do you draw?",opts:["Join each point to the next with a ruler","A freehand wavy line through the points","A ruler line of best fit with about as many points above as below","A line from the first point to the last point"],ans:2,why:"The line of best fit is what you analyse, so it must balance the points. If the points curve, draw a smooth freehand curve instead."},
- {t:'mcq',q:"For a direct proportion, what should your line of best fit do?",opts:["Always start at the first point","Go through the origin","Go through every point","Be as steep as possible"],ans:1,why:"Direct proportion means that when one quantity is zero, so is the other, so the line passes through the origin."},
+ {t:'mcq',q:"For a direct proportion, what should your line of best fit do?",opts:["Always start at the first point","Go through the origin","Go through every point","Be as steep as possible"],ans:1,why:"Direct proportion means that when one quantity is zero, so is the other, so the line passes through the origin. But only draw it there if your points support it: forcing a line through the origin when they do not loses the line mark."},
  {t:'graph',q:"Practise the whole graph: axes, scales, labels, plotting, line and gradient.",practice:true}
  ]},
 {id:'comparison',name:'Comparing with a source',icon:'🔎',marks:'3 marks (3e, 3f, 5)',blurb:'Compare your results with data from a second source, and give a reference for it.',

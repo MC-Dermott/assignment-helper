@@ -45,6 +45,15 @@ function pStart(m){
    h('li',null,h('b',null,'Analysis: '),'make a graph from your table and use the line of best fit to find what you need.'),
    h('li',null,h('b',null,'Conclusion: '),'state clearly what you found out.'),
    h('li',null,h('b',null,'Evaluation: '),'say what affected the accuracy of your measurements and what could be done about it.'))),
+ h('div',{class:'card'},h('h3',null,'Where candidates lose marks most (SQA course reports)'),
+  h('ul',{class:'pr'},
+   h('li',null,h('b',null,'Aim: '),'a yes/no aim, an aim that is too easy, or an aim that does not match the experiment. ',h('a',{href:'#practice/aim'},'Practise')),
+   h('li',null,h('b',null,'Underlying physics: '),'only a limited understanding, often because the topic was above or below N5. ',h('a',{href:'#practice/physics'},'Practise')),
+   h('li',null,h('b',null,'Tables: '),'only averages given, no repeats, a missing unit, or no heading over the mean column. ',h('a',{href:'#practice/table'},'Practise')),
+   h('li',null,h('b',null,'Graph: '),'points joined dot to dot, awkward scales, blobs for points, and a best-fit line forced through the origin or wobbly. ',h('a',{href:'#practice/graph'},'Practise')),
+   h('li',null,h('b',null,'Conclusion: '),'not stating the relationship, or not supported by all the data. ',h('a',{href:'#practice/conclusion'},'Practise')),
+   h('li',null,h('b',null,'Evaluation: '),'writing "repeat more" or "more data points" with no evidence that it would help. ',h('a',{href:'#practice/evaluation'},'Practise'))),
+  h('p',{class:'mute'},'Source: '+CR_SRC+'.')),
  h('div',{class:'hub'},
   tile('#marks','🗺️','Marks map','See what each of the '+COURSES[CK].total+' marks is for, and rate yourself on each one.'),
   tile('#practice','✍️','Practise a section','Title, aim, physics, description, tables, graphs, comparing, conclusion and evaluation, with scaffolds that guide you step by step.'),
@@ -68,6 +77,7 @@ function pMarks(m){
    h('div',{class:'mb'},h('h4',null,'What the marker wants'),h('ul',{class:'pr'},k.wants.map(w=>h('li',null,w))),
     h('h4',null,'Ask yourself'),h('ul',{class:'pr'},k.ask.map(w=>h('li',null,w))),
     k.tip?h('div',{class:'tip'},k.tip):null,
+    crBox(CR.filter(x=>x.m.includes(k.id)),'What the SQA course reports say'),
     h('div',{class:'row'},h('span',{class:'mute'},'How secure am I?'),
      [[1,'Not yet'],[2,'Getting there'],[3,'Secure']].map(([v,t])=>h('button',{class:'btn '+(r===v?'':'ghost'),onclick:()=>{S.rate[k.id]=v;save();det.open=true;const sc=window.scrollY;route();window.scrollTo(0,sc)}},t)),
      k.sect?h('a',{class:'btn ghost',href:'#practice/'+k.sect},'Practise this →'):null)));
@@ -84,7 +94,8 @@ function pPractice(m,id){
   SECTIONS.forEach(x=>g.append(h('a',{class:'tile',href:'#practice/'+x.id},h('div',{class:'ic','aria-hidden':'true'},x.icon),h('span',{class:'mk'},x.marks),h('h2',null,x.name),h('p',null,x.blurb),pillS(secDone(x),x.steps.length))));
   m.append(g);return}
  m.append(h('p',null,h('a',{href:'#practice'},'← All sections')),
-  h('div',{class:'card'},h('h2',null,s.icon+' '+s.name,h('span',{class:'marks'},s.marks)),h('p',{class:'mute'},s.blurb)));
+  h('div',{class:'card'},h('h2',null,s.icon+' '+s.name,h('span',{class:'marks'},s.marks)),h('p',{class:'mute'},s.blurb)),
+  crBox(CR.filter(x=>x.sec===s.id),'Read this first: what the SQA course reports say'));
  s.steps.forEach((st,i)=>m.append(renderStep(s,st,i)));
  const nx=SECTIONS[SECTIONS.indexOf(s)+1];
  m.append(h('div',{class:'row'},nx?h('a',{class:'btn',href:'#practice/'+nx.id},'Next: '+nx.name+' →'):h('a',{class:'btn',href:'#lab'},'Next: try a full virtual assignment →')));
@@ -222,6 +233,9 @@ function pLab(m){
    writeStage('eval',s.manual,s.hint,s.checks),next('Mark myself →'))},
   ()=>selfMark(fa,sc)
  ];
+ const SEC=[['aim','title'],['physics'],['procedure'],['table'],['table'],['graph'],['comparison'],['conclusion'],['evaluation'],[]];
+ const ins=crBox(CR.filter(x=>SEC[fa.stage].includes(x.sec)),'Before you start this stage: what the SQA course reports say',false);
+ if(ins)body.append(ins);
  body.append(stg[fa.stage]());
 }
 function selfMark(fa,sc){
