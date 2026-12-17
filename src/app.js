@@ -53,17 +53,6 @@ function pStartH(m){
    h('li',null,h('b',null,'Second source: '),'data you can compare with your own, with a reference.'),
    h('li',null,h('b',null,'Conclusion: '),'what you found out, supported by ALL your data.'),
    h('li',null,h('b',null,'Evaluation: '),'justified statements about where your measurements may not match the real values.'))),
- h('div',{class:'card'},h('h3',null,'Where candidates lose marks most (SQA course reports)'),
-  h('ul',{class:'pr'},
-   h('li',null,h('b',null,'Underlying physics: '),'topics at National 5 level, or far above Higher, so no Higher-level physics is shown. ',h('a',{href:'#practice/physics'},'Practise')),
-   h('li',null,h('b',null,'Tables: '),'headings like "mean" with no quantity or unit, wrong means, and inconsistent decimal places. ',h('a',{href:'#practice/table'},'Practise')),
-   h('li',null,h('b',null,'Uncertainties: '),'only one kind, or a reading uncertainty that does not match the precision of the readings. ',h('a',{href:'#practice/uncert'},'Practise')),
-   h('li',null,h('b',null,'Graph: '),'lines forced through the origin or drawn from the first point to the last, awkward scales, large markers. ',h('a',{href:'#practice/graph'},'Practise')),
-   h('li',null,h('b',null,'Analysis: '),'describing instead of calculating, or averaging a value from every point instead of using the gradient. ',h('a',{href:'#practice/analysis'},'Practise')),
-   h('li',null,h('b',null,'References: '),'a web address alone, or no date accessed. ',h('a',{href:'#practice/source'},'Practise')),
-   h('li',null,h('b',null,'Conclusion: '),'based on only one set of data. ',h('a',{href:'#practice/conclusion'},'Practise')),
-   h('li',null,h('b',null,'Evaluation: '),'rarely more than one justified point; suggestions that would make no difference. ',h('a',{href:'#practice/evaluation'},'Practise'))),
-  h('p',{class:'mute'},'Source: '+CR_SRC+'.')),
  h('div',{class:'hub'},
   tile('#marks','🗺️','Marks map','See what each of the 20 marks is for, and rate yourself on each one.'),
   tile('#practice','✍️','Practise a section','Title, aim, physics, approach, tables, uncertainties, graph, second source, analysis, conclusion and evaluation, with scaffolds that guide you step by step.'),
@@ -162,6 +151,11 @@ function markerBox(s){
   h('h4',{class:'lbl'},'Ask yourself'),h('ul',{class:'pr q'},k.ask.map(w=>h('li',null,w))),
   k.tip?h('div',{class:'tip'},k.tip):null)));
 }
+/* Higher: where candidates lose most marks, shown open at the top of the section it belongs to */
+function loseBox(s){
+ const t=CK==='higher'&&H_LOSE[s.id];if(!t)return null;
+ return h('div',{class:'card lose'},h('h3',null,'⚠️ Where candidates lose marks most'),h('p',null,t),h('p',{class:'mute'},'Source: '+CR_SRC+'.'));
+}
 function pPractice(m,id){
  const s=SECTIONS.find(x=>x.id===id);
  if(!s){
@@ -171,6 +165,7 @@ function pPractice(m,id){
   m.append(g);return}
  m.append(h('p',null,h('a',{href:'#practice'},'← All sections')),
   h('div',{class:'card'},h('h2',null,s.icon+' '+s.name,h('span',{class:'marks'},s.marks)),h('p',{class:'mute'},s.blurb)),
+  loseBox(s),
   markerBox(s),
   crBox(CR.filter(x=>x.sec===s.id),'Read this first: what the SQA course reports say'));
  s.steps.forEach((st,i)=>m.append(renderStep(s,st,i)));

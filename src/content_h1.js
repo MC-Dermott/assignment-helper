@@ -144,6 +144,17 @@ const H_MARKS=[
 
 /* ---------- Key insights from the SQA Higher Physics course reports (2025 report read in full; 2015 to 2026 findings from the tracking spreadsheet), paraphrased. ---------- */
 const H_CR_SRC="SQA Higher Physics course reports (2025 in full; issues also flagged in 2015 to 2024 and 2026)";
+/* Shown prominently at the top of each Higher practice section (keys are section ids) */
+const H_LOSE={
+ physics:'Choosing topics at National 5 level, or far above Higher, so no Higher-level physics is shown.',
+ table:'Headings like "mean" with no quantity or unit, wrong means, and inconsistent decimal places.',
+ uncert:'Giving only one kind of uncertainty, or a reading uncertainty that does not match the precision of the readings.',
+ graph:'Lines forced through the origin or drawn from the first point to the last, awkward scales, and large markers.',
+ analysis:'Describing instead of calculating, or averaging a value from every point instead of using the gradient.',
+ source:'References that are a web address alone, or have no date accessed.',
+ conclusion:'A conclusion based on only one set of data.',
+ evaluation:'Rarely more than one justified point, and suggestions that would make no difference.'
+};
 const H_CR=[
  {sec:'aim',m:['h1'],t:"The few aims that did not score lacked specificity: they did not make the purpose clear. An overly complex aim that you do not fully address is also a risk.",yr:'2015 2025'},
  {sec:'aim',m:['h1'],t:"Pick an experiment that is investigable and has enough data. Whole classes doing the same topic are not allowed, so expect your teacher to ask you to choose from a range.",yr:'2017 2024 2026'},

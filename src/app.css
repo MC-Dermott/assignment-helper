@@ -68,3 +68,7 @@ details.cr ul{margin:8px 0 2px}.cr .yr{color:var(--mute);font-size:.8rem;white-s
 #gltip p{margin:3px 0}#gltip .ex{color:#46596a}#gltip .exl{font-weight:700}
 
 .dt th.span{text-align:center}.dt th.sub{font-weight:600;color:var(--mute,#555);text-align:center;font-size:.9em}
+.card.lose{background:#fff4e5;color:#1f2333;border:2px solid #e8890c;border-left-width:10px}
+.card.lose h3{margin-top:0;color:#8a4b00}
+.card.lose p{font-size:1.1rem;font-weight:600}
+.card.lose p.mute{font-size:.85rem;font-weight:400;color:#5b6070;margin-bottom:0}
