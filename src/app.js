@@ -78,15 +78,6 @@ function pStart(m){
    h('li',null,h('b',null,'Analysis: '),'make a graph from your table and use the line of best fit to find what you need.'),
    h('li',null,h('b',null,'Conclusion: '),'state clearly what you found out.'),
    h('li',null,h('b',null,'Evaluation: '),'say what affected the accuracy of your measurements and what could be done about it.'))),
- h('div',{class:'card'},h('h3',null,'Where candidates lose marks most (SQA course reports)'),
-  h('ul',{class:'pr'},
-   h('li',null,h('b',null,'Aim: '),'a yes/no aim, an aim that is too easy, or an aim that does not match the experiment. ',h('a',{href:'#practice/aim'},'Practise')),
-   h('li',null,h('b',null,'Underlying physics: '),'only a limited understanding, often because the topic was above or below N5. ',h('a',{href:'#practice/physics'},'Practise')),
-   h('li',null,h('b',null,'Tables: '),'only averages given, no repeats, a missing unit, or no heading over the mean column. ',h('a',{href:'#practice/table'},'Practise')),
-   h('li',null,h('b',null,'Graph: '),'points joined dot to dot, awkward scales, blobs for points, and a best-fit line forced through the origin or wobbly. ',h('a',{href:'#practice/graph'},'Practise')),
-   h('li',null,h('b',null,'Conclusion: '),'not stating the relationship, or not supported by all the data. ',h('a',{href:'#practice/conclusion'},'Practise')),
-   h('li',null,h('b',null,'Evaluation: '),'writing "repeat more" or "more data points" with no evidence that it would help. ',h('a',{href:'#practice/evaluation'},'Practise'))),
-  h('p',{class:'mute'},'Source: '+CR_SRC+'.')),
  h('div',{class:'hub'},
   tile('#marks','🗺️','Marks map','See what each of the '+COURSES[CK].total+' marks is for, and rate yourself on each one.'),
   tile('#practice','✍️','Practise a section','Title, aim, physics, description, tables, graphs, comparing, conclusion and evaluation, with scaffolds that guide you step by step.'),
@@ -151,9 +142,9 @@ function markerBox(s){
   h('h4',{class:'lbl'},'Ask yourself'),h('ul',{class:'pr q'},k.ask.map(w=>h('li',null,w))),
   k.tip?h('div',{class:'tip'},k.tip):null)));
 }
-/* Higher: where candidates lose most marks, shown open at the top of the section it belongs to */
+/* N5 and Higher: where candidates lose most marks, shown open at the top of the section it belongs to */
 function loseBox(s){
- const t=CK==='higher'&&H_LOSE[s.id];if(!t)return null;
+ const t=({higher:H_LOSE,n5:N_LOSE}[CK]||{})[s.id];if(!t)return null;
  return h('div',{class:'card lose'},h('h3',null,'⚠️ Where candidates lose marks most'),h('p',null,t),h('p',{class:'mute'},'Source: '+CR_SRC+'.'));
 }
 function pPractice(m,id){

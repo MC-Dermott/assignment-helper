@@ -161,6 +161,15 @@ let MARKS=[
 /* ---------- Key insights from the SQA N5 Physics course reports (2025 report read in full; 2024 and 2026 findings agree), paraphrased.
    sec = practice section, m = mark ids it applies to, at = a point in the graph/table tools where it is shown. yr = years flagged. ---------- */
 let CR_SRC="SQA N5 Physics course reports (2025, with the same issues flagged in 2024 and 2026)";
+/* Shown prominently at the top of each N5 practice section (keys are section ids) */
+const N_LOSE={
+ aim:'A yes/no aim, an aim that is too easy, or an aim that does not match the experiment.',
+ physics:'Only a limited understanding, often because the topic was above or below National 5.',
+ table:'Only averages given, no repeats, a missing unit, or no heading over the mean column.',
+ graph:'Points joined dot to dot, awkward scales, blobs for points, and a best-fit line that is wobbly or forced through the origin.',
+ conclusion:'A conclusion that does not state the relationship, or is not supported by all the data.',
+ evaluation:'Writing "repeat more" or "more data points" with no evidence that it would help.'
+};
 let CR=[
  {sec:'title',m:['m8'],t:"Most candidates get the title mark. Do not lose an easy mark with a vague title.",yr:'2025'},
  {sec:'aim',m:['aim'],t:"An aim that can be answered yes or no (for example 'To find out if the mass of a trolley affects how far it slides') is not acceptable at N5.",yr:'2024 2025 2026'},
